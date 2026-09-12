@@ -1785,3 +1785,104 @@ button:focus-visible, a:focus-visible {
     padding: clamp(10px, 1.5vh, 18px);
   }
 }
+
+/* Setup frame: keep the complete setup composition inside a 16:9 viewport.
+   Mirrors the TV/controller containment pattern (100dvh + flex column) and
+   scales every vertical gap from vh so the short edge — not the width — sets
+   the rhythm. Mobile (<700px) is intentionally left unlocked and scrollable. */
+.setup-page { min-height: 100vh; }
+
+@media (min-width: 701px) {
+  .setup-page {
+    height: 100dvh;
+    min-height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .setup-page .app-header {
+    flex: 0 0 auto;
+    min-height: clamp(52px, 7vh, 64px);
+    height: clamp(52px, 7vh, 64px);
+    padding-block: clamp(6px, 1vh, 10px);
+  }
+  /* Keep the header brand the same compact scale the controller uses. */
+  .setup-page .app-header .tv-header-logo {
+    height: clamp(34px, 6vh, 48px);
+  }
+  .setup-page .app-header .tv-event-brand > div {
+    font-size: clamp(18px, 3vh, 28px);
+  }
+  .setup-shell {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    padding-block: clamp(14px, 3vh, 46px);
+    gap: clamp(24px, 4.5vw, 84px);
+  }
+  .setup-intro h1 {
+    margin-block: clamp(6px, 1vh, 12px) clamp(10px, 1.6vh, 18px);
+    font-size: clamp(40px, 6.6vh, 78px);
+  }
+  .setup-intro p {
+    font-size: clamp(13px, 1.8vh, 16px);
+    line-height: 1.5;
+  }
+  .venue-note { margin-top: clamp(14px, 3vh, 44px); }
+  .setup-panel { padding: clamp(14px, 2.6vh, 40px); }
+  .panel-heading { margin-bottom: clamp(10px, 1.8vh, 30px); }
+  .panel-heading h2 {
+    margin-top: clamp(4px, 0.8vh, 9px);
+    font-size: clamp(22px, 3.4vh, 32px);
+  }
+  .team-picker-grid { gap: clamp(14px, 2vw, 24px); }
+  .team-picker-grid label, .server-choice label { margin-bottom: clamp(6px, 1vh, 12px); }
+  .team-options { gap: clamp(5px, 0.9vh, 9px); }
+  .team-option {
+    min-height: clamp(48px, 7.6vh, 78px);
+    padding: clamp(7px, 1.2vh, 11px);
+  }
+  .setup-page .team-option .team-logo {
+    width: clamp(38px, 6.5vh, 58px);
+    height: clamp(38px, 6.5vh, 58px);
+  }
+  .team-option span:nth-child(2) { font-size: clamp(16px, 2.6vh, 22px); }
+  .select-indicator { font-size: clamp(16px, 2.6vh, 22px); }
+  .setup-divider { margin: clamp(10px, 1.6vh, 30px) 0 clamp(8px, 1.3vh, 24px); }
+  .server-buttons button { min-height: clamp(40px, 6.5vh, 56px); }
+  .match-preview {
+    margin-top: clamp(10px, 1.6vh, 26px);
+    padding: clamp(10px, 1.6vh, 18px);
+  }
+  .preview-teams { margin-top: clamp(8px, 1.2vh, 13px); }
+  .setup-page .preview-team .team-logo {
+    width: clamp(38px, 6.5vh, 68px);
+    height: clamp(38px, 6.5vh, 68px);
+  }
+  .preview-team strong, .preview-vs { font-size: clamp(16px, 2.4vh, 22px); }
+  .primary-action {
+    margin-top: clamp(10px, 1.6vh, 26px);
+    min-height: clamp(46px, 7vh, 60px);
+  }
+}
+
+/* Tablet 701-1100: the single-column stack cannot always fit a short 16:9
+   frame, so scroll inside the locked shell instead of clipping the CTA. */
+@media (min-width: 701px) and (max-width: 1100px) {
+  .setup-shell {
+    align-content: start;
+    overflow-y: auto;
+    overflow-x: hidden;
+    gap: clamp(18px, 3vh, 40px);
+  }
+}
+
+/* Mobile escape: never lock height below 700px so the sheet scrolls normally. */
+@media (max-width: 700px) {
+  .setup-page {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+    display: block;
+  }
+}
