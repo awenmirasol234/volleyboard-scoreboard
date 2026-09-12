@@ -4,18 +4,14 @@ import { api } from '../lib/api';
 import { useLiveMatch } from '../hooks/useLiveMatch';
 import { StatusPill, TeamLogo } from '../components/Brand';
 
-function TvTeam({ team, score, sets, serving }: { team: Team; score: number; sets: number; serving: boolean }) {
+function TvTeam({ team, score }: { team: Team; score: number }) {
   return (
     <section className="tv-team">
       <div className="tv-team-heading">
         <TeamLogo team={team} size="large" />
-        <div>
-          <span>{serving ? 'SERVING TEAM' : 'TEAM'}</span>
-          <h2>{team.name}</h2>
-        </div>
+        <h2>{team.name}</h2>
       </div>
       <div className="tv-score" aria-live="polite" aria-atomic="true" aria-label={team.name + ' score'}>{score}</div>
-      {serving && <div className="tv-serve-line"><span className="serve-icon" aria-hidden="true">●</span> SERVING</div>}
     </section>
   );
 }
@@ -91,7 +87,7 @@ export function ViewDisplay() {
       <main className="tv-main">
         {state.activeTimeoutTeamId && <div className="tv-state-line"><span>TIMEOUT IN PROGRESS</span><span>{team(state.activeTimeoutTeamId)?.name}</span></div>}
         <div className="tv-score-grid">
-          <TvTeam team={left} score={scoreFor(left.id)} sets={leftSets} serving={state.servingTeamId === left.id} />
+          <TvTeam team={left} score={scoreFor(left.id)} />
           <div className="tv-center">
             <div className="tv-score-title">MATCH SCORE</div>
             <div className="tv-series-score">
@@ -109,7 +105,7 @@ export function ViewDisplay() {
             </div>
             {matchStatus && <div className="tv-match-status" aria-live="polite">{matchStatus}</div>}
           </div>
-          <TvTeam team={right} score={scoreFor(right.id)} sets={rightSets} serving={state.servingTeamId === right.id} />
+          <TvTeam team={right} score={scoreFor(right.id)} />
         </div>
         <div className="tv-footer">
           <div className="tv-footer-actions">
