@@ -89,14 +89,16 @@ export function ViewDisplay() {
               <b aria-hidden="true">—</b>
               <span aria-label={right.name + ' sets won'}>{rightSets}</span>
             </div>
-            <div className="tv-set-table" aria-label="Set scores">
-              <div className="tv-table-head"><span>{left.name}</span><span>SET</span><span>{right.name}</span></div>
-              {state.setScores.map((set) => (
-                <div className={'tv-table-row ' + (set.set === state.currentSet ? 'current ' : '') + (set.winnerId ? 'winner' : '')} key={set.set}>
-                  <span>{set.teamA}</span><span>{set.set}</span><span>{set.teamB}</span>
-                </div>
-              ))}
-            </div>
+            {state.setScores[0]?.winnerId && (
+              <div className="tv-set-table" aria-label="Set scores">
+                <div className="tv-table-head"><span>{left.name}</span><span>SET</span><span>{right.name}</span></div>
+                {state.setScores.map((set) => (
+                  <div className={'tv-table-row ' + (set.set === state.currentSet ? 'current ' : '') + (set.winnerId ? 'winner' : '')} key={set.set}>
+                    <span>{set.teamA}</span><span>{set.set}</span><span>{set.teamB}</span>
+                  </div>
+                ))}
+              </div>
+            )}
             {matchStatus && <div className="tv-match-status" aria-live="polite">{matchStatus}</div>}
           </div>
           <TvTeam team={right} score={scoreFor(right.id)} />

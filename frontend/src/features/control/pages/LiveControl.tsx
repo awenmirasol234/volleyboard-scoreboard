@@ -52,9 +52,9 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
             {state.status !== 'setup' && <h1>{state.status === 'completed' ? 'Final whistle' : state.status === 'set-break' ? 'Set ' + state.currentSet + ' complete' : 'Set ' + state.currentSet + ' in play'}</h1>}
           </div>
           <div className="toolbar-actions">
-            <button className="utility-button" aria-label="Swap team sides" onClick={() => void send({ type: 'SWAP_SIDES' })}><span>SWAP SIDES</span></button>
-            <button className="utility-button" aria-label="Undo last action" onClick={() => void send({ type: 'UNDO' })}><span>UNDO</span></button>
-            <button className="utility-button" aria-label="Reset match scores" onClick={() => void send({ type: 'RESET_MATCH' }, 'Reset the match scores to 0? This cannot be undone.')}><span>RESET</span></button>
+            <button className="utility-button" aria-label="Swap team sides" onClick={() => void send({ type: 'SWAP_SIDES' })}><svg className="utility-button-icon" aria-hidden="true" viewBox="0 -960 960 960" fill="currentColor"><path d="M280-160 80-360l200-200 56 57-103 103h287v80H233l103 103-56 57Zm400-240-56-57 103-103H440v-80h287L624-743l56-57 200 200-200 200Z"/></svg><span>SWAP SIDES</span></button>
+            <button className="utility-button" aria-label="Undo last action" onClick={() => void send({ type: 'UNDO' })}><svg className="utility-button-icon" aria-hidden="true" viewBox="0 -960 960 960" fill="currentColor"><path d="M280-200v-80h284q63 0 109.5-40T720-420q0-60-46.5-100T564-560H312l104 104-56 56-200-200 200-200 56 56-104 104h252q97 0 166.5 63T800-420q0 94-69.5 157T564-200H280Z"/></svg><span>UNDO</span></button>
+            <button className="utility-button" aria-label="Reset match scores" onClick={() => void send({ type: 'RESET_MATCH' }, 'Reset the match scores to 0? This cannot be undone.')}><svg className="utility-button-icon" aria-hidden="true" viewBox="0 -960 960 960" fill="currentColor"><path d="M440-122q-121-15-200.5-105.5T160-440q0-66 26-126.5T260-672l57 57q-38 34-57.5 79T240-440q0 88 56 155.5T440-202v80Zm80 0v-80q87-16 143.5-83T720-440q0-100-70-170t-170-70h-3l44 44-56 56-140-140 140-140 56 56-44 44h3q134 0 227 93t93 227q0 121-79.5 211.5T520-122Z"/></svg><span>RESET</span></button>
             <button type="button" className="utility-button utility-button--exit" aria-label="Exit to setup" onClick={async () => {
               if (!window.confirm('Exit to setup? The match will be ended and the TV will return to waiting.')) return;
               if (state.status === 'completed') { if (onNewMatch) onNewMatch(); else window.location.reload(); return; }
@@ -88,7 +88,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
                 }
                 setError(msg);
               }
-            }}>EXIT</button>
+            }}><svg className="utility-button-icon" aria-hidden="true" viewBox="0 -960 960 960" fill="currentColor"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h280v80H200Zm440-160-55-58 102-102H360v-80h327L585-622l55-58 200 200-200 200Z"/></svg><span>EXIT</span></button>
           </div>
         </div>
 
