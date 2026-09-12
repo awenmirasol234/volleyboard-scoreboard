@@ -42,7 +42,8 @@ export type MatchAction =
   | { type: 'NEXT_SET' }
   | { type: 'RESET_MATCH' }
   | { type: 'REMATCH' }
-  | { type: 'WIN_MATCH'; teamId: string };
+  | { type: 'WIN_MATCH'; teamId: string }
+  | { type: 'END_MATCH' };
 
 export interface MatchRecord {
   id: string;

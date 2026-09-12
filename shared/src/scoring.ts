@@ -139,6 +139,31 @@ export function applyAction(state: MatchState, action: MatchAction): ActionResul
         label: 'Match won',
       };
     }
+    case 'END_MATCH': {
+      if (state.status === 'setup') throw new Error('Match has not started');
+      if (state.status === 'completed') throw new Error('Match is already completed');
+      const setsA = state.setsWon[state.teamAId] ?? 0;
+      const setsB = state.setsWon[state.teamBId] ?? 0;
+      let winnerId: string;
+      if (setsA !== setsB) {
+        winnerId = setsA > setsB ? state.teamAId : state.teamBId;
+      } else {
+        const score = currentScore(state);
+        if (score.teamA !== score.teamB) winnerId = score.teamA > score.teamB ? state.teamAId : state.teamBId;
+        else winnerId = state.teamAId;
+      }
+      return {
+        state: {
+          ...state,
+          status: 'completed',
+          winnerId,
+          activeTimeoutTeamId: undefined,
+          version: state.version + 1,
+          lastAction: 'Match ended',
+        },
+        label: 'Match ended',
+      };
+    }
   }
 }
 
