@@ -3,36 +3,6 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: light;
-  --bg: #edf1eb;
-  --surface: #fbfcf7;
-  --surface-raised: #ffffff;
-  --surface-soft: #e1ebdf;
-  --text: #092318;
-  --text-muted: #52685b;
-  --accent: #b38a17;
-  --accent-strong: #8d6a09;
-  --neon: #159447;
-  --neon-bright: #0b7837;
-  --info: #246c9b;
-  --success: #159447;
-  --danger: #b8422e;
-  --line: #c9d7cb;
-  --line-strong: #8fab97;
-  --focus: #246c9b;
-  --on-accent: #ffffff;
-  --font-display: Bahnschrift Condensed, "Arial Narrow", Impact, sans-serif;
-  --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --shadow: 0 14px 32px rgba(9, 35, 24, 0.12);
-  --arena: #092318;
-  --arena-panel: #0d3020;
-  --arena-panel-2: #0a2519;
-  --arena-text: #f6f3e7;
-  --arena-muted: #a5b9aa;
-  --arena-line: rgba(223, 244, 224, 0.3);
-}
-
-:root[data-theme="dark"] {
   color-scheme: dark;
   --bg: #04150d;
   --surface: #08271a;
@@ -51,6 +21,8 @@
   --line-strong: #4b8060;
   --focus: #82cfff;
   --on-accent: #07180e;
+  --font-display: Bahnschrift Condensed, "Arial Narrow", Impact, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
   --shadow: 0 18px 42px rgba(0, 0, 0, 0.3);
   --arena: #03130b;
   --arena-panel: #062117;
@@ -58,36 +30,6 @@
   --arena-text: #f6f3e7;
   --arena-muted: #a5b9aa;
   --arena-line: rgba(223, 244, 224, 0.3);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme-preference="light"]):not([data-theme-preference="dark"]) {
-    color-scheme: dark;
-    --bg: #04150d;
-    --surface: #08271a;
-    --surface-raised: #0d3522;
-    --surface-soft: #0a2e1d;
-    --text: #f6f3e7;
-    --text-muted: #a5b9aa;
-    --accent: #e0b82e;
-    --accent-strong: #ffcf3e;
-    --neon: #47f273;
-    --neon-bright: #20ca59;
-    --info: #82cfff;
-    --success: #47f273;
-    --danger: #ff8c72;
-    --line: #28563d;
-    --line-strong: #4b8060;
-    --focus: #82cfff;
-    --on-accent: #07180e;
-    --shadow: 0 18px 42px rgba(0, 0, 0, 0.3);
-    --arena: #03130b;
-    --arena-panel: #062117;
-    --arena-panel-2: #041a11;
-    --arena-text: #f6f3e7;
-    --arena-muted: #a5b9aa;
-    --arena-line: rgba(223, 244, 224, 0.3);
-  }
 }
 
 * { box-sizing: border-box; }
@@ -187,25 +129,6 @@ button:focus-visible, a:focus-visible {
   letter-spacing: .16em;
   text-transform: uppercase;
 }
-.theme-toggle {
-  min-height: 48px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  border: 1px solid var(--line-strong);
-  border-radius: 2px;
-  background: var(--surface);
-  color: var(--info);
-  padding: 8px 13px;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: .1em;
-  white-space: nowrap;
-}
-.theme-toggle:hover { border-color: var(--neon); color: var(--neon); }
-.theme-toggle-icon { color: var(--accent); font-size: 18px; line-height: 1; }
-.theme-toggle-compact { min-height: 44px; }
-
 /* Setup: tournament registration sheet */
 .setup-shell {
   width: min(1320px, calc(100% - 48px));
@@ -1030,7 +953,6 @@ button:focus-visible, a:focus-visible {
   .brand-lockup > :nth-child(4) { display: none; }
   .header-meta { gap: 6px; }
   .header-meta .status-pill { display: none; }
-  .theme-toggle { min-height: 48px; padding-inline: 10px; font-size: 9px; }
   .setup-shell { width: min(100% - 32px, 560px); min-height: auto; padding: 42px 0 26px; gap: 28px; }
   .setup-intro h1 { font-size: 57px; }
   .setup-panel { padding: 24px 18px; }
@@ -1096,7 +1018,7 @@ button:focus-visible, a:focus-visible {
   .tv-match-status { font-size: 15px; }
   .tv-footer { display: block; font-size: 9px; }
   .tv-footer-actions { justify-content: space-between; margin-top: 13px; }
-  .tv-footer button, .theme-toggle-compact { min-height: 46px; }
+  .tv-footer button { min-height: 46px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

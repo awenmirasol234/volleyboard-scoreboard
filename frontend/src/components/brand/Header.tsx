@@ -1,6 +1,5 @@
 import type { MatchRecord } from '@volley/shared';
 import { StatusPill } from './StatusPill';
-import { ThemeToggle } from './ThemeToggle';
 
 export function Header({ mode, match, connected = true }: { mode: 'control' | 'view'; match?: MatchRecord | null; connected?: boolean }) {
   return (
@@ -9,7 +8,6 @@ export function Header({ mode, match, connected = true }: { mode: 'control' | 'v
       <div className="header-meta">
         <StatusPill tone={connected ? 'live' : 'warning'}>{mode === 'control' ? (connected ? 'Controller online' : 'Reconnecting') : (connected ? 'Live feed' : 'Offline')}</StatusPill>
         {match?.state.status === 'completed' && <StatusPill tone="warning">Final</StatusPill>}
-        <ThemeToggle />
       </div>
     </header>
   );
