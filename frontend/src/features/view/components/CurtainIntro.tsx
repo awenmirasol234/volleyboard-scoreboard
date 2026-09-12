@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 /** Total time the curtain takes to open and clear out of the way. */
-const OPEN_DURATION_MS = 1500;
+const OPEN_DURATION_MS = 2800;
 
 function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
