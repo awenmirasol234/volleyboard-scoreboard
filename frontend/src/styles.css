@@ -868,8 +868,8 @@ button:focus-visible, a:focus-visible {
 .tv-team { min-width: 0; text-align: center; }
 .tv-team-heading { display: flex; flex-direction: column; align-items: center; gap: 17px; }
 .tv-team-heading .team-logo-large {
-  width: clamp(160px, 17vw, 290px);
-  height: clamp(160px, 17vw, 290px);
+  width: clamp(190px, 20vw, 340px);
+  height: clamp(190px, 20vw, 340px);
   border: 3px solid var(--neon);
   box-shadow: 0 0 0 6px rgba(21, 128, 61, .09), 0 15px 35px rgba(0, 0, 0, .35);
 }
@@ -1065,7 +1065,7 @@ button:focus-visible, a:focus-visible {
   .timeout-row { min-width: 125px; }
   .rail-status { margin: 0 0 0 auto; padding: 0; }
   .tv-score-grid { grid-template-columns: minmax(0, 1fr) minmax(300px, .76fr) minmax(0, 1fr); gap: 24px; }
-  .tv-team-heading .team-logo-large { width: 150px; height: 150px; }
+  .tv-team-heading .team-logo-large { width: 180px; height: 180px; }
   .tv-score { font-size: clamp(150px, 19vw, 270px); }
 }
 
@@ -1131,7 +1131,7 @@ button:focus-visible, a:focus-visible {
   .tv-state-line { align-items: flex-start; font-size: 9px; }
   .tv-score-grid { grid-template-columns: 1fr 1fr; gap: 15px; padding-top: 24px; }
   .tv-team-heading { gap: 9px; }
-  .tv-team-heading .team-logo-large { width: 75px; height: 75px; border-width: 2px; }
+  .tv-team-heading .team-logo-large { width: 95px; height: 95px; border-width: 2px; }
   .tv-team-heading span { font-size: 9px; }
   .tv-team-heading h2 { font-size: clamp(25px, 7vw, 42px); }
   .tv-score { margin: 47px 0 26px; font-size: clamp(125px, 31vw, 210px); }
@@ -1430,20 +1430,20 @@ button:focus-visible, a:focus-visible {
 .score-panel-top { gap: 18px; }
 .score-panel-top .team-logo-large { width: 128px; height: 128px; }
 .tv-team-heading .team-logo-large {
-  width: clamp(190px, 20vw, 340px);
-  height: clamp(190px, 20vw, 340px);
+  width: clamp(230px, 24vw, 400px);
+  height: clamp(230px, 24vw, 400px);
 }
 
 @media (max-width: 1100px) {
   .score-panel-top .team-logo-large { width: 88px; height: 88px; }
-  .tv-team-heading .team-logo-large { width: 180px; height: 180px; }
+  .tv-team-heading .team-logo-large { width: 210px; height: 210px; }
 }
 
 @media (max-width: 700px) {
   .team-option { min-height: 76px; }
   .preview-team .team-logo { width: 52px; height: 52px; }
   .score-panel-top .team-logo-large { width: 78px; height: 78px; }
-  .tv-team-heading .team-logo-large { width: 94px; height: 94px; }
+  .tv-team-heading .team-logo-large { width: 115px; height: 115px; }
 }
 
 /* TV frame: keep the complete broadcast composition inside a 16:9 viewport. */
@@ -1478,8 +1478,8 @@ button:focus-visible, a:focus-visible {
     gap: clamp(8px, 1.5vh, 17px);
   }
   .tv-team-heading .team-logo-large {
-    width: clamp(115px, 24vh, 300px);
-    height: clamp(115px, 24vh, 300px);
+    width: clamp(135px, 28vh, 360px);
+    height: clamp(135px, 28vh, 360px);
   }
   .tv-score {
     margin-block: clamp(18px, 4vh, 52px) clamp(14px, 2.5vh, 28px);

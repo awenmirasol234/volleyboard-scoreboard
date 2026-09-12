@@ -9,7 +9,10 @@ function TvTeam({ team, score }: { team: Team; score: number }) {
     <section className="tv-team">
       <div className="tv-team-heading">
         <TeamLogo team={team} size="large" />
-        <h2>{team.name}</h2>
+        <div>
+          <span>TEAM</span>
+          <h2>{team.name}</h2>
+        </div>
       </div>
       <div className="tv-score" aria-live="polite" aria-atomic="true" aria-label={team.name + ' score'}>{score}</div>
     </section>
