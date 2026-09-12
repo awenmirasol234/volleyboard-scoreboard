@@ -284,7 +284,7 @@ button:focus-visible, a:focus-visible {
   background: var(--surface);
   box-shadow: var(--shadow);
 }
-.setup-panel::before, .score-panel::before {
+.score-panel::before {
   position: absolute;
   top: 13px;
   left: 13px;
