@@ -1,16 +1,1 @@
-import { useEffect, useState } from 'react';
-import type { MatchRecord, Team } from '@volley/shared';
-import { loadInitialData } from './lib/api';
-import { Header } from './components/Brand';
-import { SetupView } from './components/SetupView';
-import { LiveControl } from './pages/LiveControl';
-import { ViewDisplay } from './pages/ViewDisplay';
-
-export function App() {
-  const isView = window.location.pathname.startsWith('/view');
-  if (isView) return <ViewDisplay />;
-  const [teams, setTeams] = useState<Team[]>([]); const [match, setMatch] = useState<MatchRecord | null>(null); const [loading, setLoading] = useState(true);
-  useEffect(() => { void loadInitialData().then(([teamData, active]) => { setTeams(teamData); setMatch(active); }).finally(() => setLoading(false)); }, []);
-  if (loading) return <div className="loading-screen"><span className="brand-mark">▰</span><span>LOADING COURT DATA…</span></div>;
-  return <div className="app-root">{match ? <LiveControl match={match} teams={teams} onMatch={setMatch} onNewMatch={() => setMatch(null)} /> : <div className="setup-page"><Header mode="control" /><SetupView teams={teams} onCreated={setMatch} /></div>}</div>;
-}
+export { App } from './app/App';

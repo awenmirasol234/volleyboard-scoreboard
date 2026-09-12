@@ -1,0 +1,77 @@
+import { applyAction, type MatchAction, type MatchRecord } from '@volley/shared';
+import type { ScoreboardDb } from '../db.js';
+import { broadcast } from '../ws/broadcast.js';
+import { publicMatch } from '../utils/mappers.js';
+
+function actionFromBody(body: unknown): MatchAction {
+  if (!body || typeof body !== 'object' || !('action' in body)) throw new Error('Request must include an action');
+  return (body as { action: MatchAction }).action;
+}
+
+export function registerMatchRoutes(app: any, db: ScoreboardDb) {
+  app.get('/api/matches/active', async () => {
+    const match = db.getActiveMatch();
+    return match ? publicMatch(match) : null;
+  });
+
+  app.get('/api/matches/:id', async (request: any, reply: any) => {
+    const match = db.getMatch((request.params as { id: string }).id);
+    if (!match) return reply.code(404).send({ error: 'Match not found' });
+    return publicMatch(match);
+  });
+
+  app.post('/api/matches', async (request: any, reply: any) => {
+    try {
+      const body = request.body as { teamAId?: string; teamBId?: string };
+      const match = db.createMatch(body.teamAId ?? '', body.teamBId ?? '');
+      const payload = publicMatch(match);
+      broadcast(match);
+      return reply.code(201).send(payload);
+    } catch (error) {
+      return reply.code(400).send({ error: error instanceof Error ? error.message : 'Unable to create match' });
+    }
+  });
+
+  app.post('/api/matches/:id/actions', async (request: any, reply: any) => {
+    const id = (request.params as { id: string }).id;
+    const current = db.getMatch(id);
+    if (!current) return reply.code(404).send({ error: 'Match not found' });
+    try {
+      const action = actionFromBody(request.body);
+      if (action.type === 'UNDO') { const undone = db.undo(id); broadcast(undone); return publicMatch(undone); }
+      const previous = current.state;
+      const result = applyAction(previous, action);
+      const updated = db.saveAction(id, action, result.state, previous, action.type !== 'RESET_MATCH' && action.type !== 'REMATCH');
+      broadcast(updated);
+      return publicMatch(updated);
+    } catch (error) {
+      return reply.code(400).send({ error: error instanceof Error ? error.message : 'Unable to apply action' });
+    }
+  });
+
+  app.delete('/api/matches/:id', async (request: any, reply: any) => {
+    const id = (request.params as { id: string }).id;
+    const current = db.getMatch(id);
+    if (!current) return reply.code(404).send({ error: 'Match not found' });
+    try {
+      const updated = db.abortMatch(id);
+      broadcast(updated);
+      return publicMatch(updated);
+    } catch (error) {
+      return reply.code(400).send({ error: error instanceof Error ? error.message : 'Unable to abort match' });
+    }
+  });
+
+  app.post('/api/matches/:id/abort', async (request: any, reply: any) => {
+    const id = (request.params as { id: string }).id;
+    const current = db.getMatch(id);
+    if (!current) return reply.code(404).send({ error: 'Match not found' });
+    try {
+      const updated = db.abortMatch(id);
+      broadcast(updated);
+      return publicMatch(updated);
+    } catch (error) {
+      return reply.code(400).send({ error: error instanceof Error ? error.message : 'Unable to abort match' });
+    }
+  });
+}

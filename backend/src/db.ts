@@ -1,140 +1,64 @@
-import { DatabaseSync } from 'node:sqlite';
-import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import { randomUUID } from 'node:crypto';
-import { TEAM_SEED, createInitialState, type MatchAction, type MatchRecord, type MatchState, type Team } from '@volley/shared';
-
-interface MatchRow {
-  id: string;
-  team_a_id: string;
-  team_b_id: string;
-  state_json: string;
-  undo_json: string;
-  created_at: string;
-  completed_at: string | null;
-}
+import type { DatabaseSync } from 'node:sqlite';
+import type { MatchAction, MatchRecord, MatchState, Team } from '@volley/shared';
+import { createDatabase } from './db/connection.js';
+import { TeamRepository } from './repositories/team.repository.js';
+import { MatchRepository, type MatchRow } from './repositories/match.repository.js';
+import { MatchService } from './services/match.service.js';
 
 export class ScoreboardDb {
   private readonly db: DatabaseSync;
+  private readonly teamRepo: TeamRepository;
+  private readonly matchRepo: MatchRepository;
+  private readonly matchService: MatchService;
 
   constructor(filePath = path.resolve(process.cwd(), 'database', 'scoreboard.db')) {
-    if (filePath !== ':memory:') mkdirSync(path.dirname(filePath), { recursive: true });
-    this.db = new DatabaseSync(filePath);
-    this.db.exec('PRAGMA journal_mode = WAL');
-    this.db.exec(`
-      CREATE TABLE IF NOT EXISTS teams (id TEXT PRIMARY KEY, name TEXT NOT NULL, logo TEXT NOT NULL);
-      CREATE TABLE IF NOT EXISTS matches (
-        id TEXT PRIMARY KEY,
-        team_a_id TEXT NOT NULL,
-        team_b_id TEXT NOT NULL,
-        state_json TEXT NOT NULL,
-        undo_json TEXT NOT NULL,
-        created_at TEXT NOT NULL,
-        completed_at TEXT
-      );
-      CREATE TABLE IF NOT EXISTS match_events (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        match_id TEXT NOT NULL,
-        action_type TEXT NOT NULL,
-        payload_json TEXT NOT NULL,
-        created_at TEXT NOT NULL
-      );
-    `);
-    const insert = this.db.prepare('INSERT OR IGNORE INTO teams (id, name, logo) VALUES (@id, @name, @logo)');
-    TEAM_SEED.forEach((team) => insert.run({ id: team.id, name: team.name, logo: team.logo }));
+    this.db = createDatabase(filePath);
+    this.teamRepo = new TeamRepository(this.db);
+    this.matchRepo = new MatchRepository(this.db);
+    this.matchService = new MatchService(this.db);
   }
 
   close() { this.db.close(); }
 
   listTeams(): Team[] {
-    return this.db.prepare('SELECT id, name, logo FROM teams ORDER BY name').all() as unknown as Team[];
+    return this.teamRepo.listTeams();
   }
 
   private mapRow(row: MatchRow): MatchRecord {
-    const state = JSON.parse(row.state_json) as MatchState;
-    return {
-      id: row.id,
-      teamAId: row.team_a_id,
-      teamBId: row.team_b_id,
-      state,
-      createdAt: row.created_at,
-      ...(row.completed_at ? { completedAt: row.completed_at } : {}),
-    };
+    return this.matchRepo.mapRow(row);
   }
 
   private findRow(id: string): MatchRow | undefined {
-    return this.db.prepare('SELECT * FROM matches WHERE id = ?').get(id) as MatchRow | undefined;
+    return this.matchRepo.findRow(id);
   }
 
   getMatch(id: string): MatchRecord | undefined {
-    const row = this.findRow(id);
-    return row ? this.mapRow(row) : undefined;
+    return this.matchRepo.getMatch(id);
   }
 
   getActiveMatch(): MatchRecord | undefined {
-    const row = this.db.prepare("SELECT * FROM matches WHERE json_extract(state_json, '$.status') != 'completed' ORDER BY created_at DESC LIMIT 1").get() as MatchRow | undefined;
-    return row ? this.mapRow(row) : undefined;
+    return this.matchRepo.getActiveMatch();
   }
 
   createMatch(teamAId: string, teamBId: string): MatchRecord {
-    if (teamAId === teamBId) throw new Error('Choose two different teams');
-    if (!this.listTeams().some((team) => team.id === teamAId) || !this.listTeams().some((team) => team.id === teamBId)) throw new Error('Unknown team');
-    if (this.getActiveMatch()) throw new Error('An active match already exists');
-    const id = randomUUID();
-    const now = new Date().toISOString();
-    const state = createInitialState(id, teamAId, teamBId);
-    this.db.prepare(`INSERT INTO matches (id, team_a_id, team_b_id, state_json, undo_json, created_at)
-      VALUES (?, ?, ?, ?, ?, ?)`).run(id, teamAId, teamBId, JSON.stringify(state), '[]', now);
-    return this.getMatch(id)!;
+    return this.matchService.createMatch(teamAId, teamBId);
   }
 
   saveAction(id: string, action: MatchAction, state: MatchState, previousState: MatchState, canUndo = true): MatchRecord {
-    const row = this.findRow(id);
-    if (!row) throw new Error('Match not found');
-    const undo = JSON.parse(row.undo_json) as MatchState[];
-    if (canUndo) undo.push(previousState);
-    const completedAt = state.status === 'completed' ? new Date().toISOString() : null;
-    this.db.prepare('UPDATE matches SET state_json = ?, undo_json = ?, completed_at = COALESCE(?, completed_at) WHERE id = ?')
-      .run(JSON.stringify(state), JSON.stringify(undo), completedAt, id);
-    this.db.prepare('INSERT INTO match_events (match_id, action_type, payload_json, created_at) VALUES (?, ?, ?, ?)')
-      .run(id, action.type, JSON.stringify(action), new Date().toISOString());
-    return this.getMatch(id)!;
+    return this.matchService.saveAction(id, action, state, previousState, canUndo);
   }
 
   undo(id: string): MatchRecord {
-    const row = this.findRow(id);
-    if (!row) throw new Error('Match not found');
-    const undo = JSON.parse(row.undo_json) as MatchState[];
-    const previousState = undo.pop();
-    if (!previousState) throw new Error('Nothing to undo');
-    const state = { ...previousState, version: JSON.parse(row.state_json).version + 1, lastAction: 'Last action undone' };
-    this.db.prepare('UPDATE matches SET state_json = ?, undo_json = ?, completed_at = NULL WHERE id = ?')
-      .run(JSON.stringify(state), JSON.stringify(undo), id);
-    this.db.prepare('INSERT INTO match_events (match_id, action_type, payload_json, created_at) VALUES (?, ?, ?, ?)')
-      .run(id, 'UNDO', '{}', new Date().toISOString());
-    return this.getMatch(id)!;
+    return this.matchService.undo(id);
   }
 
   abortMatch(id: string): MatchRecord {
-    const row = this.findRow(id);
-    if (!row) throw new Error('Match not found');
-    const state = JSON.parse(row.state_json) as MatchState;
-    if (state.status === 'completed') return this.getMatch(id)!;
-    const next: MatchState = {
-      ...state,
-      status: 'completed',
-      winnerId: state.teamAId,
-      activeTimeoutTeamId: undefined,
-      version: state.version + 1,
-      lastAction: 'Match aborted',
-    };
-    const undo = JSON.parse(row.undo_json) as MatchState[];
-    undo.push(state);
-    const completedAt = new Date().toISOString();
-    this.db.prepare('UPDATE matches SET state_json = ?, undo_json = ?, completed_at = COALESCE(?, completed_at) WHERE id = ?')
-      .run(JSON.stringify(next), JSON.stringify(undo), completedAt, id);
-    this.db.prepare('INSERT INTO match_events (match_id, action_type, payload_json, created_at) VALUES (?, ?, ?, ?)')
-      .run(id, 'ABORT_MATCH', JSON.stringify({ type: 'END_MATCH' }), new Date().toISOString());
-    return this.getMatch(id)!;
+    return this.matchService.abortMatch(id);
   }
 }
+
+export * from './db/connection.js';
+export * from './repositories/team.repository.js';
+export * from './repositories/match.repository.js';
+export * from './services/match.service.js';
