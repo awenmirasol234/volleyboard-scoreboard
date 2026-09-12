@@ -466,8 +466,8 @@ button:focus-visible, a:focus-visible {
 .score-panel {
   /* Single breathing scale for team panels: uniform inner padding on all
      sides plus the same vertical gap between each internal section. */
-  --panel-pad: clamp(18px, 2vh, 26px);
-  --panel-gap: clamp(14px, 1.6vh, 20px);
+  --panel-pad: clamp(22px, 2.4vh, 32px);
+  --panel-gap: clamp(18px, 2vh, 24px);
   position: relative;
   min-width: 0;
   min-height: clamp(510px, 66vh, 740px);
@@ -478,6 +478,7 @@ button:focus-visible, a:focus-visible {
   padding: var(--panel-pad);
   border: 1px solid var(--line);
   border-top: 4px solid var(--neon);
+  border-radius: 4px;
   background: var(--surface);
   box-shadow: var(--shadow);
 }
@@ -706,8 +707,8 @@ button:focus-visible, a:focus-visible {
 }
 .timeout-row button:hover:not(:disabled), .end-timeout:hover { border-color: var(--neon); background: rgba(21, 128, 61, .08); }
 .end-timeout { width: 100%; margin-top: 12px; color: var(--accent-strong); }
-.score-timeout { margin-top: 0; border-top: none; padding-top: 0; }
-.timeout-row--panel { display: grid; grid-template-columns: 1fr auto; gap: 8px 10px; align-items: center; border-bottom: none; }
+.score-timeout { margin: 0; padding: 0; border: none; }
+.timeout-row--panel { display: grid; grid-template-columns: 1fr auto; gap: 8px 10px; align-items: center; border-bottom: none; padding: 0; }
 .timeout-row--panel button { grid-column: 1 / -1; min-height: clamp(40px,6vh,50px); }
 .rail-status { min-height: 25px; margin-top: auto; padding-top: 22px; text-align: center; }
 .rail-status .status-pill { font-size: 10px; }
@@ -1266,7 +1267,7 @@ button:focus-visible, a:focus-visible {
 .timeout-box { margin-top: 21px; }
 .timeout-box > .eyebrow { color: var(--neon-bright); }
 .timeout-row { border-color: var(--line); }
-.timeout-row--panel { border-bottom: none; }
+.timeout-row--panel { border-bottom: none; padding: 0; }
 .timeout-row span { color: var(--text); }
 .timeout-row strong { color: var(--accent-strong); }
 .timeout-row button {
