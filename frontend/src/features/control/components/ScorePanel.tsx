@@ -63,7 +63,7 @@ export function ScorePanel({
       <section className="team-timeout" aria-label={team.name + ' timeouts'}>
         <div className="team-timeout-head">
           <span className="team-timeout-label">TIMEOUTS</span>
-          <strong className="team-timeout-count">{timeoutRemaining}</strong>
+          <strong className="team-timeout-count">{timeoutRemaining}/2</strong>
         </div>
         <button className="team-timeout-button" onClick={onTimeout} disabled={timeoutDisabled} type="button">
           CALL TIMEOUT

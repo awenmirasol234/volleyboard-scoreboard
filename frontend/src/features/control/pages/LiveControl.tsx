@@ -88,7 +88,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
                 }
                 setError(msg);
               }
-            }}>EXIT ×</button>
+            }}>EXIT</button>
           </div>
         </div>
 
