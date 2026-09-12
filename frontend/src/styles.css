@@ -1112,7 +1112,6 @@ button:focus-visible, a:focus-visible {
   align-items: center;
   margin-bottom: 18px;
   padding-bottom: 18px;
-  border-bottom: 1px solid var(--line);
 }
 .control-toolbar h1 {
   margin: 8px 0 0;
@@ -1133,7 +1132,7 @@ button:focus-visible, a:focus-visible {
 .score-panel {
   min-height: 540px;
   padding: 26px;
-  border-top: none;
+  border-top: 3px solid var(--accent);
   box-shadow: none;
 }
 .score-panel::before, .score-panel::after { display: none; }
