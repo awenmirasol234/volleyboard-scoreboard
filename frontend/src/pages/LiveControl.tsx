@@ -57,8 +57,7 @@ export function LiveControl({ match, teams, onMatch }: { match: MatchRecord; tea
       <main className="control-shell">
         <div className="control-toolbar">
           <div>
-            <span className="eyebrow">COURT 01 / LIVE MATCH</span>
-            <h1>{state.status === 'setup' ? 'Ready to serve' : state.status === 'completed' ? 'Final whistle' : state.status === 'set-break' ? 'Set ' + state.currentSet + ' complete' : 'Set ' + state.currentSet + ' in play'}</h1>
+            {state.status !== 'setup' && <h1>{state.status === 'completed' ? 'Final whistle' : state.status === 'set-break' ? 'Set ' + state.currentSet + ' complete' : 'Set ' + state.currentSet + ' in play'}</h1>}
           </div>
           <div className="toolbar-actions">
             <button className="utility-button" aria-label="Swap team sides" onClick={() => void send({ type: 'SWAP_SIDES' })}><span>SWAP SIDES</span> <kbd>S</kbd></button>
