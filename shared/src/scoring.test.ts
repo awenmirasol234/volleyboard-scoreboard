@@ -23,9 +23,4 @@ describe('volleyball scoring', () => {
     state = applyAction(state, { type: 'POINT', teamId: 'a' }).state;
     expect(state.status).toBe('set-break');
   });
-
-  it('changes service to the rally winner', () => {
-    const state = applyAction(live(), { type: 'POINT', teamId: 'b' }).state;
-    expect(state.servingTeamId).toBe('b');
-  });
 });

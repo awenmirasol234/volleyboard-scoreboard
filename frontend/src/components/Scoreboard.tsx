@@ -5,8 +5,6 @@ import { TeamLogo } from './Brand';
 export function ScorePanel({
   team,
   score,
-  sets,
-  serving,
   onPoint,
   onRemove,
   disabled,
@@ -16,8 +14,6 @@ export function ScorePanel({
 }: {
   team: Team;
   score: number;
-  sets: number;
-  serving: boolean;
   onPoint: () => void;
   onRemove: () => void;
   disabled: boolean;

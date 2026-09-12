@@ -21,7 +21,6 @@ export interface MatchState {
   currentSet: number;
   setScores: SetScore[];
   setsWon: Record<string, number>;
-  servingTeamId: string;
   leftTeamId: string;
   rightTeamId: string;
   timeoutsRemaining: Record<string, number>;

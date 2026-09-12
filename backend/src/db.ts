@@ -76,14 +76,13 @@ export class ScoreboardDb {
     return row ? this.mapRow(row) : undefined;
   }
 
-  createMatch(teamAId: string, teamBId: string, firstServerId = teamAId): MatchRecord {
+  createMatch(teamAId: string, teamBId: string): MatchRecord {
     if (teamAId === teamBId) throw new Error('Choose two different teams');
     if (!this.listTeams().some((team) => team.id === teamAId) || !this.listTeams().some((team) => team.id === teamBId)) throw new Error('Unknown team');
     if (this.getActiveMatch()) throw new Error('An active match already exists');
-    if (![teamAId, teamBId].includes(firstServerId)) throw new Error('Invalid first server');
     const id = randomUUID();
     const now = new Date().toISOString();
-    const state = createInitialState(id, teamAId, teamBId, firstServerId);
+    const state = createInitialState(id, teamAId, teamBId);
     this.db.prepare(`INSERT INTO matches (id, team_a_id, team_b_id, state_json, undo_json, created_at)
       VALUES (?, ?, ?, ?, ?, ?)`).run(id, teamAId, teamBId, JSON.stringify(state), '[]', now);
     return this.getMatch(id)!;

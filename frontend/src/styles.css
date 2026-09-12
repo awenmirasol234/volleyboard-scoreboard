@@ -519,7 +519,6 @@ button:focus-visible, a:focus-visible {
   letter-spacing: .12em;
   text-transform: uppercase;
 }
-.serve-badge { margin-left: auto; color: var(--neon); font-size: 25px; line-height: 1; }
 .score-button {
   display: flex;
   flex: 1;
@@ -909,14 +908,6 @@ button:focus-visible, a:focus-visible {
   line-height: .66;
   text-shadow: 0 8px 0 rgba(0, 0, 0, .18);
 }
-.tv-serve-line {
-  margin-top: 13px;
-  color: var(--neon);
-  font-size: 12px;
-  font-weight: 900;
-  letter-spacing: .15em;
-}
-.serve-icon { margin-right: 5px; font-size: 17px; }
 .tv-center { min-width: 0; text-align: center; }
 .tv-score-title {
   width: min(100%, 600px);

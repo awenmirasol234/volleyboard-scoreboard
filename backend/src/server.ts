@@ -58,8 +58,8 @@ app.get('/api/matches/:id', async (request, reply) => {
 });
 app.post('/api/matches', async (request, reply) => {
   try {
-    const body = request.body as { teamAId?: string; teamBId?: string; firstServerId?: string };
-    const match = db.createMatch(body.teamAId ?? '', body.teamBId ?? '', body.firstServerId ?? body.teamAId ?? '');
+    const body = request.body as { teamAId?: string; teamBId?: string };
+    const match = db.createMatch(body.teamAId ?? '', body.teamBId ?? '');
     const payload = publicMatch(match);
     broadcast(match);
     return reply.code(201).send(payload);

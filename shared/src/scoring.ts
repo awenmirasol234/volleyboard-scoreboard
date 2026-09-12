@@ -11,7 +11,7 @@ const currentScore = (state: MatchState): SetScore => {
 
 const teamExists = (state: MatchState, teamId: string) => teamId === state.teamAId || teamId === state.teamBId;
 
-export function createInitialState(matchId: string, teamAId: string, teamBId: string, firstServerId = teamAId): MatchState {
+export function createInitialState(matchId: string, teamAId: string, teamBId: string): MatchState {
   return {
     matchId,
     teamAId,
@@ -20,7 +20,6 @@ export function createInitialState(matchId: string, teamAId: string, teamBId: st
     currentSet: 1,
     setScores: [{ set: 1, teamA: 0, teamB: 0 }],
     setsWon: { [teamAId]: 0, [teamBId]: 0 },
-    servingTeamId: firstServerId,
     leftTeamId: teamAId,
     rightTeamId: teamBId,
     timeoutsRemaining: { [teamAId]: TIMEOUTS_PER_SET, [teamBId]: TIMEOUTS_PER_SET },
@@ -61,7 +60,6 @@ function point(state: MatchState, teamId: string): ActionResult {
   if (!teamExists(state, teamId)) throw new Error('Unknown team');
   if (state.activeTimeoutTeamId) throw new Error('End the timeout before scoring');
   let next = withScore(state, teamId, 1);
-  next = { ...next, servingTeamId: teamId };
   next = maybeCompleteSet(next, teamId);
   const label = next.status === 'completed' ? 'Match complete' : next.status === 'set-break' ? 'Set complete' : `${teamId} scored`;
   return { state: { ...next, version: state.version + 1, lastAction: label }, label };
@@ -112,7 +110,6 @@ export function applyAction(state: MatchState, action: MatchAction): ActionResul
           currentSet: nextSet,
           setScores: [...state.setScores, { set: nextSet, teamA: 0, teamB: 0 }],
           timeoutsRemaining: { [state.teamAId]: TIMEOUTS_PER_SET, [state.teamBId]: TIMEOUTS_PER_SET },
-          servingTeamId: state.setScores.find((item) => item.set === state.currentSet)?.winnerId ?? state.servingTeamId,
           version: state.version + 1,
           lastAction: `Set ${nextSet} started`,
         },
@@ -120,9 +117,9 @@ export function applyAction(state: MatchState, action: MatchAction): ActionResul
       };
     }
     case 'RESET_MATCH':
-      return { state: createInitialState(state.matchId, state.teamAId, state.teamBId, state.teamAId), label: 'Match reset' };
+      return { state: createInitialState(state.matchId, state.teamAId, state.teamBId), label: 'Match reset' };
     case 'REMATCH': {
-      const next = createInitialState(state.matchId, state.teamAId, state.teamBId, state.teamAId);
+      const next = createInitialState(state.matchId, state.teamAId, state.teamBId);
       return { state: { ...next, status: 'live', version: state.version + 1, lastAction: 'Rematch started' }, label: 'Rematch started' };
     }
     case 'WIN_MATCH': {
