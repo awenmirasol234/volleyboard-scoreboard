@@ -10,6 +10,9 @@ export function ScorePanel({
   onPoint,
   onRemove,
   disabled,
+  timeoutRemaining,
+  onTimeout,
+  timeoutDisabled,
 }: {
   team: Team;
   score: number;
@@ -18,6 +21,9 @@ export function ScorePanel({
   onPoint: () => void;
   onRemove: () => void;
   disabled: boolean;
+  timeoutRemaining: number;
+  onTimeout: () => void;
+  timeoutDisabled: boolean;
 }) {
   return (
     <article className="score-panel" style={{ '--team-accent': 'var(--accent)' } as CSSProperties}>
@@ -43,6 +49,7 @@ export function ScorePanel({
           </button>
         </div>
       </div>
+      <div className="score-timeout"><div className="timeout-row timeout-row--panel"><span>TIMEOUTS</span><strong>{timeoutRemaining}</strong><button onClick={onTimeout} disabled={timeoutDisabled}>CALL TIMEOUT</button></div></div>
     </article>
   );
 }

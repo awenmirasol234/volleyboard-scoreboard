@@ -662,6 +662,9 @@ button:focus-visible, a:focus-visible {
 }
 .timeout-row button:hover:not(:disabled), .end-timeout:hover { border-color: var(--neon); background: rgba(71, 242, 115, .08); }
 .end-timeout { width: 100%; margin-top: 12px; color: var(--accent-strong); }
+.score-timeout { margin-top: clamp(10px,1.5vh,18px); border-top: 1px solid var(--line); padding-top: clamp(8px,1vh,12px); }
+.timeout-row--panel { display: grid; grid-template-columns: 1fr auto; gap: 8px 10px; align-items: center; }
+.timeout-row--panel button { grid-column: 1 / -1; min-height: clamp(40px,6vh,50px); }
 .rail-status { min-height: 25px; margin-top: auto; padding-top: 22px; text-align: center; }
 .rail-status .status-pill { font-size: 10px; }
 .control-footer {

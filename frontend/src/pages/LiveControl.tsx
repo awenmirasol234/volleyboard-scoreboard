@@ -68,24 +68,14 @@ export function LiveControl({ match, teams, onMatch }: { match: MatchRecord; tea
         </div>
 
         <div className="control-layout">
-          <ScorePanel team={left} score={scoreFor(left.id)} sets={setsFor(left.id)} serving={state.servingTeamId === left.id} onPoint={() => void send({ type: 'POINT', teamId: left.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: left.id })} disabled={locked} />
+          <ScorePanel team={left} score={scoreFor(left.id)} sets={setsFor(left.id)} serving={state.servingTeamId === left.id} onPoint={() => void send({ type: 'POINT', teamId: left.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: left.id })} disabled={locked} timeoutRemaining={state.timeoutsRemaining[left.id] ?? 0} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: left.id })} timeoutDisabled={locked || Boolean(state.activeTimeoutTeamId)} />
           <section className="match-rail" aria-label="Match controls">
             <div className="set-badge">SET <strong>{state.currentSet}</strong><span>BEST OF 5</span></div>
             <div className="rail-series" aria-label={'Sets won ' + setsFor(left.id) + ' to ' + setsFor(right.id)}>
               <span>SETS WON</span>
               <strong>{setsFor(left.id)} — {setsFor(right.id)}</strong>
             </div>
-            <div className="timeout-box">
-              <span className="eyebrow">TIMEOUTS</span>
-              {[left, right].map((item) => (
-                <div className="timeout-row" key={item.id}>
-                  <span>{item.name}</span>
-                  <strong aria-label={item.name + ' timeouts remaining'}>{state.timeoutsRemaining[item.id] ?? 0}</strong>
-                  <button type="button" aria-label={'Call timeout for ' + item.name} disabled={locked || Boolean(state.activeTimeoutTeamId)} onClick={() => void send({ type: 'START_TIMEOUT', teamId: item.id })}>CALL</button>
-                </div>
-              ))}
-              {state.activeTimeoutTeamId && <button className="end-timeout" aria-label="End current timeout" type="button" onClick={() => void send({ type: 'END_TIMEOUT' })}>END TIMEOUT</button>}
-            </div>
+            {state.activeTimeoutTeamId && <button className="end-timeout" aria-label="End current timeout" type="button" onClick={() => void send({ type: 'END_TIMEOUT' })}>END TIMEOUT</button>}
             <div className="rail-set-history">
               <span className="eyebrow">SET HISTORY</span>
               {state.setScores.map((set) => <span key={set.set} className={set.set === state.currentSet ? 'is-current' : ''}>{set.set}: {set.teamA} — {set.teamB}</span>)}
@@ -97,7 +87,7 @@ export function LiveControl({ match, teams, onMatch }: { match: MatchRecord; tea
             {state.status === 'set-break' && <div className="rail-action"><span>Set complete.</span><button onClick={() => void send({ type: 'NEXT_SET' })} type="button">START SET {state.currentSet + 1}</button></div>}
             {state.status === 'completed' && <div className="rail-action rail-action-stack"><strong>{team(state.winnerId ?? state.teamAId).name} wins.</strong><button onClick={() => void send({ type: 'REMATCH' }, 'Start a rematch with the same teams?')} type="button">REMATCH</button><button onClick={() => window.location.reload()} type="button">NEW MATCH</button></div>}
           </section>
-          <ScorePanel team={right} score={scoreFor(right.id)} sets={setsFor(right.id)} serving={state.servingTeamId === right.id} onPoint={() => void send({ type: 'POINT', teamId: right.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: right.id })} disabled={locked} />
+          <ScorePanel team={right} score={scoreFor(right.id)} sets={setsFor(right.id)} serving={state.servingTeamId === right.id} onPoint={() => void send({ type: 'POINT', teamId: right.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: right.id })} disabled={locked} timeoutRemaining={state.timeoutsRemaining[right.id] ?? 0} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: right.id })} timeoutDisabled={locked || Boolean(state.activeTimeoutTeamId)} />
         </div>
 
         {error && <div className="control-feedback" role="alert">{error}</div>}
