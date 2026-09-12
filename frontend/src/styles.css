@@ -124,6 +124,9 @@ button:focus-visible, a:focus-visible {
   padding: 13px clamp(18px, 4vw, 64px);
   border-bottom: 1px solid var(--line);
 }
+.tv-header {
+  justify-content: center;
+}
 .brand-lockup {
   display: flex;
   align-items: center;
@@ -643,6 +646,22 @@ button:focus-visible, a:focus-visible {
 }
 .tv-header .brand-lockup { display: none; }
 .tv-event-brand { min-width: 0; flex: 1; text-align: center; }
+.tv-event-brand--with-logos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+.tv-event-brand--with-logos > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 13px;
+  flex: 0 1 auto;
+  min-width: 0;
+}
 .tv-event-brand > div {
   display: flex;
   align-items: baseline;
@@ -658,6 +677,43 @@ button:focus-visible, a:focus-visible {
 }
 .tv-event-brand strong { color: var(--arena-text); }
 .tv-event-brand em { color: var(--accent-strong); font-style: italic; }
+.tv-header-logo {
+  height: clamp(52px, 7.5vh, 78px);
+  width: auto;
+  max-width: clamp(100px, 15vw, 190px);
+  max-height: 100%;
+  object-fit: contain;
+  flex: 0 0 auto;
+  display: block;
+}
+.tv-waiting:has(.tv-header) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  place-items: stretch;
+  place-content: stretch;
+}
+.tv-waiting:has(.tv-header) .tv-header {
+  width: 100%;
+  flex: 0 0 auto;
+}
+.tv-waiting-body {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 18px;
+  padding: 24px 20px;
+  text-align: center;
+}
+@media (max-width: 700px) {
+  .tv-header-logo {
+    height: clamp(36px, 6vh, 56px);
+    max-width: clamp(80px, 22vw, 135px);
+  }
+}
 .tv-main {
   position: relative;
   z-index: 1;

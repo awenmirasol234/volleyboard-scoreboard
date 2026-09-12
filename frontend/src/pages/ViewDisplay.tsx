@@ -45,13 +45,19 @@ export function ViewDisplay({ token }: { token: string }) {
   if (!match || teams.length < 2) {
     return (
       <div className="tv-waiting">
-        <div className="tv-event-brand">
-          <div><strong style={{ color: 'var(--arena-text)' }}>DaugSaulog</strong><em style={{ color: 'var(--accent-strong)' }}>2026</em></div>
+        <header className="tv-header">
+          <div className="tv-event-brand tv-event-brand--with-logos">
+            <img src="/logos/ctu.png" alt="CTU logo" className="tv-header-logo" />
+            <div><strong style={{ color: 'var(--arena-text)' }}>DaugSaulog</strong><em style={{ color: 'var(--accent-strong)' }}>2026</em></div>
+            <img src="/logos/daugsaulog.png" alt="DaugSaulog 2026 logo" className="tv-header-logo" />
+          </div>
+        </header>
+        <div className="tv-waiting-body">
+          <div className="waiting-ring" />
+          <h1>Waiting for the court</h1>
+          <p>Open a match on the controller to begin the live display.</p>
+          <StatusPill tone={connected ? 'live' : 'warning'}>{connected ? 'Connected' : 'Connecting to controller'}</StatusPill>
         </div>
-        <div className="waiting-ring" />
-        <h1>Waiting for the court</h1>
-        <p>Open a match on the controller to begin the live display.</p>
-        <StatusPill tone={connected ? 'live' : 'warning'}>{connected ? 'Connected' : 'Connecting to controller'}</StatusPill>
       </div>
     );
   }
@@ -75,8 +81,10 @@ export function ViewDisplay({ token }: { token: string }) {
   return (
     <div className="tv-page">
       <header className="tv-header">
-        <div className="tv-event-brand">
+        <div className="tv-event-brand tv-event-brand--with-logos">
+          <img src="/logos/ctu.png" alt="CTU logo" className="tv-header-logo" />
           <div><strong style={{ color: 'var(--arena-text)' }}>DaugSaulog</strong><em style={{ color: 'var(--accent-strong)' }}>2026</em></div>
+          <img src="/logos/daugsaulog.png" alt="DaugSaulog 2026 logo" className="tv-header-logo" />
         </div>
       </header>
       <main className="tv-main">
