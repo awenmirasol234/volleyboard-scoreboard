@@ -27,6 +27,22 @@ export function ViewDisplay() {
   const onMatch = useCallback((next: MatchRecord) => { setMatch(next); setConnected(true); }, []);
   const onStatus = useCallback((next: boolean) => setConnected(next), []);
   useLiveMatch(null, onMatch, onStatus);
+  useEffect(() => {
+    if (match) return;
+    let stopped = false;
+    const fetchActive = async () => {
+      try {
+        const active = await api<MatchRecord | null>('/api/matches/active');
+        if (!stopped && active) setMatch(active);
+      } catch {}
+    };
+    void fetchActive();
+    const id = window.setInterval(fetchActive, 3000);
+    return () => {
+      stopped = true;
+      window.clearInterval(id);
+    };
+  }, [match]);
   const team = (id: string) => teams.find((item) => item.id === id);
   const [isFullscreen, setIsFullscreen] = useState(() => Boolean(document.fullscreenElement));
   useEffect(() => {

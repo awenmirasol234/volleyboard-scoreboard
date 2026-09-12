@@ -60,7 +60,9 @@ app.post('/api/matches', async (request, reply) => {
   try {
     const body = request.body as { teamAId?: string; teamBId?: string; firstServerId?: string };
     const match = db.createMatch(body.teamAId ?? '', body.teamBId ?? '', body.firstServerId ?? body.teamAId ?? '');
-    return reply.code(201).send(publicMatch(match));
+    const payload = publicMatch(match);
+    broadcast(match);
+    return reply.code(201).send(payload);
   } catch (error) {
     return reply.code(400).send({ error: error instanceof Error ? error.message : 'Unable to create match' });
   }
@@ -84,13 +86,20 @@ app.post('/api/matches/:id/actions', async (request, reply) => {
 
 app.get('/ws', { websocket: true }, (socket, request) => {
   const query = request.query as { matchId?: string };
-  const match = query.matchId ? db.getMatch(query.matchId) : db.getActiveMatch();
-  if (!match) {
-    socket.close(1008, 'Match not found');
+  if (query.matchId) {
+    const match = db.getMatch(query.matchId);
+    if (!match) {
+      socket.close(1008, 'Match not found');
+      return;
+    }
+    viewers.add(socket);
+    socket.send(JSON.stringify({ type: 'MATCH_STATE', match: publicMatch(match) }));
+    socket.on('close', () => viewers.delete(socket));
     return;
   }
+  const active = db.getActiveMatch();
   viewers.add(socket);
-  socket.send(JSON.stringify({ type: 'MATCH_STATE', match: publicMatch(match) }));
+  if (active) socket.send(JSON.stringify({ type: 'MATCH_STATE', match: publicMatch(active) }));
   socket.on('close', () => viewers.delete(socket));
 });
 
