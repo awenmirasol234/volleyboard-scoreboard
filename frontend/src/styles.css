@@ -22,7 +22,7 @@
   --focus: #246c9b;
   --on-accent: #ffffff;
   --font-display: Bahnschrift Condensed, "Arial Narrow", Impact, sans-serif;
-  --font-body: "Trebuchet MS", "Segoe UI", sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
   --shadow: 0 14px 32px rgba(9, 35, 24, 0.12);
   --arena: #092318;
   --arena-panel: #0d3020;
