@@ -419,10 +419,13 @@ button:focus-visible, a:focus-visible {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   margin-top: 13px;
 }
-.preview-team { display: flex; align-items: center; gap: 10px; min-width: 0; }
+/* Both team blocks stretch across their 1fr column but align their content
+   toward the centre VS, so the lockup stays tight while the equal columns
+   keep VS perfectly centred even when names are long. */
+.preview-team { display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-width: 0; }
 .preview-team:last-child { flex-direction: row-reverse; text-align: right; }
 .preview-team strong {
   min-width: 0;
