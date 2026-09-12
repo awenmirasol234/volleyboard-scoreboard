@@ -6,6 +6,7 @@ import { StatusPill, TeamLogo } from '../../../components/Brand';
 import { useFullscreen } from '../hooks/useFullscreen';
 import { useActiveMatchPolling } from '../hooks/useActiveMatchPolling';
 import { CurtainIntro } from '../components/CurtainIntro';
+import type { CurtainMatchup } from '../components/CurtainIntro';
 
 function TvTeam({ team, score }: { team: Team; score: number }) {
   return (
@@ -26,6 +27,7 @@ export function ViewDisplay() {
   const [match, setMatch] = useState<MatchRecord | null>(null);
   const [teams, setTeams] = useState<Team[]>([]);
   const [connected, setConnected] = useState(false);
+  const [curtainKey, setCurtainKey] = useState('waiting');
   useEffect(() => { void fetchTeams().then(setTeams); }, []);
   const onMatch = useCallback((next: MatchRecord) => { setMatch(next); setConnected(true); }, []);
   const onStatus = useCallback((next: boolean) => setConnected(next), []);
@@ -34,10 +36,22 @@ export function ViewDisplay() {
   const team = (id: string) => teams.find((item) => item.id === id);
   const { isFullscreen, toggleFullscreen } = useFullscreen();
 
+  // Replay the curtain whenever a genuinely new match arrives. Keying on the
+  // non-null match id (and holding the previous key once the match clears)
+  // remounts CurtainIntro for null -> newId and oldId -> newId transitions,
+  // while POINT, TIMEOUT, NEXT_SET and other same-id updates leave it alone.
+  const activeMatchId = match?.id ?? null;
+  if (activeMatchId && activeMatchId !== curtainKey) setCurtainKey(activeMatchId);
+  const leftCurtainTeam = match ? team(match.state.leftTeamId) : undefined;
+  const rightCurtainTeam = match ? team(match.state.rightTeamId) : undefined;
+  const matchup: CurtainMatchup | null = leftCurtainTeam && rightCurtainTeam
+    ? { left: leftCurtainTeam, right: rightCurtainTeam }
+    : null;
+
   if (!match || teams.length < 2) {
     return (
       <>
-        <CurtainIntro />
+        <CurtainIntro key={curtainKey} matchup={matchup} />
         <div className="tv-waiting">
           <header className="tv-header">
             <div className="tv-event-brand tv-event-brand--with-logos">
@@ -75,7 +89,7 @@ export function ViewDisplay() {
 
   return (
     <>
-      <CurtainIntro />
+      <CurtainIntro key={curtainKey} matchup={matchup} />
       <div className="tv-page">
         <header className="tv-header">
           <div className="tv-event-brand tv-event-brand--with-logos">
