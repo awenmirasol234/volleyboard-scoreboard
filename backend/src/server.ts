@@ -27,7 +27,7 @@ function networkAddress() {
 }
 
 function publicMatch(record: MatchRecord) {
-  return { ...record, displayUrl: `http://${networkAddress()}:${port}/view/${record.displayToken}` };
+  return { ...record, displayUrl: `http://${networkAddress()}:${port}/view` };
 }
 
 function broadcast(record: MatchRecord) {
@@ -83,8 +83,8 @@ app.post('/api/matches/:id/actions', async (request, reply) => {
 });
 
 app.get('/ws', { websocket: true }, (socket, request) => {
-  const query = request.query as { token?: string; matchId?: string };
-  const match = query.token ? db.getByDisplayToken(query.token) : query.matchId ? db.getMatch(query.matchId) : db.getActiveMatch();
+  const query = request.query as { matchId?: string };
+  const match = query.matchId ? db.getMatch(query.matchId) : db.getActiveMatch();
   if (!match) {
     socket.close(1008, 'Match not found');
     return;

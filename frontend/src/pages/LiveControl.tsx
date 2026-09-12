@@ -25,7 +25,7 @@ export function LiveControl({ match, teams, onMatch }: { match: MatchRecord; tea
     }
   }, [match.id, onMatch]);
 
-  useLiveMatch(match, undefined, (next) => {
+  useLiveMatch(match, (next) => {
     setConnected(true);
     onMatch(next);
   });
@@ -48,7 +48,7 @@ export function LiveControl({ match, teams, onMatch }: { match: MatchRecord; tea
   const currentScore = state.setScores.find((item) => item.set === state.currentSet) ?? { teamA: 0, teamB: 0 };
   const scoreFor = (id: string) => id === state.teamAId ? currentScore.teamA : currentScore.teamB;
   const setsFor = (id: string) => state.setsWon[id] ?? 0;
-  const displayUrl = window.location.origin + '/view/' + match.displayToken;
+  const displayUrl = window.location.origin + '/view';
   const locked = state.status === 'completed' || state.status === 'set-break' || state.status === 'setup';
 
   return (

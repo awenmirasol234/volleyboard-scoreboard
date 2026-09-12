@@ -8,8 +8,7 @@ import { ViewDisplay } from './pages/ViewDisplay';
 
 export function App() {
   const isView = window.location.pathname.startsWith('/view');
-  const token = isView ? window.location.pathname.split('/').filter(Boolean)[1] : undefined;
-  if (isView && token) return <ViewDisplay token={token} />;
+  if (isView) return <ViewDisplay />;
   const [teams, setTeams] = useState<Team[]>([]); const [match, setMatch] = useState<MatchRecord | null>(null); const [loading, setLoading] = useState(true);
   useEffect(() => { void loadInitialData().then(([teamData, active]) => { setTeams(teamData); setMatch(active); }).finally(() => setLoading(false)); }, []);
   if (loading) return <div className="loading-screen"><span className="brand-mark">▰</span><span>LOADING COURT DATA…</span></div>;

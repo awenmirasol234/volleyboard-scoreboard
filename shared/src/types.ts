@@ -45,7 +45,6 @@ export type MatchAction =
 
 export interface MatchRecord {
   id: string;
-  displayToken: string;
   teamAId: string;
   teamBId: string;
   state: MatchState;

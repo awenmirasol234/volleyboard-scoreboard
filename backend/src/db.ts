@@ -1,12 +1,11 @@
 import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import { randomBytes, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { TEAM_SEED, createInitialState, type MatchAction, type MatchRecord, type MatchState, type Team } from '@volley/shared';
 
 interface MatchRow {
   id: string;
-  display_token: string;
   team_a_id: string;
   team_b_id: string;
   state_json: string;
@@ -26,7 +25,6 @@ export class ScoreboardDb {
       CREATE TABLE IF NOT EXISTS teams (id TEXT PRIMARY KEY, name TEXT NOT NULL, logo TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS matches (
         id TEXT PRIMARY KEY,
-        display_token TEXT UNIQUE NOT NULL,
         team_a_id TEXT NOT NULL,
         team_b_id TEXT NOT NULL,
         state_json TEXT NOT NULL,
@@ -56,7 +54,6 @@ export class ScoreboardDb {
     const state = JSON.parse(row.state_json) as MatchState;
     return {
       id: row.id,
-      displayToken: row.display_token,
       teamAId: row.team_a_id,
       teamBId: row.team_b_id,
       state,
@@ -74,11 +71,6 @@ export class ScoreboardDb {
     return row ? this.mapRow(row) : undefined;
   }
 
-  getByDisplayToken(token: string): MatchRecord | undefined {
-    const row = this.db.prepare('SELECT * FROM matches WHERE display_token = ?').get(token) as MatchRow | undefined;
-    return row ? this.mapRow(row) : undefined;
-  }
-
   getActiveMatch(): MatchRecord | undefined {
     const row = this.db.prepare("SELECT * FROM matches WHERE json_extract(state_json, '$.status') != 'completed' ORDER BY created_at DESC LIMIT 1").get() as MatchRow | undefined;
     return row ? this.mapRow(row) : undefined;
@@ -90,11 +82,10 @@ export class ScoreboardDb {
     if (this.getActiveMatch()) throw new Error('An active match already exists');
     if (![teamAId, teamBId].includes(firstServerId)) throw new Error('Invalid first server');
     const id = randomUUID();
-    const token = randomBytes(12).toString('hex');
     const now = new Date().toISOString();
     const state = createInitialState(id, teamAId, teamBId, firstServerId);
-    this.db.prepare(`INSERT INTO matches (id, display_token, team_a_id, team_b_id, state_json, undo_json, created_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?)`).run(id, token, teamAId, teamBId, JSON.stringify(state), '[]', now);
+    this.db.prepare(`INSERT INTO matches (id, team_a_id, team_b_id, state_json, undo_json, created_at)
+      VALUES (?, ?, ?, ?, ?, ?)`).run(id, teamAId, teamBId, JSON.stringify(state), '[]', now);
     return this.getMatch(id)!;
   }
 

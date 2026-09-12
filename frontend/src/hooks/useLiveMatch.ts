@@ -3,7 +3,6 @@ import type { MatchRecord } from '@volley/shared';
 
 export function useLiveMatch(
   match: MatchRecord | null,
-  token: string | undefined,
   onMatch?: (next: MatchRecord) => void,
   onStatus?: (connected: boolean) => void,
 ) {
@@ -17,7 +16,6 @@ export function useLiveMatch(
   onStatusRef.current = onStatus;
 
   useEffect(() => {
-    if (!match && !token) return;
     closedManuallyRef.current = false;
 
     const clearTimer = () => {
@@ -41,8 +39,8 @@ export function useLiveMatch(
     const connect = () => {
       if (closedManuallyRef.current) return;
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const query = token ? `token=${encodeURIComponent(token)}` : `matchId=${encodeURIComponent(match!.id)}`;
-      const socket = new WebSocket(`${protocol}//${window.location.host}/ws?${query}`);
+      const query = match ? `matchId=${encodeURIComponent(match.id)}` : '';
+      const socket = new WebSocket(`${protocol}//${window.location.host}/ws${query ? `?${query}` : ''}`);
       socketRef.current = socket;
 
       socket.onopen = () => {
@@ -109,5 +107,5 @@ export function useLiveMatch(
         // ignore
       }
     };
-  }, [match?.id, token]);
+  }, [match?.id]);
 }

@@ -20,14 +20,14 @@ function TvTeam({ team, score, sets, serving }: { team: Team; score: number; set
   );
 }
 
-export function ViewDisplay({ token }: { token: string }) {
+export function ViewDisplay() {
   const [match, setMatch] = useState<MatchRecord | null>(null);
   const [teams, setTeams] = useState<Team[]>([]);
   const [connected, setConnected] = useState(false);
   useEffect(() => { void api<Team[]>('/api/teams').then(setTeams); }, []);
   const onMatch = useCallback((next: MatchRecord) => { setMatch(next); setConnected(true); }, []);
   const onStatus = useCallback((next: boolean) => setConnected(next), []);
-  useLiveMatch(null, token, onMatch, onStatus);
+  useLiveMatch(null, onMatch, onStatus);
   const team = (id: string) => teams.find((item) => item.id === id);
   const [isFullscreen, setIsFullscreen] = useState(() => Boolean(document.fullscreenElement));
   useEffect(() => {
