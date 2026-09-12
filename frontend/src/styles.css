@@ -529,6 +529,35 @@ button:focus-visible, a:focus-visible {
   letter-spacing: .08em;
 }
 .remove-button:hover:not(:disabled) { color: var(--accent-strong); }
+.score-actions {
+  display: flex;
+  flex-direction: row;
+  gap: clamp(8px, 1vh, 12px);
+  margin-top: clamp(8px, 1vh, 14px);
+}
+.score-actions .score-button,
+.score-actions .remove-button {
+  flex: 1;
+  width: 50%;
+  min-height: clamp(70px, 10vh, 100px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  margin-top: 0;
+  border: 2px solid var(--neon);
+  border-radius: 2px;
+  background: var(--arena-panel-2);
+  color: var(--arena-text);
+  padding: clamp(10px, 1.5vh, 18px);
+}
+.score-actions .score-button:hover:not(:disabled),
+.score-actions .remove-button:hover:not(:disabled) {
+  background: var(--arena-panel);
+  box-shadow: inset 0 0 0 3px var(--neon);
+  color: var(--arena-text);
+}
 .match-rail {
   display: flex;
   flex-direction: column;
@@ -980,6 +1009,29 @@ button:focus-visible, a:focus-visible {
   .team-copy h2 { font-size: 37px; }
   .score-button { min-height: 128px; margin-top: 25px; padding: 18px 20px 15px; }
   .score-number { font-size: clamp(140px, 38vw, 190px); }
+  .score-actions {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .score-actions .score-button,
+  .score-actions .remove-button {
+    flex: 1;
+    width: 50%;
+    min-height: clamp(70px, 10vh, 100px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    margin-top: 0;
+    border: 2px solid var(--neon);
+    border-radius: 2px;
+    background: var(--arena-panel-2);
+    color: var(--arena-text);
+    padding: 14px 10px;
+  }
   .control-footer { display: block; }
   .control-footer a { display: block; margin-top: 13px; }
   .tv-header { min-height: 82px; }
@@ -1210,6 +1262,29 @@ button:focus-visible, a:focus-visible {
   .score-panel-top .team-logo-large { width: 64px; height: 64px; }
   .score-button { min-height: 128px; }
   .score-number { font-size: clamp(140px, 37vw, 185px); }
+  .score-actions {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .score-actions .score-button,
+  .score-actions .remove-button {
+    flex: 1;
+    width: 50%;
+    min-height: clamp(70px, 10vh, 100px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    margin-top: 0;
+    border: 2px solid var(--neon);
+    border-radius: 2px;
+    background: var(--arena-panel-2);
+    color: var(--arena-text);
+    padding: 14px 10px;
+  }
   .control-footer { display: block; line-height: 1.7; }
   .control-footer a { display: block; margin-top: 8px; }
 }
@@ -1400,6 +1475,29 @@ button:focus-visible, a:focus-visible {
     min-height: clamp(36px, 5vh, 48px);
     padding-top: clamp(6px, 1vh, 10px);
   }
+  .score-actions {
+    display: flex;
+    flex-direction: row;
+    gap: clamp(8px, 1vh, 12px);
+    margin-top: clamp(8px, 1vh, 14px);
+  }
+  .score-actions .score-button,
+  .score-actions .remove-button {
+    flex: 1;
+    width: 50%;
+    min-height: clamp(70px, 10vh, 100px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    margin-top: 0;
+    border: 2px solid var(--neon);
+    border-radius: 2px;
+    background: var(--arena-panel-2);
+    color: var(--arena-text);
+    padding: clamp(10px, 1.5vh, 18px);
+  }
   .set-badge strong {
     font-size: clamp(38px, 6vh, 60px);
     line-height: .9;
@@ -1528,5 +1626,28 @@ button:focus-visible, a:focus-visible {
   .score-panel {
     min-height: clamp(360px, 48vh, 520px);
     height: 100%;
+  }
+  .score-actions {
+    display: flex;
+    flex-direction: row;
+    gap: clamp(8px, 1vh, 12px);
+    margin-top: clamp(8px, 1vh, 14px);
+  }
+  .score-actions .score-button,
+  .score-actions .remove-button {
+    flex: 1;
+    width: 50%;
+    min-height: clamp(70px, 10vh, 100px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    margin-top: 0;
+    border: 2px solid var(--neon);
+    border-radius: 2px;
+    background: var(--arena-panel-2);
+    color: var(--arena-text);
+    padding: clamp(10px, 1.5vh, 18px);
   }
 }
