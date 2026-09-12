@@ -32,7 +32,6 @@ export function ScorePanel({
         <div className="team-copy">
           <span className="team-side-label">{serving ? 'SERVING' : 'TEAM'}</span>
           <h2>{team.name}</h2>
-          <span className="sets-label">{sets} SETS WON</span>
         </div>
         {serving && <span className="serve-badge" aria-label={team.name + ' is serving'}>●</span>}
       </div>
