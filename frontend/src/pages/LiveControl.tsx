@@ -5,7 +5,7 @@ import { useLiveMatch } from '../hooks/useLiveMatch';
 import { Header } from '../components/Brand';
 import { ScorePanel } from '../components/Scoreboard';
 
-export function LiveControl({ match, teams, onMatch }: { match: MatchRecord; teams: Team[]; onMatch: (match: MatchRecord) => void }) {
+export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: MatchRecord; teams: Team[]; onMatch: (match: MatchRecord) => void; onNewMatch?: () => void }) {
   const [connected, setConnected] = useState(true);
   const [error, setError] = useState('');
   const state = match.state;
@@ -92,7 +92,7 @@ export function LiveControl({ match, teams, onMatch }: { match: MatchRecord; tea
                 <button type="button" disabled={(state.status as string) === 'setup' || (state.status as string) === 'completed'} onClick={() => void send({ type: 'END_MATCH' }, 'End current match? Current leader will be declared winner.')}>END MATCH</button>
               </div>
             )}
-            {state.status === 'completed' && <div className="rail-action rail-action-stack"><strong>{team(state.winnerId ?? state.teamAId).name} wins.</strong><button onClick={() => void send({ type: 'REMATCH' }, 'Start a rematch with the same teams?')} type="button">REMATCH</button><button onClick={() => window.location.reload()} type="button">NEW MATCH</button></div>}
+            {state.status === 'completed' && <div className="rail-action rail-action-stack"><strong>{team(state.winnerId ?? state.teamAId).name} wins.</strong><button onClick={() => void send({ type: 'REMATCH' }, 'Start a rematch with the same teams?')} type="button">REMATCH</button><button onClick={() => { if (onNewMatch) onNewMatch(); else window.location.reload(); }} type="button">NEW MATCH</button></div>}
           </section>
           <ScorePanel team={right} score={scoreFor(right.id)} sets={setsFor(right.id)} serving={state.servingTeamId === right.id} onPoint={() => void send({ type: 'POINT', teamId: right.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: right.id })} disabled={locked} timeoutRemaining={state.timeoutsRemaining[right.id] ?? 0} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: right.id })} timeoutDisabled={locked || Boolean(state.activeTimeoutTeamId)} />
         </div>

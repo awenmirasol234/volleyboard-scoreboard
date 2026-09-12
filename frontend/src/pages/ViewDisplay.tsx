@@ -28,12 +28,17 @@ export function ViewDisplay() {
   const onStatus = useCallback((next: boolean) => setConnected(next), []);
   useLiveMatch(null, onMatch, onStatus);
   useEffect(() => {
-    if (match) return;
+    if (match && match.state.status !== 'completed') return;
     let stopped = false;
     const fetchActive = async () => {
       try {
         const active = await api<MatchRecord | null>('/api/matches/active');
-        if (!stopped && active) setMatch(active);
+        if (stopped) return;
+        if (!active) {
+          if (match?.state.status === 'completed') setMatch(null);
+          return;
+        }
+        if (!match || active.id !== match.id) setMatch(active);
       } catch {}
     };
     void fetchActive();
