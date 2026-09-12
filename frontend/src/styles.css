@@ -1984,6 +1984,33 @@ button:focus-visible, a:focus-visible {
   text-transform: uppercase;
 }
 
+/* Manual match win: compact action pinned to the panel head's right edge. */
+.team-panel-win {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  margin-left: auto;
+  padding: clamp(4px, .7vh, 7px) clamp(7px, .7vw, 11px);
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: clamp(9px, 1.3vh, 11px);
+  font-weight: 900;
+  letter-spacing: .12em;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background .12s ease, border-color .12s ease, color .12s ease;
+}
+.team-panel-win:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: rgba(224, 184, 46, .1);
+  color: var(--accent-strong);
+}
+.team-panel-win:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
 /* Score is the dominant element: centered and largest. */
 .team-score-face {
   flex: 1 1 auto;
@@ -2242,81 +2269,79 @@ button:focus-visible, a:focus-visible {
 }
 .mc-status-secondary:hover { border-color: var(--neon); color: var(--neon-bright); }
 
-/* Match controls (WIN SET → existing WIN_MATCH action) */
-.mc-controls { display: grid; gap: clamp(6px, .9vh, 10px); }
-.mc-win-grid {
+/* Compact set trajectory: one dot per set with score/state. Replaces the old tall history table. */
+.mc-trajectory {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(6px, .9vh, 10px);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: clamp(6px, 1vh, 10px) 0;
+  border-top: 1px solid var(--line);
 }
-.mc-win {
-  min-height: clamp(42px, 6.4vh, 56px);
-  padding: 8px 10px;
-  border: 2px solid var(--line-strong);
-  border-radius: 3px;
-  background: var(--surface-soft);
-  color: var(--text);
-  font-size: clamp(10px, 1.5vh, 13px);
-  font-weight: 900;
-  letter-spacing: .05em;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-  transition: background .12s ease, border-color .12s ease, color .12s ease;
+.mc-dots {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(10px, 1.8vw, 22px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.mc-win:hover:not(:disabled) {
-  border-color: var(--neon);
-  background: var(--surface-raised);
-  color: var(--neon-bright);
-}
-
-/* Set history: only rendered when sets have data. */
-.mc-history {
+.mc-dot {
   display: grid;
-  gap: clamp(4px, .6vh, 8px);
-  min-height: 0;
-  overflow: hidden;
+  justify-items: center;
+  gap: 3px;
+  min-width: 30px;
 }
-.mc-history-list {
-  display: grid;
-  gap: clamp(3px, .5vh, 6px);
-  min-height: 0;
-  overflow: hidden;
-}
-.mc-history-row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto auto minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(4px, .5vw, 8px);
-  padding: clamp(4px, .7vh, 7px) clamp(6px, .7vw, 10px);
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  background: var(--surface-soft);
+.mc-dot-set {
   color: var(--text-muted);
-  font-family: var(--font-display);
-  font-size: clamp(10px, 1.5vh, 14px);
+  font-size: 9px;
   font-weight: 900;
+  letter-spacing: .08em;
   line-height: 1;
 }
-.mc-history-row.is-current {
-  border-color: var(--neon);
-  background: rgba(21, 128, 61, .1);
-  color: var(--text);
+.mc-dot-marker {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--line-strong);
+  border-radius: 50%;
+  background: transparent;
 }
-.mc-history-set {
-  color: var(--accent-strong);
+.mc-dot-score {
+  color: var(--text-muted);
   font-family: var(--font-body);
-  font-size: .8em;
-  letter-spacing: .06em;
+  font-size: 9px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .02em;
+  line-height: 1;
 }
-.mc-history-team {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+/* Completed set: filled winner dot, score raised to full contrast. */
+.mc-dot.is-won .mc-dot-marker {
+  border-color: var(--accent-strong);
+  background: var(--accent-strong);
+  box-shadow: 0 0 0 3px rgba(255, 207, 62, .12);
 }
-.mc-history-row strong { color: var(--text); font-size: 1.12em; }
-.mc-history-row strong.is-winner { color: var(--accent-strong); }
-.mc-history-dash { color: var(--text-muted); }
+.mc-dot.is-won .mc-dot-set,
+.mc-dot.is-won .mc-dot-score { color: var(--text); }
+/* Live set: hollow dot with a pulsing ring, no winner fill. */
+.mc-dot.is-current .mc-dot-marker {
+  border-color: var(--neon-bright);
+  background: transparent;
+  animation: mc-dot-pulse 1.6s ease-in-out infinite;
+}
+.mc-dot.is-current .mc-dot-set,
+.mc-dot.is-current .mc-dot-score { color: var(--text); }
+/* Pending sets: quiet placeholder. */
+.mc-dot.is-pending { opacity: .35; }
+
+@keyframes mc-dot-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(30, 138, 73, .55); }
+  50% { box-shadow: 0 0 0 5px rgba(30, 138, 73, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-dot.is-current .mc-dot-marker { animation: none; }
+}
 
 /* END MATCH: distinct destructive action, pinned to the bottom of the rail. */
 .mc-danger { margin-top: auto; }
@@ -2353,8 +2378,12 @@ button:focus-visible, a:focus-visible {
     overflow: visible;
   }
   .team-panel-head .team-logo-large { width: 76px; height: 76px; }
+  .team-panel-win {
+    padding: 4px 7px;
+    font-size: 10px;
+    letter-spacing: .08em;
+  }
   .team-score-number { font-size: clamp(120px, 38vw, 200px); }
   .mc-danger { margin-top: 0; }
-  .mc-history { overflow: visible; }
-  .mc-history-list { overflow: visible; }
+  .mc-dots { flex-wrap: wrap; gap: 8px 14px; }
 }

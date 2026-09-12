@@ -36,12 +36,24 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
   const currentScore = state.setScores.find((item) => item.set === state.currentSet) ?? { teamA: 0, teamB: 0 };
   const scoreFor = (id: string) => id === state.teamAId ? currentScore.teamA : currentScore.teamB;
   const setsFor = (id: string) => state.setsWon[id] ?? 0;
-  const setScoreFor = (set: { teamA: number; teamB: number }, id: string) => id === state.teamAId ? set.teamA : set.teamB;
-  // History only lists sets that actually happened: completed (winner) or a
-  // finished/previous set with data. The live current set is shown above.
-  const historySets = state.setScores.filter((set) => set.winnerId || (set.set !== state.currentSet && (set.teamA > 0 || set.teamB > 0)));
+  // Compact set trajectory: one entry per possible set (best of 5), derived purely from state.
+  const setTrajectory = [1, 2, 3, 4, 5].map((setNumber) => {
+    const set = state.setScores.find((item) => item.set === setNumber);
+    const completed = Boolean(set?.winnerId);
+    const live = setNumber === state.currentSet && !completed;
+    const counted = set ?? (live ? { teamA: currentScore.teamA, teamB: currentScore.teamB } : undefined);
+    const leftScore = counted ? (state.leftTeamId === state.teamAId ? counted.teamA : counted.teamB) : 0;
+    const rightScore = counted ? (state.leftTeamId === state.teamAId ? counted.teamB : counted.teamA) : 0;
+    return {
+      setNumber,
+      className: completed ? 'is-won' : live ? 'is-current' : 'is-pending',
+      score: completed || live ? `${leftScore}-${rightScore}` : '—',
+      label: completed ? `${leftScore} to ${rightScore}, complete` : live ? `in progress, ${leftScore} to ${rightScore}` : 'upcoming',
+    };
+  });
   const displayUrl = window.location.origin + '/view';
   const locked = state.status === 'completed' || state.status === 'set-break' || state.status === 'setup';
+  const winnable = state.status === 'live' || state.status === 'set-break';
 
   return (
     <div className="control-page">
@@ -93,7 +105,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
         </div>
 
         <div className="control-layout">
-          <ScorePanel team={left} score={scoreFor(left.id)} onPoint={() => void send({ type: 'POINT', teamId: left.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: left.id })} disabled={locked} timeoutRemaining={state.timeoutsRemaining[left.id] ?? 0} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: left.id })} timeoutDisabled={locked || Boolean(state.activeTimeoutTeamId)} />
+          <ScorePanel team={left} score={scoreFor(left.id)} onPoint={() => void send({ type: 'POINT', teamId: left.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: left.id })} disabled={locked} timeoutRemaining={state.timeoutsRemaining[left.id] ?? 0} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: left.id })} timeoutDisabled={locked || Boolean(state.activeTimeoutTeamId)} onWin={() => void send({ type: 'WIN_MATCH', teamId: left.id }, `Declare ${left.name} as match winner?`)} showWin={winnable} />
 
           <section className="match-console" aria-label="Match controls">
             <div className="mc-set">
@@ -109,6 +121,18 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
             <div className="mc-current" aria-label={'Current set ' + scoreFor(left.id) + ' to ' + scoreFor(right.id)}>
               <span className="mc-label">CURRENT SET</span>
               <strong className="mc-current-value">{scoreFor(left.id)} — {scoreFor(right.id)}</strong>
+            </div>
+
+            <div className="mc-trajectory">
+              <ol className="mc-dots" aria-label="Set trajectory">
+                {setTrajectory.map((dot) => (
+                  <li key={dot.setNumber} className={'mc-dot ' + dot.className} aria-label={'Set ' + dot.setNumber + ': ' + dot.label}>
+                    <span className="mc-dot-set" aria-hidden="true">S{dot.setNumber}</span>
+                    <span className="mc-dot-marker" aria-hidden="true" />
+                    <span className="mc-dot-score" aria-hidden="true">{dot.score}</span>
+                  </li>
+                ))}
+              </ol>
             </div>
 
             {state.activeTimeoutTeamId && <button className="mc-end-timeout" aria-label="End current timeout" type="button" onClick={() => void send({ type: 'END_TIMEOUT' })}>END TIMEOUT</button>}
@@ -136,41 +160,13 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
             )}
 
             {state.status !== 'completed' && state.status !== 'setup' && (
-              <div className="mc-controls" aria-label="Manual match win">
-                <span className="mc-label">MATCH CONTROLS</span>
-                <div className="mc-win-grid">
-                  <button className="mc-win" type="button" onClick={() => void send({ type: 'WIN_MATCH', teamId: left.id }, `Declare ${left.name} as match winner?`)}>WIN SET — {left.name.toUpperCase()}</button>
-                  <button className="mc-win" type="button" onClick={() => void send({ type: 'WIN_MATCH', teamId: right.id }, `Declare ${right.name} as match winner?`)}>WIN SET — {right.name.toUpperCase()}</button>
-                </div>
-              </div>
-            )}
-
-            {historySets.length > 0 && (
-              <div className="mc-history" aria-label="Set history">
-                <span className="mc-label">SET HISTORY</span>
-                <div className="mc-history-list">
-                  {historySets.map((set) => (
-                    <div key={set.set} className={'mc-history-row' + (set.set === state.currentSet ? ' is-current' : '')}>
-                      <span className="mc-history-set">SET {set.set}</span>
-                      <span className="mc-history-team">{left.name}</span>
-                      <strong className={set.winnerId === left.id ? 'is-winner' : ''}>{setScoreFor(set, left.id)}</strong>
-                      <span className="mc-history-dash">—</span>
-                      <strong className={set.winnerId === right.id ? 'is-winner' : ''}>{setScoreFor(set, right.id)}</strong>
-                      <span className="mc-history-team">{right.name}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {state.status !== 'completed' && state.status !== 'setup' && (
               <div className="mc-danger" aria-label="End match">
                 <button type="button" className="mc-end-match" onClick={() => void send({ type: 'END_MATCH' }, 'End current match? Current leader will be declared winner.')}>END MATCH</button>
               </div>
             )}
           </section>
 
-          <ScorePanel team={right} score={scoreFor(right.id)} onPoint={() => void send({ type: 'POINT', teamId: right.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: right.id })} disabled={locked} timeoutRemaining={state.timeoutsRemaining[right.id] ?? 0} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: right.id })} timeoutDisabled={locked || Boolean(state.activeTimeoutTeamId)} />
+          <ScorePanel team={right} score={scoreFor(right.id)} onPoint={() => void send({ type: 'POINT', teamId: right.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: right.id })} disabled={locked} timeoutRemaining={state.timeoutsRemaining[right.id] ?? 0} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: right.id })} timeoutDisabled={locked || Boolean(state.activeTimeoutTeamId)} onWin={() => void send({ type: 'WIN_MATCH', teamId: right.id }, `Declare ${right.name} as match winner?`)} showWin={winnable} />
         </div>
 
         {error && <div className="control-feedback" role="alert">{error}</div>}

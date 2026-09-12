@@ -11,6 +11,9 @@ export function ScorePanel({
   timeoutRemaining,
   onTimeout,
   timeoutDisabled,
+  onWin,
+  showWin = false,
+  winDisabled = false,
 }: {
   team: Team;
   score: number;
@@ -20,6 +23,9 @@ export function ScorePanel({
   timeoutRemaining: number;
   onTimeout: () => void;
   timeoutDisabled: boolean;
+  onWin?: () => void;
+  showWin?: boolean;
+  winDisabled?: boolean;
 }) {
   return (
     <article className="team-panel" style={{ '--team-accent': 'var(--accent)' } as CSSProperties}>
@@ -31,6 +37,17 @@ export function ScorePanel({
           <span className="team-side-label">TEAM</span>
           <h2 className="team-panel-name">{team.name}</h2>
         </div>
+        {showWin && onWin && (
+          <button
+            className="team-panel-win"
+            type="button"
+            onClick={onWin}
+            disabled={winDisabled}
+            aria-label={`Declare ${team.name} as match winner`}
+          >
+            WIN MATCH
+          </button>
+        )}
       </header>
 
       <div className="team-score-face">
