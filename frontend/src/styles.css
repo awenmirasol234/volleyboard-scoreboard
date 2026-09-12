@@ -796,6 +796,9 @@ button:focus-visible, a:focus-visible {
   line-height: .86;
   text-transform: uppercase;
 }
+.tv-header .tv-event-brand > div {
+  font-size: clamp(20px, 2.8vw, 42px);
+}
 .tv-event-brand strong { color: var(--arena-text); }
 .tv-event-brand em { color: var(--accent-strong); font-style: italic; }
 .tv-header-logo {
@@ -1126,7 +1129,7 @@ button:focus-visible, a:focus-visible {
   .control-footer { display: block; }
   .control-footer a { display: block; margin-top: 13px; }
   .tv-header { min-height: 82px; }
-  .tv-event-brand > div { font-size: 29px; }
+  .tv-header .tv-event-brand > div { font-size: 21px; }
   .tv-main { width: calc(100% - 28px); padding-top: 24px; }
   .tv-state-line { align-items: flex-start; font-size: 9px; }
   .tv-score-grid { grid-template-columns: 1fr 1fr; gap: 15px; padding-top: 24px; }
