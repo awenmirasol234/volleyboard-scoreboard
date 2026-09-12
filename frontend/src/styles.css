@@ -1361,9 +1361,9 @@ button:focus-visible, a:focus-visible {
     flex-direction: column;
   }
   .score-panel {
-    min-height: clamp(420px, 52vh, 540px);
+    min-height: clamp(360px, 44vh, 460px);
     height: 100%;
-    padding: clamp(16px, 2.2vh, 26px);
+    padding: clamp(12px, 1.6vh, 18px);
     gap: 0;
   }
   .match-rail {
@@ -1384,16 +1384,16 @@ button:focus-visible, a:focus-visible {
     line-height: .95;
   }
   .score-button {
-    min-height: clamp(110px, 18vh, 170px);
-    margin-top: clamp(12px, 2vh, 25px);
-    padding: clamp(12px, 1.6vh, 20px);
+    min-height: clamp(80px, 12vh, 120px);
+    margin-top: clamp(8px, 1vh, 14px);
+    padding: clamp(8px, 1vh, 12px);
   }
   .score-number {
     font-size: clamp(96px, 16vh, 190px);
     line-height: .76;
   }
   .score-cta {
-    margin-top: clamp(8px, 1.2vh, 18px);
+    margin-top: clamp(4px, 0.6vh, 8px);
     font-size: clamp(10px, 1.4vh, 12px);
   }
   .remove-button {
