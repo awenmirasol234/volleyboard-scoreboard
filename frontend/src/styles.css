@@ -1085,7 +1085,7 @@ button:focus-visible, a:focus-visible {
       rgba(246, 243, 231, .035) 24px 31px,
       rgba(0, 0, 0, .16) 31px 48px);
   box-shadow: 0 0 70px rgba(0, 0, 0, .75);
-  transition: transform 2.8s cubic-bezier(.72, 0, .2, 1);
+  transition: transform 1.5s cubic-bezier(.72, 0, .2, 1);
   will-change: transform;
 }
 .tv-curtain__panel--left {
@@ -1106,17 +1106,6 @@ button:focus-visible, a:focus-visible {
 }
 .tv-curtain.is-open .tv-curtain__panel--left { transform: translate3d(-101%, 0, 0); }
 .tv-curtain.is-open .tv-curtain__panel--right { transform: translate3d(101%, 0, 0); }
-.tv-curtain__panel::after {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: linear-gradient(180deg, var(--accent-strong), var(--accent));
-  box-shadow: 0 0 20px rgba(224, 184, 46, .55);
-  content: "";
-}
-.tv-curtain__panel--left::after { right: 0; }
-.tv-curtain__panel--right::after { left: 0; }
 .tv-curtain__emblem {
   position: absolute;
   top: 50%;
@@ -1128,7 +1117,7 @@ button:focus-visible, a:focus-visible {
   font-family: var(--font-display);
   text-align: center;
   transform: translate(-50%, -50%);
-  transition: opacity .9s ease .25s, transform .9s ease .25s;
+  transition: opacity .55s ease .15s, transform .55s ease .15s;
 }
 .tv-curtain.is-open .tv-curtain__emblem {
   opacity: 0;
@@ -1138,9 +1127,7 @@ button:focus-visible, a:focus-visible {
   width: clamp(90px, 16vw, 180px);
   height: clamp(90px, 16vw, 180px);
   object-fit: contain;
-  filter:
-    drop-shadow(0 10px 26px rgba(0, 0, 0, .55))
-    drop-shadow(0 0 22px rgba(224, 184, 46, .28));
+  filter: drop-shadow(0 10px 26px rgba(0, 0, 0, .55));
 }
 .tv-curtain__title {
   display: flex;
