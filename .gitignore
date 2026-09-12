@@ -7,9 +7,6 @@ dist/
 *.tgz
 
 # Database (SQLite)
-database/*.db
-database/*.db-shm
-database/*.db-wal
 **/database/*.db
 **/database/*.db-shm
 **/database/*.db-wal

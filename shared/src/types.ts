@@ -1,5 +1,4 @@
 export type MatchStatus = 'setup' | 'live' | 'set-break' | 'completed';
-export type TeamSide = 'A' | 'B';
 
 export interface Team {
   id: string;
