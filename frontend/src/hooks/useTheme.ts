@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 export type ThemeMode = 'system' | 'light' | 'dark';
 export type ResolvedTheme = 'light' | 'dark';
 
-const STORAGE_KEY = 'sideline-theme';
+const STORAGE_KEY = 'volleyball-theme';
 
 function isThemeMode(value: string | null): value is ThemeMode {
   return value === 'system' || value === 'light' || value === 'dark';

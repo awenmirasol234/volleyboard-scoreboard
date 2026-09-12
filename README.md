@@ -1,4 +1,4 @@
-# Sideline Volleyball Scoreboard
+# Volleyball Scoreboard
 
 LAN-only volleyball scoreboard for a laptop controller and a view-only TV display.
 
