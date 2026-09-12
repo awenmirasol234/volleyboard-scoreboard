@@ -22,28 +22,53 @@ export function ScorePanel({
   timeoutDisabled: boolean;
 }) {
   return (
-    <article className="score-panel" style={{ '--team-accent': 'var(--accent)' } as CSSProperties}>
-      <div className="score-panel-top">
-        <TeamLogo team={team} size="large" />
-        <div className="team-copy">
+    <article className="team-panel" style={{ '--team-accent': 'var(--accent)' } as CSSProperties}>
+      <header className="team-panel-head">
+        <div className="team-panel-logo">
+          <TeamLogo team={team} size="large" />
+        </div>
+        <div className="team-panel-identity">
           <span className="team-side-label">TEAM</span>
-          <h2>{team.name}</h2>
+          <h2 className="team-panel-name">{team.name}</h2>
         </div>
+      </header>
+
+      <div className="team-score-face">
+        <span className="team-score-number" aria-live="polite" aria-atomic="true">{score}</span>
       </div>
-      <div className="score-actions">
-        <div className="score-value">
-          <span className="score-number" aria-live="polite" aria-atomic="true">{score}</span>
-        </div>
-        <div className="score-controls">
-          <button className="score-button score-button--plus" onClick={onPoint} disabled={disabled} type="button" aria-label={'Add point to ' + team.name}>
-            + ADD POINT
-          </button>
-          <button className="remove-button score-button--minus" onClick={onRemove} disabled={disabled || score === 0} type="button" aria-label={'Remove last point from ' + team.name}>
-            − REMOVE
-          </button>
-        </div>
+
+      <div className="team-score-actions">
+        <button
+          className="team-action team-action--minus"
+          onClick={onRemove}
+          disabled={disabled || score === 0}
+          type="button"
+          aria-label={'Remove last point from ' + team.name}
+        >
+          <span className="team-action-icon" aria-hidden="true">−</span>
+          <span>REMOVE</span>
+        </button>
+        <button
+          className="team-action team-action--plus"
+          onClick={onPoint}
+          disabled={disabled}
+          type="button"
+          aria-label={'Add point to ' + team.name}
+        >
+          <span className="team-action-icon" aria-hidden="true">+</span>
+          <span>ADD POINT</span>
+        </button>
       </div>
-      <div className="score-timeout"><div className="timeout-row timeout-row--panel"><span>TIMEOUTS</span><strong>{timeoutRemaining}</strong><button onClick={onTimeout} disabled={timeoutDisabled}>CALL TIMEOUT</button></div></div>
+
+      <section className="team-timeout" aria-label={team.name + ' timeouts'}>
+        <div className="team-timeout-head">
+          <span className="team-timeout-label">TIMEOUTS</span>
+          <strong className="team-timeout-count">{timeoutRemaining}</strong>
+        </div>
+        <button className="team-timeout-button" onClick={onTimeout} disabled={timeoutDisabled} type="button">
+          CALL TIMEOUT
+        </button>
+      </section>
     </article>
   );
 }

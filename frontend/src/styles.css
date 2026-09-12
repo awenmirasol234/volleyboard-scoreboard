@@ -1888,3 +1888,433 @@ button:focus-visible, a:focus-visible {
     display: block;
   }
 }
+
+/* ==========================================================================
+   Controller console v2 — 16:9 broadcast operations desk
+   Left/right = team scoring panels (.team-panel), center = compact match
+   console (.match-console). Page frame reuses the locked .control-* shell.
+   ========================================================================== */
+.control-page .control-shell {
+  width: min(1680px, calc(100% - 40px));
+}
+.control-page .control-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(224px, 320px) minmax(0, 1fr);
+  gap: clamp(10px, 1.3vw, 20px);
+}
+
+/* ---------- Team scoring panels ---------- */
+.team-panel {
+  position: relative;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.6vh, 18px);
+  overflow: hidden;
+  padding: clamp(10px, 2vh, 24px);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--neon);
+  border-radius: 4px;
+  background:
+    linear-gradient(180deg, rgba(13, 53, 34, .5), rgba(8, 39, 26, .12) 45%),
+    var(--surface);
+  box-shadow: none;
+}
+.team-panel-head {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.4vw, 20px);
+  min-width: 0;
+}
+.team-panel-logo { flex: 0 0 auto; }
+.team-panel-head .team-logo-large {
+  width: clamp(56px, 10vh, 104px);
+  height: clamp(56px, 10vh, 104px);
+  border: 2px solid var(--line-strong);
+  background: #0b2d1c;
+}
+.team-panel-identity { min-width: 0; }
+.team-panel-name {
+  margin: clamp(2px, .5vh, 6px) 0 0;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(26px, 4.6vh, 52px);
+  font-weight: 900;
+  letter-spacing: .02em;
+  line-height: .95;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+/* Score is the dominant element: centered and largest. */
+.team-score-face {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: clamp(6px, 1vh, 14px);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--arena-panel-2);
+}
+.team-score-number {
+  display: block;
+  color: var(--arena-text);
+  font-family: var(--font-display);
+  font-size: clamp(88px, min(21vh, 14vw), 236px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  letter-spacing: -.02em;
+  line-height: .82;
+  text-align: center;
+  text-shadow: 0 6px 0 rgba(0, 0, 0, .22);
+}
+
+/* Scoring actions sit directly under the score as two equal large buttons. */
+.team-score-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(8px, 1.1vh, 14px);
+}
+.team-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, .6vw, 10px);
+  min-height: clamp(48px, 8.5vh, 78px);
+  padding: clamp(8px, 1.2vh, 16px) clamp(8px, .9vw, 16px);
+  border: 2px solid var(--line-strong);
+  border-radius: 3px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: clamp(11px, 1.8vh, 16px);
+  font-weight: 900;
+  letter-spacing: .06em;
+  line-height: 1.05;
+  text-align: center;
+  transition: background .12s ease, border-color .12s ease, color .12s ease;
+}
+.team-action-icon {
+  font-size: 1.35em;
+  font-weight: 700;
+  line-height: .6;
+}
+.team-action--plus {
+  border-color: var(--neon);
+  background: var(--neon);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(21, 128, 61, .22);
+}
+.team-action--plus:hover:not(:disabled) {
+  border-color: var(--neon-bright);
+  background: var(--neon-bright);
+}
+.team-action--minus {
+  color: var(--text-muted);
+}
+.team-action--minus:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--surface-raised);
+  color: var(--accent-strong);
+}
+
+/* Timeout block is separated from the scoring controls. */
+.team-timeout {
+  display: grid;
+  gap: clamp(8px, 1.1vh, 12px);
+  margin-top: clamp(2px, .4vh, 6px);
+  padding-top: clamp(10px, 1.8vh, 20px);
+  border-top: 1px solid var(--line);
+}
+.team-timeout-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.team-timeout-label {
+  color: var(--neon-bright);
+  font-size: clamp(11px, 1.6vh, 14px);
+  font-weight: 900;
+  letter-spacing: .14em;
+}
+.team-timeout-count {
+  color: var(--accent-strong);
+  font-family: var(--font-display);
+  font-size: clamp(22px, 3.4vh, 36px);
+  font-weight: 900;
+  line-height: 1;
+}
+.team-timeout-button {
+  width: 100%;
+  min-height: clamp(40px, 6.5vh, 60px);
+  padding: 10px 14px;
+  border: 2px solid var(--line-strong);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text);
+  font-size: clamp(11px, 1.7vh, 15px);
+  font-weight: 900;
+  letter-spacing: .1em;
+  transition: background .12s ease, border-color .12s ease, color .12s ease;
+}
+.team-timeout-button:hover:not(:disabled) {
+  border-color: var(--neon);
+  background: rgba(21, 128, 61, .12);
+  color: var(--neon-bright);
+}
+
+/* ---------- Center match console ---------- */
+.match-console {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1vh, 12px);
+  overflow: hidden;
+  padding: clamp(14px, 2vh, 22px) clamp(12px, 1.1vw, 18px);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--accent);
+  border-radius: 4px;
+  background: var(--surface);
+}
+.mc-label {
+  display: block;
+  color: var(--text-muted);
+  font-size: clamp(9px, 1.3vh, 11px);
+  font-weight: 900;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.mc-set {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  color: var(--accent-strong);
+  font-size: clamp(11px, 1.6vh, 14px);
+  font-weight: 900;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.mc-set strong {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(30px, 4.6vh, 48px);
+  font-weight: 900;
+  line-height: .9;
+}
+.mc-best {
+  color: var(--text-muted);
+  font-size: clamp(9px, 1.3vh, 11px);
+  letter-spacing: .14em;
+}
+.mc-series {
+  text-align: center;
+  padding: clamp(8px, 1.2vh, 12px) 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.mc-series-value {
+  display: block;
+  color: var(--accent-strong);
+  font-family: var(--font-display);
+  font-size: clamp(24px, 3.8vh, 40px);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.mc-series .mc-label { margin-top: 4px; }
+.mc-current {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  text-align: center;
+}
+.mc-current-value {
+  display: block;
+  margin-top: 3px;
+  color: var(--arena-text);
+  font-family: var(--font-display);
+  font-size: clamp(34px, 5.4vh, 58px);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: .95;
+}
+.mc-end-timeout {
+  width: 100%;
+  min-height: clamp(40px, 6vh, 52px);
+  border: 2px solid var(--accent);
+  border-radius: 3px;
+  background: rgba(224, 184, 46, .12);
+  color: var(--accent-strong);
+  font-size: clamp(11px, 1.6vh, 14px);
+  font-weight: 900;
+  letter-spacing: .1em;
+}
+.mc-end-timeout:hover { background: rgba(224, 184, 46, .22); }
+
+/* Status actions: setup / set-break / completed */
+.mc-status {
+  display: grid;
+  gap: clamp(6px, .9vh, 10px);
+  padding: clamp(8px, 1.2vh, 12px) 0;
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+.mc-status > span {
+  color: var(--text-muted);
+  font-size: clamp(11px, 1.5vh, 13px);
+  font-weight: 800;
+}
+.mc-status strong {
+  color: var(--accent-strong);
+  font-family: var(--font-display);
+  font-size: clamp(18px, 2.8vh, 26px);
+  letter-spacing: .04em;
+}
+.mc-status-primary,
+.mc-status-secondary {
+  width: 100%;
+  min-height: clamp(44px, 6.5vh, 58px);
+  padding: 10px 12px;
+  border-radius: 3px;
+  font-size: clamp(11px, 1.6vh, 14px);
+  font-weight: 900;
+  letter-spacing: .1em;
+}
+.mc-status-primary {
+  border: 0;
+  background: var(--neon);
+  color: #fff;
+}
+.mc-status-primary:hover { background: var(--neon-bright); }
+.mc-status-secondary {
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--text);
+}
+.mc-status-secondary:hover { border-color: var(--neon); color: var(--neon-bright); }
+
+/* Match controls (WIN SET → existing WIN_MATCH action) */
+.mc-controls { display: grid; gap: clamp(6px, .9vh, 10px); }
+.mc-win-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(6px, .9vh, 10px);
+}
+.mc-win {
+  min-height: clamp(42px, 6.4vh, 56px);
+  padding: 8px 10px;
+  border: 2px solid var(--line-strong);
+  border-radius: 3px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: clamp(10px, 1.5vh, 13px);
+  font-weight: 900;
+  letter-spacing: .05em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  transition: background .12s ease, border-color .12s ease, color .12s ease;
+}
+.mc-win:hover:not(:disabled) {
+  border-color: var(--neon);
+  background: var(--surface-raised);
+  color: var(--neon-bright);
+}
+
+/* Set history: only rendered when sets have data. */
+.mc-history {
+  display: grid;
+  gap: clamp(4px, .6vh, 8px);
+  min-height: 0;
+  overflow: hidden;
+}
+.mc-history-list {
+  display: grid;
+  gap: clamp(3px, .5vh, 6px);
+  min-height: 0;
+  overflow: hidden;
+}
+.mc-history-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(4px, .5vw, 8px);
+  padding: clamp(4px, .7vh, 7px) clamp(6px, .7vw, 10px);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: clamp(10px, 1.5vh, 14px);
+  font-weight: 900;
+  line-height: 1;
+}
+.mc-history-row.is-current {
+  border-color: var(--neon);
+  background: rgba(21, 128, 61, .1);
+  color: var(--text);
+}
+.mc-history-set {
+  color: var(--accent-strong);
+  font-family: var(--font-body);
+  font-size: .8em;
+  letter-spacing: .06em;
+}
+.mc-history-team {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mc-history-row strong { color: var(--text); font-size: 1.12em; }
+.mc-history-row strong.is-winner { color: var(--accent-strong); }
+.mc-history-dash { color: var(--text-muted); }
+
+/* END MATCH: distinct destructive action, pinned to the bottom of the rail. */
+.mc-danger { margin-top: auto; }
+.mc-end-match {
+  width: 100%;
+  min-height: clamp(46px, 6.8vh, 60px);
+  padding: 10px 12px;
+  border: 2px solid var(--danger);
+  border-radius: 3px;
+  background: rgba(255, 140, 114, .1);
+  color: var(--danger);
+  font-size: clamp(11px, 1.7vh, 15px);
+  font-weight: 900;
+  letter-spacing: .12em;
+  transition: background .12s ease, color .12s ease;
+}
+.mc-end-match:hover:not(:disabled) {
+  background: var(--danger);
+  color: #1a0906;
+}
+
+/* Mobile escape: stack console above the two team panels. */
+@media (max-width: 700px) {
+  .control-page .control-layout {
+    grid-template-columns: 1fr;
+  }
+  .match-console {
+    order: -1;
+    height: auto;
+    overflow: visible;
+  }
+  .team-panel {
+    height: auto;
+    overflow: visible;
+  }
+  .team-panel-head .team-logo-large { width: 76px; height: 76px; }
+  .team-score-number { font-size: clamp(120px, 38vw, 200px); }
+  .mc-danger { margin-top: 0; }
+  .mc-history { overflow: visible; }
+  .mc-history-list { overflow: visible; }
+}
