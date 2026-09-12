@@ -30,10 +30,9 @@ export function ScorePanel({
       <div className="score-panel-top">
         <TeamLogo team={team} size="large" />
         <div className="team-copy">
-          <span className="team-side-label">{serving ? 'SERVING' : 'TEAM'}</span>
+          <span className="team-side-label">TEAM</span>
           <h2>{team.name}</h2>
         </div>
-        {serving && <span className="serve-badge" aria-label={team.name + ' is serving'}>●</span>}
       </div>
       <div className="score-actions">
         <div className="score-value">
