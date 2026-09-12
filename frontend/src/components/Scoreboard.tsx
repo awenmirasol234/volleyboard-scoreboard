@@ -31,13 +31,17 @@ export function ScorePanel({
         {serving && <span className="serve-badge" aria-label={team.name + ' is serving'}>●</span>}
       </div>
       <div className="score-actions">
-        <button className="score-button" onClick={onPoint} disabled={disabled} type="button" aria-label={'Add point to ' + team.name}>
+        <div className="score-value">
           <span className="score-number" aria-live="polite" aria-atomic="true">{score}</span>
-          <span className="score-cta">ADD POINT <b aria-hidden="true">+</b></span>
-        </button>
-        <button className="remove-button" onClick={onRemove} disabled={disabled || score === 0} type="button" aria-label={'Remove last point from ' + team.name}>
-          − REMOVE LAST POINT
-        </button>
+        </div>
+        <div className="score-controls">
+          <button className="score-button score-button--plus" onClick={onPoint} disabled={disabled} type="button" aria-label={'Add point to ' + team.name}>
+            + ADD POINT
+          </button>
+          <button className="remove-button score-button--minus" onClick={onRemove} disabled={disabled || score === 0} type="button" aria-label={'Remove last point from ' + team.name}>
+            − REMOVE
+          </button>
+        </div>
       </div>
     </article>
   );

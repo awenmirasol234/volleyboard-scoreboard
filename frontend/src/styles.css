@@ -532,16 +532,34 @@ button:focus-visible, a:focus-visible {
 .score-actions {
   display: flex;
   flex-direction: row;
-  gap: clamp(8px, 1vh, 12px);
+  align-items: stretch;
+  gap: clamp(10px, 1.2vh, 14px);
   margin-top: clamp(8px, 1vh, 14px);
-}
-.score-actions .score-button,
-.score-actions .remove-button {
   flex: 1;
-  width: 50%;
-  min-height: clamp(70px, 10vh, 100px);
+}
+.score-value {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+  border-radius: 2px;
+  padding: clamp(8px, 1.5vh, 16px);
+}
+.score-controls {
   display: flex;
   flex-direction: column;
+  gap: clamp(8px, 1vh, 10px);
+  flex: 0 0 auto;
+}
+.score-controls .score-button,
+.score-controls .remove-button {
+  flex: 1;
+  width: clamp(96px, 14vw, 160px);
+  min-height: clamp(36px, 6vh, 56px);
+  display: flex;
   justify-content: center;
   align-items: center;
   text-align: center;
@@ -551,12 +569,38 @@ button:focus-visible, a:focus-visible {
   background: var(--arena-panel-2);
   color: var(--arena-text);
   padding: clamp(10px, 1.5vh, 18px);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .08em;
+  line-height: 1;
 }
-.score-actions .score-button:hover:not(:disabled),
-.score-actions .remove-button:hover:not(:disabled) {
+.score-controls .score-button:hover:not(:disabled),
+.score-controls .remove-button:hover:not(:disabled) {
   background: var(--arena-panel);
   box-shadow: inset 0 0 0 3px var(--neon);
   color: var(--arena-text);
+}
+.score-controls .score-button--plus {
+  background: var(--neon);
+  color: #fff;
+  border-color: var(--neon);
+}
+.score-controls .score-button--plus:hover:not(:disabled) {
+  background: var(--neon-bright);
+  border-color: var(--neon-bright);
+  color: #fff;
+  box-shadow: none;
+}
+.score-controls .remove-button.score-button--minus {
+  background: transparent;
+  color: var(--text-muted);
+  border-color: var(--line-strong);
+}
+.score-controls .remove-button.score-button--minus:hover:not(:disabled) {
+  background: var(--surface-soft);
+  color: var(--text);
+  border-color: var(--line-strong);
+  box-shadow: none;
 }
 .match-rail {
   display: flex;
@@ -1012,25 +1056,21 @@ button:focus-visible, a:focus-visible {
   .score-actions {
     display: flex;
     flex-direction: row;
+    align-items: stretch;
     gap: 10px;
     margin-top: 18px;
   }
-  .score-actions .score-button,
-  .score-actions .remove-button {
-    flex: 1;
-    width: 50%;
-    min-height: clamp(70px, 10vh, 100px);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    margin-top: 0;
-    border: 2px solid var(--neon);
-    border-radius: 2px;
-    background: var(--arena-panel-2);
-    color: var(--arena-text);
-    padding: 14px 10px;
+  .score-value {
+    padding: 10px;
+  }
+  .score-controls {
+    gap: 8px;
+  }
+  .score-controls .score-button,
+  .score-controls .remove-button {
+    width: clamp(96px, 28vw, 140px);
+    min-height: clamp(48px, 8vh, 64px);
+    padding: 12px 10px;
   }
   .control-footer { display: block; }
   .control-footer a { display: block; margin-top: 13px; }
@@ -1265,25 +1305,21 @@ button:focus-visible, a:focus-visible {
   .score-actions {
     display: flex;
     flex-direction: row;
+    align-items: stretch;
     gap: 10px;
     margin-top: 18px;
   }
-  .score-actions .score-button,
-  .score-actions .remove-button {
-    flex: 1;
-    width: 50%;
-    min-height: clamp(70px, 10vh, 100px);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    margin-top: 0;
-    border: 2px solid var(--neon);
-    border-radius: 2px;
-    background: var(--arena-panel-2);
-    color: var(--arena-text);
-    padding: 14px 10px;
+  .score-value {
+    padding: 10px;
+  }
+  .score-controls {
+    gap: 8px;
+  }
+  .score-controls .score-button,
+  .score-controls .remove-button {
+    width: clamp(96px, 28vw, 140px);
+    min-height: clamp(48px, 8vh, 64px);
+    padding: 12px 10px;
   }
   .control-footer { display: block; line-height: 1.7; }
   .control-footer a { display: block; margin-top: 8px; }
@@ -1478,24 +1514,20 @@ button:focus-visible, a:focus-visible {
   .score-actions {
     display: flex;
     flex-direction: row;
-    gap: clamp(8px, 1vh, 12px);
+    align-items: stretch;
+    gap: clamp(10px, 1.2vh, 14px);
     margin-top: clamp(8px, 1vh, 14px);
   }
-  .score-actions .score-button,
-  .score-actions .remove-button {
-    flex: 1;
-    width: 50%;
-    min-height: clamp(70px, 10vh, 100px);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    margin-top: 0;
-    border: 2px solid var(--neon);
-    border-radius: 2px;
-    background: var(--arena-panel-2);
-    color: var(--arena-text);
+  .score-value {
+    padding: clamp(8px, 1.5vh, 16px);
+  }
+  .score-controls {
+    gap: clamp(8px, 1vh, 10px);
+  }
+  .score-controls .score-button,
+  .score-controls .remove-button {
+    width: clamp(96px, 14vw, 160px);
+    min-height: clamp(36px, 6vh, 56px);
     padding: clamp(10px, 1.5vh, 18px);
   }
   .set-badge strong {
@@ -1630,24 +1662,20 @@ button:focus-visible, a:focus-visible {
   .score-actions {
     display: flex;
     flex-direction: row;
-    gap: clamp(8px, 1vh, 12px);
+    align-items: stretch;
+    gap: clamp(10px, 1.2vh, 14px);
     margin-top: clamp(8px, 1vh, 14px);
   }
-  .score-actions .score-button,
-  .score-actions .remove-button {
-    flex: 1;
-    width: 50%;
-    min-height: clamp(70px, 10vh, 100px);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    margin-top: 0;
-    border: 2px solid var(--neon);
-    border-radius: 2px;
-    background: var(--arena-panel-2);
-    color: var(--arena-text);
+  .score-value {
+    padding: clamp(8px, 1.5vh, 16px);
+  }
+  .score-controls {
+    gap: clamp(8px, 1vh, 10px);
+  }
+  .score-controls .score-button,
+  .score-controls .remove-button {
+    width: clamp(96px, 14vw, 160px);
+    min-height: clamp(36px, 6vh, 56px);
     padding: clamp(10px, 1.5vh, 18px);
   }
 }
