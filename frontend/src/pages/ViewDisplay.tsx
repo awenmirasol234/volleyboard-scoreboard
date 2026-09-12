@@ -46,7 +46,7 @@ export function ViewDisplay({ token }: { token: string }) {
     return (
       <div className="tv-waiting">
         <div className="tv-event-brand">
-          <div><strong>VOLLEYBALL</strong><em>TOURNAMENT</em></div>
+          <div><strong>DAUGSAULOG 2026</strong><em>VOLLEYBALL</em></div>
         </div>
         <div className="waiting-ring" />
         <h1>Waiting for the court</h1>
@@ -76,7 +76,7 @@ export function ViewDisplay({ token }: { token: string }) {
     <div className="tv-page">
       <header className="tv-header">
         <div className="tv-event-brand">
-          <div><strong>VOLLEYBALL</strong><em>TOURNAMENT</em></div>
+          <div><strong>DAUGSAULOG 2026</strong><em>VOLLEYBALL</em></div>
         </div>
       </header>
       <main className="tv-main">
