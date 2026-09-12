@@ -28,6 +28,19 @@ export function ViewDisplay({ token }: { token: string }) {
   const onMatch = useCallback((next: MatchRecord) => { setMatch(next); setConnected(true); }, []);
   useLiveMatch(null, token, onMatch);
   const team = (id: string) => teams.find((item) => item.id === id);
+  const [isFullscreen, setIsFullscreen] = useState(() => Boolean(document.fullscreenElement));
+  useEffect(() => {
+    const onFullscreenChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
+  }, []);
+  const toggleFullscreen = useCallback(() => {
+    if (document.fullscreenElement) {
+      void document.exitFullscreen?.().catch(() => undefined);
+    } else {
+      void document.documentElement.requestFullscreen?.().catch(() => undefined);
+    }
+  }, []);
 
   if (!match || teams.length < 2) {
     return (
@@ -58,7 +71,6 @@ export function ViewDisplay({ token }: { token: string }) {
       : state.status === 'setup'
         ? 'MATCH STARTING SOON'
         : '';
-  const servingName = team(state.servingTeamId)?.name ?? 'Awaiting serve';
 
   return (
     <div className="tv-page">
@@ -66,7 +78,6 @@ export function ViewDisplay({ token }: { token: string }) {
         <div className="tv-event-brand">
           <div><strong>VOLLEYBALL</strong><em>TOURNAMENT</em></div>
         </div>
-        <div className="tv-live"><StatusPill tone={connected ? 'live' : 'warning'}>{connected ? 'LIVE' : 'RECONNECTING'}</StatusPill></div>
       </header>
       <main className="tv-main">
         {state.activeTimeoutTeamId && <div className="tv-state-line"><span>TIMEOUT IN PROGRESS</span><span>{team(state.activeTimeoutTeamId)?.name}</span></div>}
@@ -92,13 +103,9 @@ export function ViewDisplay({ token }: { token: string }) {
           <TvTeam team={right} score={scoreFor(right.id)} sets={rightSets} serving={state.servingTeamId === right.id} />
         </div>
         <div className="tv-footer">
-          <div className="tv-info-card">
-            <span className="tv-info-icon" aria-hidden="true">◉</span>
-            <div><span>SERVING</span><strong>{servingName}</strong></div>
-          </div>
           <div className="tv-footer-actions">
             <ThemeToggle compact />
-            <button type="button" aria-label="Enter full screen" onClick={() => void document.documentElement.requestFullscreen?.()}>FULL SCREEN ⛶</button>
+            <button type="button" aria-label={isFullscreen ? 'Exit full screen' : 'Enter full screen'} onClick={toggleFullscreen}>{isFullscreen ? 'EXIT FULL SCREEN ⛶' : 'FULL SCREEN ⛶'}</button>
           </div>
         </div>
       </main>
