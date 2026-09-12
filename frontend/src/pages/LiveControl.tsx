@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { MatchAction, MatchRecord, Team } from '@volley/shared';
 import { api } from '../lib/api';
 import { useLiveMatch } from '../hooks/useLiveMatch';
-import { Header, StatusPill } from '../components/Brand';
+import { Header } from '../components/Brand';
 import { ScorePanel } from '../components/Scoreboard';
 
 export function LiveControl({ match, teams, onMatch }: { match: MatchRecord; teams: Team[]; onMatch: (match: MatchRecord) => void }) {
@@ -78,9 +78,6 @@ export function LiveControl({ match, teams, onMatch }: { match: MatchRecord; tea
             <div className="rail-set-history">
               <span className="eyebrow">SET HISTORY</span>
               {state.setScores.map((set) => <span key={set.set} className={set.set === state.currentSet ? 'is-current' : ''}>{set.set}: {set.teamA} — {set.teamB}</span>)}
-            </div>
-            <div className="rail-status">
-              {state.activeTimeoutTeamId ? <StatusPill tone="warning">TIMEOUT IN PROGRESS</StatusPill> : <StatusPill tone={state.status === 'live' ? 'live' : 'muted'}>{state.lastAction ?? 'Awaiting action'}</StatusPill>}
             </div>
             {state.status === 'setup' && <div className="rail-action"><span>Match ready.</span><button onClick={() => void send({ type: 'START_MATCH' })} type="button">START MATCH</button></div>}
             {state.status === 'set-break' && <div className="rail-action"><span>Set complete.</span><button onClick={() => void send({ type: 'NEXT_SET' })} type="button">START SET {state.currentSet + 1}</button></div>}

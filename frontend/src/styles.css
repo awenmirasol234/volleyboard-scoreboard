@@ -51,11 +51,19 @@ button:focus-visible, a:focus-visible {
   outline-offset: 3px;
 }
 
-.app-root, .control-page {
+.app-root {
   min-height: 100vh;
   background:
     linear-gradient(140deg, rgba(21, 148, 71, .06), transparent 28%),
     var(--bg);
+  color: var(--text);
+}
+.control-page {
+  position: relative;
+  min-height: 100vh;
+  background:
+    linear-gradient(180deg, rgba(3, 19, 11, .95), rgba(5, 35, 21, .97) 56%, rgba(3, 18, 11, .99)),
+    var(--arena);
   color: var(--text);
 }
 .app-header, .tv-header {
@@ -1046,11 +1054,55 @@ button:focus-visible, a:focus-visible {
 
 /* Controller simplification: one command bar, two score zones, one match rail. */
 .control-page {
-  background: var(--bg);
+  position: relative;
+  min-height: 100vh;
+  background:
+    linear-gradient(180deg, rgba(3, 19, 11, .95), rgba(5, 35, 21, .97) 56%, rgba(3, 18, 11, .99)),
+    var(--arena);
+  color: var(--text);
+}
+.control-page::before {
+  position: absolute;
+  inset: 64px 0 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 49.8%, rgba(224, 184, 46, .28) 50%, transparent 50.2%),
+    linear-gradient(180deg, transparent 57%, rgba(21, 128, 61, .2) 57.2%, transparent 57.5%),
+    repeating-linear-gradient(90deg, transparent 0 118px, rgba(196, 234, 195, .055) 119px, transparent 120px);
+  content: "";
+  opacity: .8;
+}
+.control-page::after {
+  position: absolute;
+  right: -10%;
+  bottom: -25%;
+  left: -10%;
+  height: 55%;
+  pointer-events: none;
+  border-top: 1px solid rgba(224, 184, 46, .28);
+  background: linear-gradient(180deg, rgba(21, 128, 61, .08), transparent 28%);
+  content: "";
+  transform: perspective(500px) rotateX(55deg);
+  transform-origin: bottom;
 }
 .control-page .app-header {
+  position: relative;
+  z-index: 1;
   min-height: 64px;
   padding-block: 10px;
+  justify-content: center;
+}
+/* Controller header: event brand from TV */
+.control-page .app-header .tv-header-logo {
+  height: clamp(34px, 6vh, 48px);
+  max-width: clamp(80px, 14vw, 140px);
+}
+.control-page .app-header .tv-event-brand > div {
+  font-size: clamp(18px, 3vh, 28px);
+}
+.control-page .control-shell {
+  position: relative;
+  z-index: 1;
 }
 .control-shell {
   width: min(1500px, calc(100% - 40px));
@@ -1081,7 +1133,7 @@ button:focus-visible, a:focus-visible {
 .score-panel {
   min-height: 540px;
   padding: 26px;
-  border-top-width: 3px;
+  border-top: none;
   box-shadow: none;
 }
 .score-panel::before, .score-panel::after { display: none; }
