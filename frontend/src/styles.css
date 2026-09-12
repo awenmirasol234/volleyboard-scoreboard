@@ -527,7 +527,7 @@ button:focus-visible, a:focus-visible {
   width: 100%;
   min-height: 160px;
   z-index: 1;
-  margin-top: 32px;
+  margin-top: 0;
   border: 2px solid var(--neon);
   border-radius: 2px;
   background: var(--arena-panel-2);
@@ -1092,7 +1092,7 @@ button:focus-visible, a:focus-visible {
   .score-panel { min-height: 0; }
   .score-panel-top .team-logo-large { width: 68px; height: 68px; }
   .team-copy h2 { font-size: 37px; }
-  .score-button { min-height: 128px; margin-top: 25px; padding: 18px 20px 15px; }
+  .score-button { min-height: 128px; margin-top: 0; padding: 18px 20px 15px; }
   .score-number { font-size: clamp(140px, 38vw, 190px); }
   .score-actions {
     display: flex;
@@ -1241,7 +1241,7 @@ button:focus-visible, a:focus-visible {
 .team-copy h2 { font-size: clamp(29px, 3vw, 45px); }
 .score-button {
   min-height: 170px;
-  margin-top: 25px;
+  margin-top: 0;
   padding: 20px;
 }
 .score-number { font-size: clamp(142px, 14vw, 220px); }
@@ -1585,7 +1585,7 @@ button:focus-visible, a:focus-visible {
   }
   .score-button {
     min-height: clamp(80px, 12vh, 120px);
-    margin-top: clamp(8px, 1vh, 14px);
+    margin-top: 0;
     padding: clamp(8px, 1vh, 12px);
   }
   .score-number {
