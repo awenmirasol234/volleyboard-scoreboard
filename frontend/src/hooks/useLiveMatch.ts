@@ -93,14 +93,36 @@ export function useLiveMatch(
       onStatusRef.current?.(false);
     };
 
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible' && !closedManuallyRef.current) {
+        const sock = socketRef.current;
+        const isOpen = sock !== null && sock.readyState === WebSocket.OPEN;
+        if (!isOpen) {
+          clearTimer();
+          attemptRef.current = 0;
+          try {
+            if (sock && sock.readyState !== WebSocket.CLOSED) sock.close();
+          } catch {
+            // ignore
+          }
+          if (!socketRef.current || socketRef.current.readyState === WebSocket.CLOSED) {
+            connect();
+          }
+          // if socket is CLOSING/CONNECTING, onclose will trigger scheduleReconnect with reset attempt ( ~1s delay )
+        }
+      }
+    };
+
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
+    document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
       closedManuallyRef.current = true;
       clearTimer();
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
+      document.removeEventListener('visibilitychange', handleVisibility);
       try {
         socketRef.current?.close();
       } catch {
