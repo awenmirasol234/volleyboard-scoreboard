@@ -1060,7 +1060,6 @@ button:focus-visible, a:focus-visible {
   background: transparent;
 }
 .utility-button:first-child { color: var(--neon-bright); }
-.utility-button span { margin-left: 4px; }
 .control-layout {
   grid-template-columns: minmax(0, 1fr) minmax(250px, .43fr) minmax(0, 1fr);
   gap: 14px;

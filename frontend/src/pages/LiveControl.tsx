@@ -61,9 +61,9 @@ export function LiveControl({ match, teams, onMatch }: { match: MatchRecord; tea
             <h1>{state.status === 'setup' ? 'Ready to serve' : state.status === 'completed' ? 'Final whistle' : state.status === 'set-break' ? 'Set ' + state.currentSet + ' complete' : 'Set ' + state.currentSet + ' in play'}</h1>
           </div>
           <div className="toolbar-actions">
-            <button className="utility-button" aria-label="Swap team sides" onClick={() => void send({ type: 'SWAP_SIDES' })}>⇄ <span>SWAP SIDES</span> <kbd>S</kbd></button>
-            <button className="utility-button" aria-label="Undo last action" onClick={() => void send({ type: 'UNDO' })}>↶ <span>UNDO</span> <kbd>Z</kbd></button>
-            <button className="utility-button" aria-label="Reset match scores" onClick={() => void send({ type: 'RESET_MATCH' }, 'Reset the match scores to 0? This cannot be undone.')}>⟲ <span>RESET</span></button>
+            <button className="utility-button" aria-label="Swap team sides" onClick={() => void send({ type: 'SWAP_SIDES' })}><span>SWAP SIDES</span> <kbd>S</kbd></button>
+            <button className="utility-button" aria-label="Undo last action" onClick={() => void send({ type: 'UNDO' })}><span>UNDO</span> <kbd>Z</kbd></button>
+            <button className="utility-button" aria-label="Reset match scores" onClick={() => void send({ type: 'RESET_MATCH' }, 'Reset the match scores to 0? This cannot be undone.')}><span>RESET</span></button>
           </div>
         </div>
 
