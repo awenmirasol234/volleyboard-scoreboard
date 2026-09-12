@@ -464,13 +464,18 @@ button:focus-visible, a:focus-visible {
   align-items: stretch;
 }
 .score-panel {
+  /* Single breathing scale for team panels: uniform inner padding on all
+     sides plus the same vertical gap between each internal section. */
+  --panel-pad: clamp(18px, 2vh, 26px);
+  --panel-gap: clamp(14px, 1.6vh, 20px);
   position: relative;
   min-width: 0;
   min-height: clamp(510px, 66vh, 740px);
   display: flex;
   flex-direction: column;
+  gap: var(--panel-gap);
   overflow: hidden;
-  padding: clamp(25px, 3vw, 46px);
+  padding: var(--panel-pad);
   border: 1px solid var(--line);
   border-top: 4px solid var(--neon);
   background: var(--surface);
@@ -487,7 +492,7 @@ button:focus-visible, a:focus-visible {
   content: "";
   opacity: .65;
 }
-.score-panel-top { display: flex; align-items: center; gap: 18px; min-width: 0; z-index: 1; }
+.score-panel-top { display: flex; align-items: center; gap: 18px; min-width: 0; margin: 0; z-index: 1; }
 .team-copy { min-width: 0; }
 .team-copy h2 {
   margin: 4px 0 7px;
@@ -571,7 +576,8 @@ button:focus-visible, a:focus-visible {
   flex-direction: row;
   align-items: stretch;
   gap: clamp(10px, 1.2vh, 14px);
-  margin-top: clamp(8px, 1vh, 14px);
+  /* Vertical rhythm is driven by the panel flex gap. */
+  margin-top: 0;
   flex: 1;
 }
 .score-value {
@@ -701,7 +707,7 @@ button:focus-visible, a:focus-visible {
 }
 .timeout-row button:hover:not(:disabled), .end-timeout:hover { border-color: var(--neon); background: rgba(21, 128, 61, .08); }
 .end-timeout { width: 100%; margin-top: 12px; color: var(--accent-strong); }
-.score-timeout { margin-top: clamp(10px,1.5vh,18px); border-top: none; padding-top: clamp(8px,1vh,12px); }
+.score-timeout { margin-top: 0; border-top: none; padding-top: 0; }
 .timeout-row--panel { display: grid; grid-template-columns: 1fr auto; gap: 8px 10px; align-items: center; border-bottom: none; }
 .timeout-row--panel button { grid-column: 1 / -1; min-height: clamp(40px,6vh,50px); }
 .rail-status { min-height: 25px; margin-top: auto; padding-top: 22px; text-align: center; }
@@ -1089,7 +1095,7 @@ button:focus-visible, a:focus-visible {
   .timeout-box { display: block; margin-top: 22px; }
   .timeout-row { min-width: 0; }
   .rail-status { margin-top: 16px; padding-top: 0; }
-  .score-panel { min-height: 0; padding: 22px 18px 20px; }
+  .score-panel { min-height: 0; }
   .score-panel-top .team-logo-large { width: 68px; height: 68px; }
   .team-copy h2 { font-size: 37px; }
   .score-button { min-height: 128px; margin-top: 25px; padding: 18px 20px 15px; }
@@ -1099,7 +1105,7 @@ button:focus-visible, a:focus-visible {
     flex-direction: row;
     align-items: stretch;
     gap: clamp(10px, 1.2vh, 14px);
-    margin-top: 18px;
+    margin-top: 0;
   }
   .score-value {
     flex: 0 0 60%;
@@ -1229,7 +1235,6 @@ button:focus-visible, a:focus-visible {
 }
 .score-panel {
   min-height: 540px;
-  padding: 26px;
   border-top: 3px solid var(--accent);
   box-shadow: none;
 }
@@ -1386,7 +1391,7 @@ button:focus-visible, a:focus-visible {
   .rail-set-history { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
   .rail-status { margin-top: 15px; padding-top: 0; }
   .rail-action { display: grid; grid-template-columns: 1fr; }
-  .score-panel { min-height: 0; padding: 21px 17px 18px; }
+  .score-panel { min-height: 0; }
   .score-panel-top .team-logo-large { width: 64px; height: 64px; }
   .score-button { min-height: 128px; }
   .score-number { font-size: clamp(140px, 37vw, 185px); }
@@ -1395,7 +1400,7 @@ button:focus-visible, a:focus-visible {
     flex-direction: row;
     align-items: stretch;
     gap: clamp(10px, 1.2vh, 14px);
-    margin-top: 18px;
+    margin-top: 0;
   }
   .score-value {
     flex: 0 0 60%;
@@ -1566,8 +1571,6 @@ button:focus-visible, a:focus-visible {
   .score-panel {
     min-height: clamp(360px, 44vh, 460px);
     height: 100%;
-    padding: clamp(12px, 1.6vh, 18px);
-    gap: 0;
   }
   .match-rail {
     min-height: clamp(420px, 52vh, 540px);
@@ -1608,7 +1611,7 @@ button:focus-visible, a:focus-visible {
     flex-direction: row;
     align-items: stretch;
     gap: clamp(10px, 1.2vh, 14px);
-    margin-top: clamp(8px, 1vh, 14px);
+    margin-top: 0;
   }
   .score-value {
     flex: 0 0 60%;
@@ -1760,7 +1763,7 @@ button:focus-visible, a:focus-visible {
     flex-direction: row;
     align-items: stretch;
     gap: clamp(10px, 1.2vh, 14px);
-    margin-top: clamp(8px, 1vh, 14px);
+    margin-top: 0;
   }
   .score-value {
     flex: 0 0 60%;
