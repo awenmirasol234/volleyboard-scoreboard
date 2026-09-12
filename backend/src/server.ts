@@ -83,6 +83,30 @@ app.post('/api/matches/:id/actions', async (request, reply) => {
     return reply.code(400).send({ error: error instanceof Error ? error.message : 'Unable to apply action' });
   }
 });
+app.delete('/api/matches/:id', async (request, reply) => {
+  const id = (request.params as { id: string }).id;
+  const current = db.getMatch(id);
+  if (!current) return reply.code(404).send({ error: 'Match not found' });
+  try {
+    const updated = db.abortMatch(id);
+    broadcast(updated);
+    return publicMatch(updated);
+  } catch (error) {
+    return reply.code(400).send({ error: error instanceof Error ? error.message : 'Unable to abort match' });
+  }
+});
+app.post('/api/matches/:id/abort', async (request, reply) => {
+  const id = (request.params as { id: string }).id;
+  const current = db.getMatch(id);
+  if (!current) return reply.code(404).send({ error: 'Match not found' });
+  try {
+    const updated = db.abortMatch(id);
+    broadcast(updated);
+    return publicMatch(updated);
+  } catch (error) {
+    return reply.code(400).send({ error: error instanceof Error ? error.message : 'Unable to abort match' });
+  }
+});
 
 app.get('/ws', { websocket: true }, (socket, request) => {
   const query = request.query as { matchId?: string };

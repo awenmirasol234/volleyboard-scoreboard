@@ -137,8 +137,20 @@ export function applyAction(state: MatchState, action: MatchAction): ActionResul
       };
     }
     case 'END_MATCH': {
-      if (state.status === 'setup') throw new Error('Match has not started');
       if (state.status === 'completed') throw new Error('Match is already completed');
+      if (state.status === 'setup') {
+        return {
+          state: {
+            ...state,
+            status: 'completed',
+            winnerId: state.teamAId,
+            activeTimeoutTeamId: undefined,
+            version: state.version + 1,
+            lastAction: 'Match ended',
+          },
+          label: 'Match ended',
+        };
+      }
       const setsA = state.setsWon[state.teamAId] ?? 0;
       const setsB = state.setsWon[state.teamBId] ?? 0;
       let winnerId: string;

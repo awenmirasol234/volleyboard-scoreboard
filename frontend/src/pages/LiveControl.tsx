@@ -63,6 +63,40 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
             <button className="utility-button" aria-label="Swap team sides" onClick={() => void send({ type: 'SWAP_SIDES' })}><span>SWAP SIDES</span> <kbd>S</kbd></button>
             <button className="utility-button" aria-label="Undo last action" onClick={() => void send({ type: 'UNDO' })}><span>UNDO</span> <kbd>Z</kbd></button>
             <button className="utility-button" aria-label="Reset match scores" onClick={() => void send({ type: 'RESET_MATCH' }, 'Reset the match scores to 0? This cannot be undone.')}><span>RESET</span></button>
+            <button type="button" className="utility-button utility-button--exit" aria-label="Exit to setup" onClick={async () => {
+              if (!window.confirm('Exit to setup? The match will be ended and the TV will return to waiting.')) return;
+              if (state.status === 'completed') { if (onNewMatch) onNewMatch(); else window.location.reload(); return; }
+              setError('');
+              try {
+                await api<MatchRecord>('/api/matches/' + match.id + '/actions', { method: 'POST', body: JSON.stringify({ action: { type: 'END_MATCH' } }) });
+                if (onNewMatch) onNewMatch(); else window.location.reload();
+              } catch (e) {
+                const msg = e instanceof Error ? e.message : 'Action failed';
+                if (msg.includes('Match has not started')) {
+                  try {
+                    // Fallback for setup: END_MATCH was rejected because match never started.
+                    // Use abort endpoint which forces completed regardless of status, or WIN_MATCH as secondary fallback.
+                    try {
+                      await api<MatchRecord>('/api/matches/' + match.id + '/abort', { method: 'POST' });
+                    } catch {
+                      await api<MatchRecord>('/api/matches/' + match.id, { method: 'DELETE' });
+                    }
+                    if (onNewMatch) onNewMatch(); else window.location.reload();
+                    return;
+                  } catch (e2) {
+                    try {
+                      await api<MatchRecord>('/api/matches/' + match.id + '/actions', { method: 'POST', body: JSON.stringify({ action: { type: 'WIN_MATCH', teamId: state.teamAId } }) });
+                      if (onNewMatch) onNewMatch(); else window.location.reload();
+                      return;
+                    } catch {
+                      setError(e2 instanceof Error ? e2.message : 'Action failed');
+                      return;
+                    }
+                  }
+                }
+                setError(msg);
+              }
+            }}>EXIT ×</button>
           </div>
         </div>
 

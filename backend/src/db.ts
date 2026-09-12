@@ -114,4 +114,27 @@ export class ScoreboardDb {
       .run(id, 'UNDO', '{}', new Date().toISOString());
     return this.getMatch(id)!;
   }
+
+  abortMatch(id: string): MatchRecord {
+    const row = this.findRow(id);
+    if (!row) throw new Error('Match not found');
+    const state = JSON.parse(row.state_json) as MatchState;
+    if (state.status === 'completed') return this.getMatch(id)!;
+    const next: MatchState = {
+      ...state,
+      status: 'completed',
+      winnerId: state.teamAId,
+      activeTimeoutTeamId: undefined,
+      version: state.version + 1,
+      lastAction: 'Match aborted',
+    };
+    const undo = JSON.parse(row.undo_json) as MatchState[];
+    undo.push(state);
+    const completedAt = new Date().toISOString();
+    this.db.prepare('UPDATE matches SET state_json = ?, undo_json = ?, completed_at = COALESCE(?, completed_at) WHERE id = ?')
+      .run(JSON.stringify(next), JSON.stringify(undo), completedAt, id);
+    this.db.prepare('INSERT INTO match_events (match_id, action_type, payload_json, created_at) VALUES (?, ?, ?, ?)')
+      .run(id, 'ABORT_MATCH', JSON.stringify({ type: 'END_MATCH' }), new Date().toISOString());
+    return this.getMatch(id)!;
+  }
 }
