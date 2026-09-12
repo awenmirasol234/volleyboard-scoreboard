@@ -1306,3 +1306,227 @@ button:focus-visible, a:focus-visible {
     padding-top: clamp(8px, 1.5vh, 16px);
   }
 }
+
+/* Controller frame: 16:9 lock mirroring TV pattern — containment without letterbox. */
+@media (min-width: 701px) {
+  .control-page {
+    height: 100dvh;
+    min-height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .control-page .app-header {
+    flex: 0 0 auto;
+    min-height: clamp(52px, 7vh, 64px);
+    height: clamp(52px, 7vh, 64px);
+    padding-block: clamp(6px, 1vh, 10px);
+  }
+  .control-shell {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    gap: clamp(6px, 1.2vh, 14px);
+    padding-top: clamp(12px, 2vh, 28px);
+    padding-bottom: clamp(8px, 1.2vh, 18px);
+  }
+  .control-toolbar {
+    flex: 0 0 auto;
+    gap: clamp(10px, 1.4vh, 24px);
+    margin-bottom: 0;
+    padding-bottom: clamp(8px, 1.4vh, 18px);
+  }
+  .control-toolbar h1 {
+    font-size: clamp(28px, 3.8vh, 50px);
+    line-height: .92;
+    margin-top: clamp(2px, 0.6vh, 8px);
+  }
+  .toolbar-actions {
+    gap: clamp(6px, 1vh, 9px);
+  }
+  .control-layout {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    gap: clamp(8px, 1.4vh, 14px);
+    align-items: stretch;
+  }
+  .score-panel,
+  .match-rail {
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .score-panel {
+    min-height: clamp(420px, 52vh, 540px);
+    height: 100%;
+    padding: clamp(16px, 2.2vh, 26px);
+    gap: 0;
+  }
+  .match-rail {
+    min-height: clamp(420px, 52vh, 540px);
+    height: 100%;
+    padding: clamp(14px, 1.8vh, 24px) clamp(12px, 1.2vw, 18px);
+    gap: clamp(4px, 0.8vh, 10px);
+  }
+  .score-panel-top {
+    gap: clamp(10px, 1.4vh, 18px);
+  }
+  .score-panel-top .team-logo-large {
+    width: clamp(48px, 8vh, 96px);
+    height: clamp(48px, 8vh, 96px);
+  }
+  .team-copy h2 {
+    font-size: clamp(24px, 3.2vh, 45px);
+    line-height: .95;
+  }
+  .score-button {
+    min-height: clamp(110px, 18vh, 170px);
+    margin-top: clamp(12px, 2vh, 25px);
+    padding: clamp(12px, 1.6vh, 20px);
+  }
+  .score-number {
+    font-size: clamp(96px, 16vh, 190px);
+    line-height: .76;
+  }
+  .score-cta {
+    margin-top: clamp(8px, 1.2vh, 18px);
+    font-size: clamp(10px, 1.4vh, 12px);
+  }
+  .remove-button {
+    min-height: clamp(36px, 5vh, 48px);
+    padding-top: clamp(6px, 1vh, 10px);
+  }
+  .set-badge strong {
+    font-size: clamp(38px, 6vh, 60px);
+    line-height: .9;
+  }
+  .rail-series {
+    margin-top: clamp(10px, 1.4vh, 18px);
+    padding: clamp(8px, 1.2vh, 14px) 0;
+  }
+  .timeout-box {
+    margin-top: clamp(8px, 1.2vh, 21px);
+  }
+  .timeout-row {
+    padding: clamp(6px, 0.9vh, 11px) 0;
+  }
+  .timeout-row button {
+    min-height: clamp(36px, 5vh, 46px);
+  }
+  .rail-set-history {
+    margin-top: clamp(8px, 1.2vh, 20px);
+    padding-top: clamp(8px, 1vh, 16px);
+    gap: clamp(2px, 0.4vh, 6px);
+    max-height: clamp(68px, 11vh, 120px);
+    overflow: hidden;
+  }
+  .rail-status {
+    min-height: 0;
+    padding-top: clamp(8px, 1vh, 18px);
+  }
+  .rail-action {
+    margin-top: clamp(8px, 1.2vh, 16px);
+    padding-top: clamp(8px, 1vh, 16px);
+    gap: clamp(6px, 0.9vh, 9px);
+  }
+  .control-footer {
+    flex: 0 0 auto;
+    margin-top: clamp(6px, 0.9vh, 14px);
+  }
+  .control-feedback {
+    flex: 0 0 auto;
+    margin-top: clamp(6px, 0.9vh, 12px);
+    padding: clamp(6px, 0.9vh, 10px) clamp(8px, 1vw, 13px);
+  }
+}
+
+/* Mobile escape: allow scroll when locked frame is not needed. */
+@media (max-width: 700px) {
+  .control-page {
+    height: auto;
+    min-height: 100vh;
+    overflow: auto;
+    overflow-x: hidden;
+    display: block;
+  }
+  .control-shell {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    display: block;
+  }
+  .control-layout {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+  .score-panel,
+  .match-rail {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+}
+
+/* Intermediate 701-1100: keep 2-col with horizontal rail but still within 16:9 frame. */
+@media (min-width: 701px) and (max-width: 1100px) {
+  .control-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .match-rail {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    min-height: 0;
+    height: auto;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 140px 160px minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 18px;
+    padding: 16px 18px;
+  }
+  .match-rail .set-badge { align-self: start; }
+  .rail-series {
+    margin-top: 0;
+    border-top: 0;
+    border-bottom: 0;
+    border-left: 1px solid var(--line);
+    padding: 8px 0 8px 18px;
+  }
+  .timeout-box {
+    margin-top: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .timeout-box > .eyebrow { margin: 0; }
+  .rail-set-history {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+    max-height: none;
+    overflow: hidden;
+    align-self: start;
+  }
+  .rail-status {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding-top: 6px;
+  }
+  .rail-action {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    margin-top: 6px;
+    padding-top: 12px;
+  }
+  .score-panel {
+    min-height: clamp(360px, 48vh, 520px);
+    height: 100%;
+  }
+}
