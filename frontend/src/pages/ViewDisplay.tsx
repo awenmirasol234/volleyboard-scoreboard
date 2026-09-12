@@ -26,7 +26,8 @@ export function ViewDisplay({ token }: { token: string }) {
   const [connected, setConnected] = useState(false);
   useEffect(() => { void api<Team[]>('/api/teams').then(setTeams); }, []);
   const onMatch = useCallback((next: MatchRecord) => { setMatch(next); setConnected(true); }, []);
-  useLiveMatch(null, token, onMatch);
+  const onStatus = useCallback((next: boolean) => setConnected(next), []);
+  useLiveMatch(null, token, onMatch, onStatus);
   const team = (id: string) => teams.find((item) => item.id === id);
   const [isFullscreen, setIsFullscreen] = useState(() => Boolean(document.fullscreenElement));
   useEffect(() => {

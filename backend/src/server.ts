@@ -71,7 +71,7 @@ app.post('/api/matches/:id/actions', async (request, reply) => {
   if (!current) return reply.code(404).send({ error: 'Match not found' });
   try {
     const action = actionFromBody(request.body);
-    if (action.type === 'UNDO') return publicMatch(db.undo(id));
+    if (action.type === 'UNDO') { const undone = db.undo(id); broadcast(undone); return publicMatch(undone); }
     const previous = current.state;
     const result = applyAction(previous, action);
     const updated = db.saveAction(id, action, result.state, previous, action.type !== 'RESET_MATCH' && action.type !== 'REMATCH');
