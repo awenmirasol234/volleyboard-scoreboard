@@ -41,7 +41,8 @@ export type MatchAction =
   | { type: 'SWAP_SIDES' }
   | { type: 'NEXT_SET' }
   | { type: 'RESET_MATCH' }
-  | { type: 'REMATCH' };
+  | { type: 'REMATCH' }
+  | { type: 'WIN_MATCH'; teamId: string };
 
 export interface MatchRecord {
   id: string;

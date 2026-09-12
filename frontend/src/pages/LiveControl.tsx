@@ -84,6 +84,12 @@ export function LiveControl({ match, teams, onMatch }: { match: MatchRecord; tea
             </div>
             {state.status === 'setup' && <div className="rail-action"><span>Match ready.</span><button onClick={() => void send({ type: 'START_MATCH' })} type="button">START MATCH</button></div>}
             {state.status === 'set-break' && <div className="rail-action"><span>Set complete.</span><button onClick={() => void send({ type: 'NEXT_SET' })} type="button">START SET {state.currentSet + 1}</button></div>}
+            {state.status !== 'completed' && state.status !== 'setup' && (
+              <div className="rail-action rail-action-stack" aria-label="Manual match win">
+                <button type="button" onClick={() => void send({ type: 'WIN_MATCH', teamId: state.teamAId }, `Declare ${team(state.teamAId).name} as match winner?`)}>WIN MATCH - {team(state.teamAId).name.toUpperCase()}</button>
+                <button type="button" onClick={() => void send({ type: 'WIN_MATCH', teamId: state.teamBId }, `Declare ${team(state.teamBId).name} as match winner?`)}>WIN MATCH - {team(state.teamBId).name.toUpperCase()}</button>
+              </div>
+            )}
             {state.status === 'completed' && <div className="rail-action rail-action-stack"><strong>{team(state.winnerId ?? state.teamAId).name} wins.</strong><button onClick={() => void send({ type: 'REMATCH' }, 'Start a rematch with the same teams?')} type="button">REMATCH</button><button onClick={() => window.location.reload()} type="button">NEW MATCH</button></div>}
           </section>
           <ScorePanel team={right} score={scoreFor(right.id)} sets={setsFor(right.id)} serving={state.servingTeamId === right.id} onPoint={() => void send({ type: 'POINT', teamId: right.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: right.id })} disabled={locked} timeoutRemaining={state.timeoutsRemaining[right.id] ?? 0} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: right.id })} timeoutDisabled={locked || Boolean(state.activeTimeoutTeamId)} />

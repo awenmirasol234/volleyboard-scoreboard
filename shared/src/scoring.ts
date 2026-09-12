@@ -53,9 +53,6 @@ function maybeCompleteSet(state: MatchState, teamId: string): MatchState {
 
   const setsWon = { ...state.setsWon, [teamId]: (state.setsWon[teamId] ?? 0) + 1 };
   const setScores = state.setScores.map((item) => item.set === state.currentSet ? { ...item, winnerId: teamId } : item);
-  if (setsWon[teamId] >= 3) {
-    return { ...state, setScores, setsWon, status: 'completed', winnerId: teamId, activeTimeoutTeamId: undefined };
-  }
   return { ...state, setScores, setsWon, status: 'set-break', activeTimeoutTeamId: undefined };
 }
 
@@ -127,6 +124,20 @@ export function applyAction(state: MatchState, action: MatchAction): ActionResul
     case 'REMATCH': {
       const next = createInitialState(state.matchId, state.teamAId, state.teamBId, state.teamAId);
       return { state: { ...next, status: 'live', version: state.version + 1, lastAction: 'Rematch started' }, label: 'Rematch started' };
+    }
+    case 'WIN_MATCH': {
+      if (!teamExists(state, action.teamId)) throw new Error('Unknown team');
+      return {
+        state: {
+          ...state,
+          status: 'completed',
+          winnerId: action.teamId,
+          activeTimeoutTeamId: undefined,
+          version: state.version + 1,
+          lastAction: `Match won by ${action.teamId}`,
+        },
+        label: 'Match won',
+      };
     }
   }
 }
