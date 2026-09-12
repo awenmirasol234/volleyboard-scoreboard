@@ -6,7 +6,6 @@ import { StatusPill, TeamLogo } from '../../../components/Brand';
 import { useFullscreen } from '../hooks/useFullscreen';
 import { useActiveMatchPolling } from '../hooks/useActiveMatchPolling';
 import { CurtainIntro } from '../components/CurtainIntro';
-import type { CurtainMatchup } from '../components/CurtainIntro';
 
 function TvTeam({ team, score }: { team: Team; score: number }) {
   return (
@@ -42,16 +41,11 @@ export function ViewDisplay() {
   // while POINT, TIMEOUT, NEXT_SET and other same-id updates leave it alone.
   const activeMatchId = match?.id ?? null;
   if (activeMatchId && activeMatchId !== curtainKey) setCurtainKey(activeMatchId);
-  const leftCurtainTeam = match ? team(match.state.leftTeamId) : undefined;
-  const rightCurtainTeam = match ? team(match.state.rightTeamId) : undefined;
-  const matchup: CurtainMatchup | null = leftCurtainTeam && rightCurtainTeam
-    ? { left: leftCurtainTeam, right: rightCurtainTeam }
-    : null;
 
   if (!match || teams.length < 2) {
     return (
       <>
-        <CurtainIntro key={curtainKey} matchup={matchup} />
+        <CurtainIntro key={curtainKey} />
         <div className="tv-waiting">
           <header className="tv-header">
             <div className="tv-event-brand tv-event-brand--with-logos">
@@ -89,7 +83,7 @@ export function ViewDisplay() {
 
   return (
     <>
-      <CurtainIntro key={curtainKey} matchup={matchup} />
+      <CurtainIntro key={curtainKey} />
       <div className="tv-page">
         <header className="tv-header">
           <div className="tv-event-brand tv-event-brand--with-logos">

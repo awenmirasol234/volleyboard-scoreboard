@@ -1142,49 +1142,6 @@ button:focus-visible, a:focus-visible {
   stroke-width: 2;
   opacity: .9;
 }
-/* Matchup reveal: left team VS right team, shown only for a fresh match. */
-.tv-curtain__matchup {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(16px, 3vw, 48px);
-  width: min(88vw, 1100px);
-}
-.tv-curtain__team {
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  min-width: 0;
-  max-width: min(34ch, 34vw);
-}
-.tv-curtain__logo {
-  width: clamp(72px, 9vw, 128px);
-  height: clamp(72px, 9vw, 128px);
-  border: 2px solid var(--neon);
-  border-radius: 50%;
-  background: var(--arena-panel);
-  object-fit: contain;
-  box-shadow: 0 0 26px rgba(21, 128, 61, .45);
-}
-.tv-curtain__team-name {
-  color: var(--arena-text);
-  font-family: var(--font-display);
-  font-size: clamp(20px, 3vw, 44px);
-  font-weight: 900;
-  letter-spacing: .01em;
-  line-height: .95;
-  text-transform: uppercase;
-  overflow-wrap: anywhere;
-}
-.tv-curtain__vs {
-  color: var(--accent-strong);
-  font-family: var(--font-display);
-  font-size: clamp(24px, 3.4vw, 52px);
-  font-style: italic;
-  font-weight: 900;
-  letter-spacing: .04em;
-  text-shadow: 0 0 22px rgba(255, 207, 62, .4);
-}
 .tv-curtain__title {
   display: flex;
   align-items: baseline;
