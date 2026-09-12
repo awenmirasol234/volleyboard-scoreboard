@@ -1134,13 +1134,13 @@ button:focus-visible, a:focus-visible {
   opacity: 0;
   transform: translate(-50%, -50%) scale(1.08);
 }
-.tv-curtain__ball {
-  width: clamp(56px, 8vw, 92px);
-  height: clamp(56px, 8vw, 92px);
-  fill: none;
-  stroke: var(--accent-strong);
-  stroke-width: 2;
-  opacity: .9;
+.tv-curtain__logo-main {
+  width: clamp(90px, 16vw, 180px);
+  height: clamp(90px, 16vw, 180px);
+  object-fit: contain;
+  filter:
+    drop-shadow(0 10px 26px rgba(0, 0, 0, .55))
+    drop-shadow(0 0 22px rgba(224, 184, 46, .28));
 }
 .tv-curtain__title {
   display: flex;

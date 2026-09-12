@@ -17,9 +17,8 @@ function prefersReducedMotion(): boolean {
  * purely decorative: aria-hidden and pointer-events: none so it can never
  * block the fullscreen button or other TV UI.
  *
- * Purely event branding: the emblem shows the DaugSaulog logos, the volleyball
- * motif and the DaugSaulog 2026 title. It intentionally carries no per-match
- * team data.
+ * Purely event branding: the emblem shows the DaugSaulog logo above the
+ * DaugSaulog 2026 title. It intentionally carries no per-match team data.
  */
 export function CurtainIntro() {
   const [hidden, setHidden] = useState(prefersReducedMotion);
@@ -42,17 +41,12 @@ export function CurtainIntro() {
       <div className="tv-curtain__panel tv-curtain__panel--left" />
       <div className="tv-curtain__panel tv-curtain__panel--right" />
       <div className="tv-curtain__emblem">
-        <svg className="tv-curtain__ball" viewBox="0 0 48 48" focusable="false" aria-hidden="true">
-          <circle cx="24" cy="24" r="21" />
-          <path d="M24 3c7.5 8.5 9.5 21 5.5 34.5" />
-          <path d="M45 24c-10.5 2.5-19.5 9-24.5 18" />
-          <path d="M3 24c10.5-2.5 19.5-9 24.5-18" />
-        </svg>
-        <div className="tv-event-brand tv-event-brand--with-logos">
-          <img src="/logos/ctu.png" alt="CTU logo" className="tv-header-logo" />
-          <div className="tv-curtain__title"><strong>DaugSaulog</strong><em>2026</em></div>
-          <img src="/logos/daugsaulog.png" alt="DaugSaulog 2026 logo" className="tv-header-logo" />
-        </div>
+        <img
+          src="/logos/daugsaulog.png"
+          alt="DaugSaulog 2026 logo"
+          className="tv-curtain__logo-main"
+        />
+        <div className="tv-curtain__title"><strong>DaugSaulog</strong><em>2026</em></div>
         <span className="tv-curtain__rule" />
       </div>
     </div>
