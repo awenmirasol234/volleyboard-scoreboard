@@ -1,0 +1,13 @@
+services:
+  scoreboard:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOST: 0.0.0.0
+      DATABASE_PATH: /app/database/scoreboard.db
+    volumes:
+      - ./database:/app/database
+    restart: unless-stopped

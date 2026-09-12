@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { ScoreboardDb } from './db.js';
+import { beginMatch } from '@volley/shared';
+
+test('seeds teams and persists a match', () => {
+  const db = new ScoreboardDb(':memory:');
+  assert.equal(db.listTeams().length, 4);
+  const match = db.createMatch('palagsing', 'sakol');
+  assert.equal(db.getMatch(match.id)?.state.status, 'setup');
+  db.close();
+});
+
+test('restores the previous state with undo', () => {
+  const db = new ScoreboardDb(':memory:');
+  const match = db.createMatch('palagsing', 'sakol');
+  const previous = beginMatch(match.state);
+  db.saveAction(match.id, { type: 'POINT', teamId: 'palagsing' }, { ...previous, version: 2 }, previous);
+  assert.equal(db.undo(match.id).state.setScores[0].teamA, 0);
+  db.close();
+});

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+database/*.db
+database/*.db-shm
+database/*.db-wal
+**/database/*.db
+**/database/*.db-shm
+**/database/*.db-wal
+*.tsbuildinfo
+*.log
