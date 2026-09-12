@@ -36,7 +36,7 @@ export function SetupView({ teams, onCreated }: { teams: Team[]; onCreated: (mat
   return (
     <main className="setup-shell">
       <section className="setup-intro">
-        <span className="eyebrow">MATCH CONTROL / 01</span>
+        <span className="eyebrow">MATCH CONTROL</span>
         <h1>Set the court.</h1>
         <p>Choose the two squads and send a clean live feed to the screen.</p>
         <div className="venue-note"><span className="court-line" />LAN COURT NETWORK <span className="note-separator">•</span> NO INTERNET REQUIRED</div>
@@ -45,7 +45,6 @@ export function SetupView({ teams, onCreated }: { teams: Team[]; onCreated: (mat
       <section className="setup-panel">
         <div className="panel-heading">
           <div><span className="eyebrow">NEW MATCH</span><h2>Who is playing?</h2></div>
-          <span className="step-count">01 / 01</span>
         </div>
 
         <div className="team-picker-grid">
