@@ -48,9 +48,8 @@ volleyball_scoreboard/
 │   └── src/
 │       ├── contracts/types.ts  # MatchStatus, Team, SetScore, MatchState, MatchAction, MatchRecord, ActionResult
 │       ├── domain/scoring.ts   # createInitialState, applyAction, MAX_SETS=5, TIMEOUTS_PER_SET=2, 25/15 logic
-│       ├── scoring.ts          # re-export from domain/scoring.ts
 │       ├── data/teams.ts       # TEAM_SEED (PALAGSING, SAKOL, TUMPI, KUGAY)
-│       ├── types.ts / teams.ts / index.ts
+│       ├── index.ts            # re-exports contracts + data + domain
 │       └── scoring.test.ts
 │
 ├── backend/

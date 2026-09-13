@@ -1,4 +1,5 @@
 @echo off
-cd /d C:\volleyball_scoreboard
+pushd "%~dp0"
 node scripts\orchestrator.js
+popd
 pause

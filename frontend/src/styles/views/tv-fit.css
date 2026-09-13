@@ -1,0 +1,486 @@
+@media (min-width: 701px) {
+  .tv-page {
+    --tv-header-height: clamp(66px, 9vh, 104px);
+    height: 100dvh;
+    min-height: 100dvh;
+    overflow: hidden;
+  }
+  .tv-header {
+    height: var(--tv-header-height);
+    min-height: 0;
+    padding-block: clamp(8px, 1.2vh, 13px);
+  }
+  .tv-main {
+    height: calc(100dvh - var(--tv-header-height));
+    min-height: 0;
+    overflow: hidden;
+    padding-block: clamp(10px, 2vh, 28px) clamp(8px, 1.5vh, 20px);
+  }
+  .tv-state-line {
+    min-height: 0;
+    line-height: 1;
+  }
+  .tv-score-grid {
+    min-height: 0;
+    gap: clamp(14px, 3vw, 72px);
+    padding-block: clamp(8px, 1.8vh, 25px) clamp(10px, 2vh, 35px);
+  }
+  .tv-team-heading {
+    gap: clamp(8px, 1.5vh, 17px);
+  }
+  .tv-team-heading .team-logo-large {
+    width: clamp(135px, 28vh, 360px);
+    height: clamp(135px, 28vh, 360px);
+  }
+  .tv-score {
+    margin-block: clamp(18px, 4vh, 52px) clamp(14px, 2.5vh, 28px);
+    font-size: clamp(120px, 24vh, 320px);
+  }
+  .tv-score-title {
+    margin-bottom: clamp(6px, 1vh, 10px);
+    padding-block: clamp(7px, 1.1vh, 11px);
+  }
+  .tv-series-score {
+    margin-bottom: clamp(8px, 1.5vh, 15px);
+  }
+  .tv-series-score span {
+    min-height: clamp(92px, 16vh, 170px);
+    padding-block: clamp(8px, 1.3vh, 13px);
+    font-size: clamp(66px, 14vh, 145px);
+  }
+  .tv-table-head span, .tv-table-row span {
+    padding-block: clamp(4px, 1vh, 9px);
+  }
+  .tv-table-row {
+    font-size: clamp(14px, 2vh, 20px);
+    line-height: 1;
+  }
+  .tv-match-status {
+    margin-top: clamp(8px, 1.5vh, 16px);
+    padding-block: clamp(6px, 1vh, 9px);
+    font-size: clamp(15px, 2.2vh, 20px);
+  }
+  .tv-footer {
+    flex: 0 0 auto;
+    padding-top: clamp(8px, 1.5vh, 16px);
+  }
+}
+
+
+@media (min-width: 701px) {
+  .control-page {
+    height: 100dvh;
+    min-height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .control-page .app-header {
+    flex: 0 0 auto;
+    min-height: clamp(52px, 7vh, 64px);
+    height: clamp(52px, 7vh, 64px);
+    padding-block: clamp(6px, 1vh, 10px);
+  }
+  .control-shell {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    gap: clamp(6px, 1.2vh, 14px);
+    padding-top: clamp(12px, 2vh, 28px);
+    padding-bottom: clamp(8px, 1.2vh, 18px);
+  }
+  .control-toolbar {
+    flex: 0 0 auto;
+    gap: clamp(10px, 1.4vh, 24px);
+    margin-bottom: 0;
+    padding-bottom: clamp(8px, 1.4vh, 18px);
+  }
+  .control-toolbar h1 {
+    font-size: clamp(28px, 3.8vh, 50px);
+    line-height: .92;
+    margin-top: clamp(2px, 0.6vh, 8px);
+  }
+  .toolbar-actions {
+    gap: clamp(6px, 1vh, 9px);
+  }
+  .control-layout {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    gap: clamp(8px, 1.4vh, 14px);
+    align-items: stretch;
+  }
+  .score-panel,
+  .match-rail {
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .score-panel {
+    min-height: clamp(360px, 44vh, 460px);
+    height: 100%;
+  }
+  .match-rail {
+    min-height: clamp(420px, 52vh, 540px);
+    height: 100%;
+    padding: clamp(14px, 1.8vh, 24px) clamp(12px, 1.2vw, 18px);
+    gap: clamp(4px, 0.8vh, 10px);
+  }
+  .score-panel-top {
+    gap: clamp(10px, 1.4vh, 18px);
+  }
+  .score-panel-top .team-logo-large {
+    width: clamp(72px, 11vh, 128px);
+    height: clamp(72px, 11vh, 128px);
+  }
+  .team-copy h2 {
+    font-size: clamp(34px, 4.8vh, 60px);
+    line-height: .95;
+  }
+  .score-button {
+    min-height: clamp(80px, 12vh, 120px);
+    margin-top: 0;
+    padding: clamp(8px, 1vh, 12px);
+  }
+  .score-number {
+    font-size: clamp(96px, 16vh, 190px);
+    line-height: .76;
+  }
+  .score-cta {
+    margin-top: clamp(4px, 0.6vh, 8px);
+    font-size: clamp(10px, 1.4vh, 12px);
+  }
+  .remove-button {
+    min-height: clamp(36px, 5vh, 48px);
+    padding-top: clamp(6px, 1vh, 10px);
+  }
+  .score-actions {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: clamp(10px, 1.2vh, 14px);
+    margin-top: 0;
+  }
+  .score-value {
+    flex: 0 0 60%;
+    max-width: 60%;
+    padding: clamp(8px, 1.5vh, 16px);
+  }
+  .score-controls {
+    flex: 0 0 40%;
+    max-width: 40%;
+    gap: clamp(8px, 1vh, 10px);
+  }
+  .score-controls .score-button,
+  .score-controls .remove-button {
+    width: 100%;
+    min-height: clamp(36px, 6vh, 56px);
+    padding: clamp(10px, 1.5vh, 18px);
+  }
+  .set-badge strong {
+    font-size: clamp(38px, 6vh, 60px);
+    line-height: .9;
+  }
+  .rail-series {
+    margin-top: clamp(10px, 1.4vh, 18px);
+    padding: clamp(8px, 1.2vh, 14px) 0;
+  }
+  .timeout-box {
+    margin-top: clamp(8px, 1.2vh, 21px);
+  }
+  .timeout-row {
+    padding: clamp(6px, 0.9vh, 11px) 0;
+  }
+  .timeout-row button {
+    min-height: clamp(36px, 5vh, 46px);
+  }
+  .rail-set-history {
+    margin-top: clamp(8px, 1.2vh, 20px);
+    padding-top: clamp(8px, 1vh, 16px);
+    gap: clamp(2px, 0.4vh, 6px);
+    max-height: clamp(68px, 11vh, 120px);
+    overflow: hidden;
+  }
+  .rail-status {
+    min-height: 0;
+    padding-top: clamp(8px, 1vh, 18px);
+  }
+  .rail-action {
+    margin-top: clamp(8px, 1.2vh, 16px);
+    padding-top: clamp(8px, 1vh, 16px);
+    gap: clamp(6px, 0.9vh, 9px);
+  }
+  .control-footer {
+    flex: 0 0 auto;
+    margin-top: clamp(6px, 0.9vh, 14px);
+  }
+  .control-feedback {
+    flex: 0 0 auto;
+    margin-top: clamp(6px, 0.9vh, 12px);
+    padding: clamp(6px, 0.9vh, 10px) clamp(8px, 1vw, 13px);
+  }
+}
+
+
+@media (max-width: 700px) {
+  .control-page {
+    height: auto;
+    min-height: 100vh;
+    overflow: auto;
+    overflow-x: hidden;
+    display: block;
+  }
+  .control-shell {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    display: block;
+  }
+  .control-layout {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+  .score-panel,
+  .match-rail {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+}
+
+
+@media (min-width: 701px) and (max-width: 1100px) {
+  .control-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .match-rail {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    min-height: 0;
+    height: auto;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 140px 160px minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 18px;
+    padding: 16px 18px;
+  }
+  .match-rail .set-badge { align-self: start; }
+  .rail-series {
+    margin-top: 0;
+    border-top: 0;
+    border-bottom: 0;
+    border-left: 1px solid var(--line);
+    padding: 8px 0 8px 18px;
+  }
+  .timeout-box {
+    margin-top: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .timeout-box > .eyebrow { margin: 0; }
+  .rail-set-history {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+    max-height: none;
+    overflow: hidden;
+    align-self: start;
+  }
+  .rail-status {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding-top: 6px;
+  }
+  .rail-action {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    margin-top: 6px;
+    padding-top: 12px;
+  }
+  .score-panel {
+    min-height: clamp(360px, 48vh, 520px);
+    height: 100%;
+  }
+  .score-actions {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: clamp(10px, 1.2vh, 14px);
+    margin-top: 0;
+  }
+  .score-value {
+    flex: 0 0 60%;
+    max-width: 60%;
+    padding: clamp(8px, 1.5vh, 16px);
+  }
+  .score-controls {
+    flex: 0 0 40%;
+    max-width: 40%;
+    gap: clamp(8px, 1vh, 10px);
+  }
+  .score-controls .score-button,
+  .score-controls .remove-button {
+    width: 100%;
+    min-height: clamp(36px, 6vh, 56px);
+    padding: clamp(10px, 1.5vh, 18px);
+  }
+}
+
+
+
+
+
+.setup-page { min-height: 100vh; }
+
+@media (min-width: 701px) {
+  .setup-page {
+    height: 100dvh;
+    min-height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .setup-page .app-header {
+    flex: 0 0 auto;
+    min-height: clamp(52px, 7vh, 64px);
+    height: clamp(52px, 7vh, 64px);
+    padding-block: clamp(6px, 1vh, 10px);
+  }
+  
+  .setup-page .app-header .tv-header-logo {
+    height: clamp(34px, 6vh, 48px);
+  }
+  .setup-page .app-header .tv-event-brand > div {
+    font-size: clamp(18px, 3vh, 28px);
+  }
+  .setup-shell {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-block: clamp(14px, 3vh, 46px);
+    gap: clamp(24px, 4.5vw, 84px);
+  }
+  .setup-intro h1 {
+    margin-block: clamp(6px, 1vh, 12px) clamp(10px, 1.6vh, 18px);
+    font-size: clamp(40px, 6.6vh, 78px);
+  }
+  .setup-intro p {
+    font-size: clamp(13px, 1.8vh, 16px);
+    line-height: 1.5;
+  }
+  .venue-note { margin-top: clamp(14px, 3vh, 44px); }
+  .setup-panel { padding: clamp(14px, 2.6vh, 40px); }
+  .panel-heading { margin-bottom: clamp(10px, 1.8vh, 30px); }
+  .panel-heading h2 {
+    margin-top: clamp(4px, 0.8vh, 9px);
+    font-size: clamp(22px, 3.4vh, 32px);
+  }
+  .team-picker-grid { gap: clamp(14px, 2vw, 24px); }
+  .team-picker-grid label, .server-choice label { margin-bottom: clamp(6px, 1vh, 12px); }
+  .team-options { gap: clamp(5px, 0.9vh, 9px); }
+  .team-option {
+    min-height: clamp(48px, 7.6vh, 78px);
+    padding: clamp(7px, 1.2vh, 11px);
+  }
+  .setup-page .team-option .team-logo {
+    width: clamp(38px, 6.5vh, 58px);
+    height: clamp(38px, 6.5vh, 58px);
+  }
+  .team-option span:nth-child(2) { font-size: clamp(16px, 2.6vh, 22px); }
+  .select-indicator { font-size: clamp(16px, 2.6vh, 22px); }
+  .setup-divider { margin: clamp(10px, 1.6vh, 30px) 0 clamp(8px, 1.3vh, 24px); }
+  .server-buttons button { min-height: clamp(40px, 6.5vh, 56px); }
+  .match-preview {
+    margin-top: clamp(10px, 1.6vh, 26px);
+    padding: clamp(10px, 1.6vh, 18px);
+  }
+  .preview-teams { margin-top: clamp(8px, 1.2vh, 13px); }
+  .setup-page .preview-team .team-logo {
+    width: clamp(38px, 6.5vh, 68px);
+    height: clamp(38px, 6.5vh, 68px);
+  }
+  .preview-team strong, .preview-vs { font-size: clamp(16px, 2.4vh, 22px); }
+  .primary-action {
+    margin-top: clamp(10px, 1.6vh, 26px);
+    min-height: clamp(46px, 7vh, 60px);
+  }
+}
+
+
+
+@media (min-width: 701px) and (max-width: 1100px) {
+  .setup-shell {
+    align-content: start;
+    overflow-y: auto;
+    overflow-x: hidden;
+    gap: clamp(18px, 3vh, 40px);
+  }
+}
+
+
+@media (max-width: 700px) {
+  .setup-page {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+    display: block;
+  }
+}
+
+
+/* Desktop (>=1101px): keep the setup shell inside a true 16:9 frame.
+   Height is the limiting factor on 16:9 screens, so the frame width is
+   derived from the space left under the header; the shell then centres
+   in that frame. Inner spacing scales with the viewport height so the
+   panel never spills past the frame. */
+@media (min-width: 1101px) {
+  .setup-page {
+    --setup-header-h: clamp(52px, 7vh, 64px);
+    height: 100dvh;
+    min-height: 100dvh;
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .setup-page .app-header {
+    height: var(--setup-header-h);
+    min-height: var(--setup-header-h);
+  }
+  .setup-shell {
+    grid-row: 2;
+    align-self: center;
+    justify-self: center;
+    width: min(calc(100% - 48px), calc((100dvh - var(--setup-header-h)) * 16 / 9));
+    min-height: 0;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding-block: clamp(10px, 2vh, 40px);
+  }
+  .setup-panel {
+    padding-block: clamp(12px, 2.2vh, 40px);
+  }
+  .config-trigger {
+    min-height: clamp(46px, 6vh, 58px);
+    margin-top: clamp(12px, 2vh, 22px);
+  }
+  .setup-page .team-option .team-logo {
+    width: clamp(36px, 5.5vh, 58px);
+    height: clamp(36px, 5.5vh, 58px);
+  }
+}
+
+
+
+
+
+

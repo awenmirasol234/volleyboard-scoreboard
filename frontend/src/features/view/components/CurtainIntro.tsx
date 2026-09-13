@@ -47,7 +47,7 @@ export function CurtainIntro() {
       <div className="tv-curtain__panel tv-curtain__panel--right" />
       <div className="tv-curtain__emblem">
         <img
-          src="/logos/daugsaulog.png"
+          src="/logos/events/daugsaulog.png"
           alt="Daug-Saulog 2026 logo"
           className="tv-curtain__logo-main"
         />
