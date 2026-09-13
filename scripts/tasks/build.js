@@ -11,7 +11,6 @@ function runBuild(skipBuild) {
     writeWarn('Skipping build (-SkipBuild)');
     return;
   }
-  // Auto-install dependencies if missing (pure zip has no node_modules)
   const Root = path.resolve(__dirname, '../..');
   const tscWin = path.join(Root, 'node_modules', '.bin', 'tsc.cmd');
   const tscUnix = path.join(Root, 'node_modules', '.bin', 'tsc');

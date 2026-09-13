@@ -31,7 +31,6 @@ function checkDatabase(Root) {
     const hasGitFolder = fs.existsSync(path.join(Root, '.git'));
     const revParse = runGit(['rev-parse', '--is-inside-work-tree']);
     isGitRepo = hasGitFolder && revParse.status === 0;
-    // also consider rev-parse success alone (covers worktree cases)
     if (!isGitRepo && revParse.status === 0) isGitRepo = true;
   }
   if (gitAvailable && isGitRepo) {
