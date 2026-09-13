@@ -26,7 +26,15 @@ function checkDatabase(Root) {
   }
 
   const gitAvailable = checkGitAvailable();
+  let isGitRepo = false;
   if (gitAvailable) {
+    const hasGitFolder = fs.existsSync(path.join(Root, '.git'));
+    const revParse = runGit(['rev-parse', '--is-inside-work-tree']);
+    isGitRepo = hasGitFolder && revParse.status === 0;
+    // also consider rev-parse success alone (covers worktree cases)
+    if (!isGitRepo && revParse.status === 0) isGitRepo = true;
+  }
+  if (gitAvailable && isGitRepo) {
     let gitkeepTracked = false;
     let readmeTracked = false;
     const r1 = runGit(['ls-files', '--error-unmatch', '--', 'database/.gitkeep']);
@@ -51,6 +59,8 @@ function checkDatabase(Root) {
         writeWarn('database/.gitkeep is ignored - should be tracked (!database/.gitkeep in .gitignore)');
       }
     }
+  } else if (gitAvailable && !isGitRepo) {
+    writeInfo('Skipping git checks (not a git repo - zip extraction)');
   } else {
     writeWarn('git not available - skipping git tracked/ignored checks');
   }
