@@ -356,6 +356,7 @@ button:focus-visible, a:focus-visible {
   box-shadow: none;
   opacity: .45;
   filter: saturate(.35);
+  pointer-events: none;
 }
 
 
@@ -368,6 +369,20 @@ button:focus-visible, a:focus-visible {
 .team-options:has(.team-option.is-selected) .team-option:not(.is-selected):focus-visible {
   opacity: 1;
   filter: none;
+}
+/* Disabled override — placed after :has() hover rules to prevent disabled tiles from lighting up */
+.team-option:disabled:hover,
+.team-option:disabled:focus-visible,
+.team-options:has(.team-option.is-selected) .team-option:disabled:hover,
+.team-options:has(.team-option.is-selected) .team-option:disabled:focus-visible,
+.team-options:has(.team-option.is-selected) .team-option:disabled:not(.is-selected):hover,
+.team-options:has(.team-option.is-selected) .team-option:disabled:not(.is-selected):focus-visible {
+  border-color: var(--line) !important;
+  background: var(--surface-soft) !important;
+  box-shadow: none !important;
+  opacity: .45 !important;
+  filter: saturate(.35) !important;
+  pointer-events: none;
 }
 .team-option span:nth-child(2) {
   flex: 1;
