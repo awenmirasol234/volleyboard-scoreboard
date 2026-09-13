@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { DEFAULT_MATCH_CONFIG, normalizeMatchConfig, validateMatchConfig } from '@volley/shared';
 import type { MatchConfig, MatchRecord, Team } from '@volley/shared';
 import { createMatch } from '../../match';
@@ -39,8 +39,11 @@ export function SetupView({ teams, onCreated }: { teams: Team[]; onCreated: (mat
   const [teamAId, setTeamAId] = useState(teams[0]?.id ?? '');
   const [teamBId, setTeamBId] = useState(teams[1]?.id ?? '');
   const [config, setConfig] = useState<MatchConfig>(DEFAULT_MATCH_CONFIG);
+  const [configOpen, setConfigOpen] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const configDialogRef = useRef<HTMLDialogElement>(null);
+  const configTriggerRef = useRef<HTMLButtonElement>(null);
   const teamA = teams.find((team) => team.id === teamAId);
   const teamB = teams.find((team) => team.id === teamBId);
   const sameTeams = Boolean(teamAId && teamBId && teamAId === teamBId);
@@ -51,6 +54,27 @@ export function SetupView({ teams, onCreated }: { teams: Team[]; onCreated: (mat
     configError = e instanceof Error ? e.message : 'Invalid match rules';
   }
   const updateConfig = (patch: Partial<MatchConfig>) => setConfig((prev) => normalizeMatchConfig({ ...prev, ...patch }));
+
+  useEffect(() => {
+    const dialog = configDialogRef.current;
+    if (!dialog) return;
+    if (configOpen && !dialog.open) {
+      dialog.showModal();
+    } else if (!configOpen && dialog.open) {
+      dialog.close();
+    }
+  }, [configOpen]);
+
+  const openConfig = () => setConfigOpen(true);
+  const closeConfig = () => {
+    const dialog = configDialogRef.current;
+    if (dialog?.open) dialog.close();
+    setConfigOpen(false);
+  };
+  const handleConfigClosed = () => {
+    setConfigOpen(false);
+    configTriggerRef.current?.focus();
+  };
 
   const create = async () => {
     setBusy(true);
@@ -111,19 +135,16 @@ export function SetupView({ teams, onCreated }: { teams: Team[]; onCreated: (mat
           </div>
         </div>
 
-        <section className="config-panel" aria-label="Match rules">
-          <div className="config-heading">
-            <span className="eyebrow">MATCH RULES</span>
-            <span className="config-hint">Applies to this match only</span>
-          </div>
-          <div className="config-grid">
-            <ConfigChoice label="BEST OF" value={config.bestOf} options={[1, 3, 5]} onChange={(value) => updateConfig({ bestOf: value as MatchConfig['bestOf'] })} />
-            <ConfigChoice label="POINTS TO WIN" value={config.pointsToWin} options={[15, 21, 25]} onChange={(value) => updateConfig({ pointsToWin: value })} />
-            <ConfigChoice label="FINAL SET" value={config.finalSetPoints} options={[11, 15, 25]} onChange={(value) => updateConfig({ finalSetPoints: value })} />
-            <ConfigChoice label="WIN BY" value={config.winBy} options={[1, 2]} onChange={(value) => updateConfig({ winBy: value })} />
-            <ConfigChoice label="TIMEOUTS / SET" value={config.timeoutsPerSet} options={[0, 1, 2, 3]} onChange={(value) => updateConfig({ timeoutsPerSet: value })} />
-          </div>
-        </section>
+        <button
+          ref={configTriggerRef}
+          type="button"
+          className="config-trigger"
+          aria-haspopup="dialog"
+          onClick={openConfig}
+        >
+          <span className="config-trigger__label">MATCH RULES</span>
+          <span className="config-trigger__action">CONFIGURE RULES</span>
+        </button>
 
         <div className="match-preview" aria-label="Match preview">
           <span className="eyebrow">MATCH PREVIEW</span>
@@ -148,6 +169,40 @@ export function SetupView({ teams, onCreated }: { teams: Team[]; onCreated: (mat
         <button className="primary-action" type="button" disabled={busy || !teamA || !teamB || sameTeams || Boolean(configError)} onClick={create}>
           {busy ? 'OPENING COURT…' : 'OPEN MATCH  →'}
         </button>
+
+        <dialog
+          ref={configDialogRef}
+          className="config-dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="config-dialog-title"
+          onClose={handleConfigClosed}
+          onClick={(event) => {
+            if (event.target === configDialogRef.current) closeConfig();
+          }}
+        >
+          <div className="config-dialog__panel">
+            <div className="config-dialog__head">
+              <div>
+                <span className="eyebrow">MATCH RULES</span>
+                <h3 id="config-dialog-title">Configure match rules</h3>
+              </div>
+              <button type="button" className="config-dialog__close" aria-label="Close match rules" onClick={closeConfig}>✕</button>
+            </div>
+            <p className="config-dialog__hint">Applies to this match only</p>
+            <div className="config-grid">
+              <ConfigChoice label="BEST OF" value={config.bestOf} options={[1, 3, 5]} onChange={(value) => updateConfig({ bestOf: value as MatchConfig['bestOf'] })} />
+              <ConfigChoice label="POINTS TO WIN" value={config.pointsToWin} options={[15, 21, 25]} onChange={(value) => updateConfig({ pointsToWin: value })} />
+              <ConfigChoice label="FINAL SET" value={config.finalSetPoints} options={[11, 15, 25]} onChange={(value) => updateConfig({ finalSetPoints: value })} />
+              <ConfigChoice label="WIN BY" value={config.winBy} options={[1, 2]} onChange={(value) => updateConfig({ winBy: value })} />
+              <ConfigChoice label="TIMEOUTS / SET" value={config.timeoutsPerSet} options={[0, 1, 2, 3]} onChange={(value) => updateConfig({ timeoutsPerSet: value })} />
+            </div>
+            {configError && <div className="error-banner" role="alert">{configError}</div>}
+            <div className="config-dialog__actions">
+              <button type="button" className="config-dialog__done" onClick={closeConfig}>SAVE RULES</button>
+            </div>
+          </div>
+        </dialog>
       </section>
     </main>
   );
