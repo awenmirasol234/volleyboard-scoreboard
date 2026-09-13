@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react';
 /** Total time the curtain takes to open and clear out of the way. */
 const OPEN_DURATION_MS = 1500;
 
+const HOLD_DURATION_MS = 2000;
+
 function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -26,11 +28,14 @@ export function CurtainIntro() {
 
   useEffect(() => {
     if (hidden) return;
-    const frame = window.requestAnimationFrame(() => setOpen(true));
-    const timer = window.setTimeout(() => setHidden(true), OPEN_DURATION_MS + 150);
+    const openTimer = window.setTimeout(() => setOpen(true), HOLD_DURATION_MS);
+    const hideTimer = window.setTimeout(
+      () => setHidden(true),
+      HOLD_DURATION_MS + OPEN_DURATION_MS + 150,
+    );
     return () => {
-      window.cancelAnimationFrame(frame);
-      window.clearTimeout(timer);
+      window.clearTimeout(openTimer);
+      window.clearTimeout(hideTimer);
     };
   }, [hidden]);
 
