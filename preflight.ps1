@@ -249,23 +249,6 @@ foreach ($ws in @("shared", "backend", "frontend")) {
 $rootPkg = Join-Path $Root "package.json"
 if (Test-Path -LiteralPath $rootPkg) { Write-Pass "root package.json exists" } else { Write-Fail "root package.json missing"; $failed = $true }
 
-# --- Git clean check ---
-Write-Host ""
-Write-Host "-- Git status --" -ForegroundColor DarkCyan
-try {
-    $null = Get-Command git -ErrorAction Stop
-    $porcelain = & git status --porcelain 2>&1
-    $porcelainStr = ($porcelain | Out-String).Trim()
-    if (-not $porcelainStr) {
-        Write-Pass "Git working tree clean"
-    } else {
-        Write-Warn "Git working tree has uncommitted changes (optional warning):"
-        $porcelain | ForEach-Object { Write-Host "  $_" -ForegroundColor Yellow }
-    }
-} catch {
-    Write-Info "git status check skipped (git not found)"
-}
-
 if ($failed) {
     Write-Host ""
     Write-Fail "Preflight checks failed - fix errors above and retry"
