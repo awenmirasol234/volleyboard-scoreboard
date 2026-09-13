@@ -1,51 +1,51 @@
 'use strict';
 
+const path = require('path');
+const readline = require('readline');
 const { spawn, spawnSync } = require('child_process');
-const { writePass, writeFail, writeWarn, writeInfo, cyan, GREEN, YELLOW, DARK_GRAY, RESET } = require('../utils/colors');
+const { writePass, writeFail, writeInfo, cyan, writeSection, GREEN, YELLOW, RESET } = require('../utils/colors');
 const { networkAddress } = require('../utils/network');
 const { killPortSync } = require('../utils/kill');
 
 function runStart(noStart) {
   if (noStart) {
-    writeInfo('Skipping start (-NoStart)');
-    console.log(`${GREEN}Preflight complete${RESET}`);
+    writeInfo('Start was skipped by request.');
+    writePass('Scoreboard checks completed');
     process.exit(0);
   }
 
   if (!process.env.NODE_ENV) {
     process.env.NODE_ENV = 'production';
-    writeInfo('Set NODE_ENV=production');
+    writeInfo('Using production mode.');
   } else {
-    writeInfo(`NODE_ENV=${process.env.NODE_ENV}`);
+    writeInfo('Using the configured application mode.');
   }
 
   if (!process.env.PORT) {
     process.env.PORT = '3000';
-    writeInfo('Set PORT=3000');
+    writeInfo('Using port 3000.');
   } else {
-    writeInfo(`PORT=${process.env.PORT}`);
+    writeInfo(`Using port ${process.env.PORT}.`);
   }
 
   if (!process.env.HOST) {
     process.env.HOST = '0.0.0.0';
-    writeInfo('Set HOST=0.0.0.0');
+    writeInfo('Allowing connections from this computer and the local network.');
   } else {
-    writeInfo(`HOST=${process.env.HOST}`);
+    writeInfo('Using the configured network address.');
   }
 
   const port = process.env.PORT;
 
-  console.log('');
-  console.log(`${GREEN}Controller URL: http://localhost:${port}/control${RESET}`);
+  writeSection('Opening the scoreboard');
+  console.log(`${GREEN}Controller: http://localhost:${port}/control${RESET}`);
   const lanIp = networkAddress();
   if (lanIp) {
-    console.log(`${GREEN}LAN URL:      http://${lanIp}:${port}/control${RESET}`);
-    console.log(`${DARK_GRAY}              (also check backend log for LAN address via networkAddress())${RESET}`);
+    console.log(`${GREEN}Local network: http://${lanIp}:${port}/control${RESET}`);
   } else {
-    console.log(`${YELLOW}LAN URL hint: http://<LAN_IP>:${port}/control  (check backend log for actual LAN address via networkAddress())${RESET}`);
-    console.log(`${DARK_GRAY}              (backend will print LAN address on start)${RESET}`);
+    console.log(`${YELLOW}Local network: address not available yet${RESET}`);
   }
-  console.log(`${GREEN}TV Display:   http://localhost:${port}/view${RESET}`);
+  console.log(`${GREEN}TV display:  http://localhost:${port}/view${RESET}`);
   console.log('');
 
   try {
@@ -53,13 +53,30 @@ function runStart(noStart) {
     killPortSync(n);
   } catch (_) {}
 
-  cyan('Starting production server (npm start) - press Ctrl+C to stop...');
-  console.log('');
+  cyan('Scoreboard is starting. Type stop or press Ctrl+C to stop it.');
 
-  const child = spawn('npm start', { stdio: 'inherit', shell: true, env: process.env });
+  const serverEntry = path.resolve(process.cwd(), 'backend', 'dist', 'server.js');
+  const child = spawn(process.execPath, [serverEntry], {
+    stdio: ['ignore', 'inherit', 'inherit'],
+    shell: false,
+    detached: process.platform !== 'win32',
+    windowsHide: true,
+    env: process.env,
+  });
 
-  let startFailed = false;
+  let shutdownStarted = false;
   let portFreed = false;
+  let finalizing = false;
+  let forceTimer = null;
+  let input = null;
+
+  function closeInput() {
+    if (input) {
+      input.close();
+      input = null;
+    }
+    if (process.stdin.isTTY) process.stdin.pause();
+  }
 
   function freePort() {
     if (portFreed) return false;
@@ -72,64 +89,73 @@ function runStart(noStart) {
     }
   }
 
-  const shutdown = (signal) => {
+  const terminateChild = (signal, force = false) => {
+    if (!child || !child.pid || child.exitCode !== null || child.signalCode) return;
     try {
-      if (child && !child.killed && child.pid) {
-        if (process.platform === 'win32') {
-          try { spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true }); } catch (_) {
-            try { child.kill(signal); } catch (_) {}
-          }
+      if (process.platform === 'win32') {
+        if (force) {
+          spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true });
         } else {
-          try { child.kill(signal); } catch (_) {}
+          child.kill(signal);
         }
-        setTimeout(() => {
-          try {
-            if (child && !child.killed && child.pid) {
-              if (process.platform === 'win32') {
-                try { spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true }); } catch (_) {}
-              } else {
-                try { child.kill('SIGTERM'); } catch (_) {}
-              }
-            }
-          } catch (_) {}
-          setTimeout(() => { try { freePort(); } catch (_) {} }, 200);
-        }, 500);
       } else {
-        try { freePort(); } catch (_) {}
+        process.kill(-child.pid, signal);
       }
-    } catch (_) {}
+    } catch (_) {
+      try { child.kill(signal); } catch (_) {}
+    }
   };
 
-  process.on('SIGINT', () => {
-    writeWarn('Interrupted (Ctrl+C)');
-    shutdown('SIGINT');
+  const shutdown = (reason) => {
+    if (shutdownStarted) return;
+    shutdownStarted = true;
+    writeSection('Stopping scoreboard');
+    writeInfo(reason === 'stop' ? 'Stop requested.' : 'Stop requested from the keyboard.');
+    closeInput();
+    terminateChild('SIGTERM');
+    forceTimer = setTimeout(() => terminateChild('SIGKILL', true), 1500);
+    if (!child.pid || child.exitCode !== null || child.signalCode) {
+      try { freePort(); } catch (_) {}
+    }
+  };
+
+  input = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: Boolean(process.stdin.isTTY) });
+  input.on('line', (line) => {
+    if (line.trim().toLowerCase() === 'stop') shutdown('stop');
   });
-  process.on('SIGTERM', () => shutdown('SIGTERM'));
+
+  process.on('SIGINT', () => shutdown('ctrl+c'));
+  process.on('SIGTERM', () => shutdown('sigterm'));
 
   child.on('exit', (code, sig) => {
+    if (forceTimer) clearTimeout(forceTimer);
+    closeInput();
     try { freePort(); } catch (_) {}
-    if (sig) {
-      writeWarn(`Server stopped via ${sig}`);
-      console.log('');
-      console.log(`${GREEN}Preflight complete${RESET}`);
+    if (shutdownStarted) {
+      if (!finalizing) {
+        finalizing = true;
+        writePass('Scoreboard stopped safely.');
+      }
       process.exit(0);
     }
+    if (sig) {
+      writeFail(`The scoreboard stopped unexpectedly (${sig}).`);
+      process.exit(1);
+    }
     if (code !== 0 && code !== null) {
-      startFailed = true;
-      writeFail(`Server exited with code ${code}`);
+      writeFail(`The scoreboard stopped unexpectedly (code ${code}).`);
       process.exit(code);
     } else {
-      if (!startFailed) {
-        console.log('');
-        console.log(`${GREEN}Preflight complete${RESET}`);
-      }
+      writePass('Scoreboard stopped.');
       process.exit(0);
     }
   });
 
   child.on('error', (err) => {
+    if (forceTimer) clearTimeout(forceTimer);
+    closeInput();
     try { freePort(); } catch (_) {}
-    writeFail(`Server error: ${err.message || err}`);
+    writeFail(`The scoreboard could not start: ${err.message || err}`);
     process.exit(1);
   });
 }

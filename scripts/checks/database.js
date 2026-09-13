@@ -9,18 +9,18 @@ function checkDatabase(Root) {
   let failed = false;
   const dbDir = path.join(Root, 'database');
   if (fs.existsSync(dbDir) && fs.statSync(dbDir).isDirectory()) {
-    writePass(`database folder exists: ${dbDir}`);
+    writePass('Saved match data folder is ready.');
   } else {
-    writeFail(`database folder missing: ${dbDir}`);
+    writeFail('The saved match data folder is missing.');
     failed = true;
   }
 
-  for (const f of ['database/.gitkeep', 'database/README.md']) {
+  for (const [f, label] of [['database/.gitkeep', 'Database support files'], ['database/README.md', 'Database instructions']]) {
     const full = path.join(Root, f);
     if (fs.existsSync(full)) {
-      writePass(`${f} exists`);
+      writePass(`${label} are present.`);
     } else {
-      writeFail(`${f} missing`);
+      writeFail(`${label} are missing.`);
       failed = true;
     }
   }
@@ -40,28 +40,26 @@ function checkDatabase(Root) {
     if (r1.status === 0) gitkeepTracked = true;
     const r2 = runGit(['ls-files', '--error-unmatch', '--', 'database/README.md']);
     if (r2.status === 0) readmeTracked = true;
-    if (gitkeepTracked) writePass('database/.gitkeep is tracked'); else writeWarn('database/.gitkeep not tracked (expected tracked)');
-    if (readmeTracked) writePass('database/README.md is tracked'); else writeWarn('database/README.md not tracked (expected tracked)');
+    if (gitkeepTracked) writePass('Database support file is safely stored.'); else writeWarn('Database support file is not safely stored.');
+    if (readmeTracked) writePass('Database instructions are safely stored.'); else writeWarn('Database instructions are not safely stored.');
 
     const ignoreOut = runGit(['check-ignore', '-v', '--', 'database/scoreboard.db']);
     const ignoreCode = ignoreOut.status;
     if (ignoreCode === 0) {
-      writePass('database/scoreboard.db is ignored via git check-ignore (.gitignore)');
-      const out = (ignoreOut.stdout || ignoreOut.stderr || '').toString().trim();
-      if (out) writeInfo(`  ${out}`);
+      writePass('Saved match data is protected from accidental commits.');
     } else {
-      writeInfo('database/scoreboard.db is NOT ignored (if file exists it would be committed) - expected ignored via **/database/*.db');
+      writeWarn('Saved match data is not protected from accidental commits.');
       const notIgnoredKeep = runGit(['check-ignore', '-v', '--', 'database/.gitkeep']);
       if (notIgnoredKeep.status !== 0) {
-        writePass('database/.gitkeep correctly NOT ignored');
+        writePass('Database support file is available to the project.');
       } else {
-        writeWarn('database/.gitkeep is ignored - should be tracked (!database/.gitkeep in .gitignore)');
+        writeWarn('Database support file is hidden from the project.');
       }
     }
   } else if (gitAvailable && !isGitRepo) {
-    writeInfo('Skipping git checks (not a git repo - zip extraction)');
+    writeInfo('Project history checks skipped because this folder is not a repository.');
   } else {
-    writeWarn('git not available - skipping git tracked/ignored checks');
+    writeWarn('Project history checks skipped because the history tool is unavailable.');
   }
 
   try {
@@ -70,9 +68,9 @@ function checkDatabase(Root) {
       try {
         fs.writeFileSync(probe, 'preflight', { encoding: 'utf8' });
         try { fs.unlinkSync(probe); } catch (_) {}
-        writePass('database folder writable');
+        writePass('Saved match data can be updated.');
       } catch (e) {
-        writeFail(`database folder not writable: ${e.message || e}`);
+        writeFail('Saved match data cannot be updated.');
         failed = true;
       }
       try {
@@ -92,19 +90,19 @@ function checkDatabase(Root) {
         if (freeBytes !== null) {
           const driveLabel = path.parse(dbDir).root || Root;
           if (freeBytes < 100 * 1024 * 1024) {
-            writeWarn(`Low disk space on ${driveLabel}: ${freeMB} MB free`);
+            writeWarn(`Low storage space remains on ${driveLabel}: ${freeMB} MB free.`);
           } else {
-            writePass(`Disk space OK on ${driveLabel}: ${freeMB} MB free`);
+            writePass(`Enough storage space is available on ${driveLabel}: ${freeMB} MB free.`);
           }
         } else {
-          writeInfo('Disk space check skipped: statfs not available');
+          writeInfo('Storage space could not be checked on this computer.');
         }
       } catch (e) {
-        writeInfo(`Disk space check skipped: ${e.message || e}`);
+        writeInfo('Storage space could not be checked on this computer.');
       }
     }
   } catch (e) {
-    writeWarn(`Disk/write check error: ${e.message || e}`);
+    writeWarn('The saved match data folder could not be checked completely.');
   }
 
   return failed;

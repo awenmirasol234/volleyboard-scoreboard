@@ -8,7 +8,7 @@ const { writePass, writeFail, writeWarn, writeInfo, cyan } = require('../utils/c
 
 function runBuild(skipBuild) {
   if (skipBuild) {
-    writeWarn('Skipping build (-SkipBuild)');
+    writeWarn('Build skipped by request.');
     return;
   }
   const Root = path.resolve(__dirname, '../..');
@@ -27,15 +27,15 @@ function runBuild(skipBuild) {
   if (needsInstall) {
     const hasLock = fs.existsSync(path.join(Root, 'package-lock.json'));
     const installCmd = hasLock ? 'npm ci' : 'npm install';
-    writeInfo(`Installing dependencies via ${installCmd}...`);
+    writeInfo('Preparing the scoreboard components...');
     try {
       execSync(installCmd, { stdio: 'inherit' });
     } catch (e) {
-      writeFail(`Dependency install failed (exit ${e.status || 1})`);
+      writeFail('The required scoreboard components could not be installed.');
       process.exit(e.status || 1);
     }
   }
-  cyan('Building shared/backend/frontend...');
+  cyan('Building the scoreboard...');
   const start = performance.now();
   let buildCode = 0;
   try {
@@ -45,10 +45,10 @@ function runBuild(skipBuild) {
   }
   const elapsed = ((performance.now() - start) / 1000).toFixed(1);
   if (buildCode !== 0) {
-    writeFail(`Build failed (exit ${buildCode}) after ${elapsed}s`);
+    writeFail(`The scoreboard could not be built after ${elapsed}s.`);
     process.exit(buildCode || 1);
   }
-  writePass(`Build completed in ${elapsed}s`);
+  writePass(`Scoreboard build completed in ${elapsed}s`);
   console.log('');
 }
 

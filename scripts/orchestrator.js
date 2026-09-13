@@ -2,7 +2,7 @@
 'use strict';
 
 const path = require('path');
-const { writePass, writeFail, cyan, darkCyan, darkGray } = require('./utils/colors');
+const { writePass, writeFail, cyan, darkGray, writeSection } = require('./utils/colors');
 const { parseArgs } = require('./utils/args');
 const { showHelp } = require('./help');
 const { checkNode, checkNpm } = require('./checks/node');
@@ -30,15 +30,13 @@ if (showHelpFlag) {
 const Root = path.resolve(__dirname, '..');
 try { process.chdir(Root); } catch (_) {}
 
-console.log('');
-cyan('== Volleyball Scoreboard - Preflight ==');
-darkGray(`Root: ${Root}`);
-console.log('');
+cyan('Volleyball Scoreboard');
+darkGray('Starting the scoreboard and checking that everything is ready.');
 
 let failed = false;
 
 async function main() {
-  darkCyan('-- Node / npm --');
+  writeSection('Checking requirements');
   const nodeFailed = checkNode();
   const npmFailed = checkNpm();
   failed = nodeFailed || npmFailed;
@@ -48,29 +46,25 @@ async function main() {
     process.exit(1);
   }
 
-  console.log('');
-  darkCyan('-- Ports --');
+  writeSection('Checking network ports');
   await checkPorts();
 
-  console.log('');
-  darkCyan('-- Database --');
+  writeSection('Preparing saved match data');
   const dbFailed = checkDatabase(Root);
   if (dbFailed) failed = true;
 
-  console.log('');
-  darkCyan('-- Workspaces --');
+  writeSection('Checking scoreboard files');
   const wsFailed = checkWorkspaces(Root);
   if (wsFailed) failed = true;
 
   if (failed) {
     console.log('');
-    writeFail('Preflight checks failed - fix errors above and retry');
+    writeFail('The scoreboard could not be prepared. Fix the items marked FAIL and try again.');
     process.exit(1);
   }
 
   console.log('');
-  writePass('Preflight checks passed');
-  console.log('');
+  writePass('Everything is ready');
 
   runBuild(skipBuild);
 

@@ -85,43 +85,46 @@ function pidsFromLsof(port) {
 
 function killPidsWindows(pids, port) {
   let killed = 0;
+  let failed = false;
   for (const pid of pids) {
     try {
       const r = spawnSync('taskkill', ['/PID', String(pid), '/F'], { encoding: 'utf8', windowsHide: true });
       if (r.status === 0) {
         killed += 1;
-        writePass(`Freed port ${port} - killed PID ${pid}`);
       } else {
         const out = `${r.stdout || ''} ${r.stderr || ''}`.trim();
         if (out.toLowerCase().includes('not found') || out.toLowerCase().includes('no such')) {
-          writeInfo(out);
+          writeInfo(`Port ${port} is already available.`);
         } else {
-          writeWarn(`taskkill PID ${pid} on port ${port} failed: ${out || `exit ${r.status}`}`);
+          failed = true;
         }
       }
     } catch (e) {
-      writeWarn(`taskkill PID ${pid} on port ${port} error: ${e.message || e}`);
+      failed = true;
     }
   }
+  if (killed > 0) writePass(`Port ${port} is now available.`);
+  if (failed) writeWarn(`The process using port ${port} could not be stopped completely.`);
   return killed;
 }
 
 function killPidsUnix(pids, port) {
   let killed = 0;
+  let failed = false;
   for (const pid of pids) {
     try {
       const r = spawnSync('kill', ['-9', String(pid)], { encoding: 'utf8' });
       if (r.status === 0) {
         killed += 1;
-        writePass(`Freed port ${port} - killed PID ${pid}`);
       } else {
-        const out = `${r.stdout || ''} ${r.stderr || ''}`.trim();
-        writeWarn(`kill -9 PID ${pid} on port ${port} failed: ${out || `exit ${r.status}`}`);
+        failed = true;
       }
     } catch (e) {
-      writeWarn(`kill PID ${pid} on port ${port} error: ${e.message || e}`);
+      failed = true;
     }
   }
+  if (killed > 0) writePass(`Port ${port} is now available.`);
+  if (failed) writeWarn(`The process using port ${port} could not be stopped completely.`);
   return killed;
 }
 
@@ -140,7 +143,7 @@ function killPortSync(portInput) {
     }
     const killed = killPidsWindows(pids, port);
     if (killed > 0) return true;
-    writeWarn(`Port ${port} - no process killed (found PID(s): ${pids.join(', ')})`);
+    writeWarn(`Port ${port} is still in use.`);
     return false;
   }
   let pids = pidsFromLsof(port);
@@ -155,7 +158,7 @@ function killPortSync(portInput) {
       return true;
     }
     const out = `${r.stdout || ''} ${r.stderr || ''}`.trim();
-    if (out) writeInfo(out);
+    if (out) writeInfo(`Port ${port} may still be in use.`);
   } catch (_) {}
   writeInfo(`Port ${port} free - nothing to kill`);
   return false;

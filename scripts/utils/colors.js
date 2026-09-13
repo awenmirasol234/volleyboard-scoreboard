@@ -12,6 +12,7 @@ function writePass(msg) { console.log(`${GREEN}[PASS]${RESET} ${msg}`); }
 function writeFail(msg) { console.log(`${RED}[FAIL]${RESET} ${msg}`); }
 function writeWarn(msg) { console.log(`${YELLOW}[WARN]${RESET} ${msg}`); }
 function writeInfo(msg) { console.log(`${CYAN}[INFO]${RESET} ${msg}`); }
+function writeSection(msg) { console.log(`\n${DARK_CYAN}${msg}${RESET}`); }
 function cyan(msg) { console.log(`${CYAN}${msg}${RESET}`); }
 function darkCyan(msg) { console.log(`${DARK_CYAN}${msg}${RESET}`); }
 function darkGray(msg) { console.log(`${DARK_GRAY}${msg}${RESET}`); }
@@ -28,6 +29,7 @@ module.exports = {
   writeFail,
   writeWarn,
   writeInfo,
+  writeSection,
   cyan,
   darkCyan,
   darkGray,
