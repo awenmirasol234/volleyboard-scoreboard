@@ -10,7 +10,7 @@ import { createWsHandler } from './ws/handler.js';
 
 export async function buildApp(options?: { db?: ScoreboardDb }) {
   const db = options?.db ?? new ScoreboardDb(databasePath);
-  const app = Fastify({ logger: true });
+  const app = Fastify({ logger: false });
 
   await registerWebsocket(app);
 
