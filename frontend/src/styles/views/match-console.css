@@ -639,3 +639,115 @@
 @media (min-width: 701px) {
   .tv-page--setup .tv-team-heading .team-logo-large { width: clamp(180px, 32vh, 460px); height: clamp(180px, 32vh, 460px); }
 }
+
+@media (max-width: 700px) {
+  .match-console { padding-inline: 10px; }
+  .mc-set-number { font-size: clamp(24px, 8vw, 40px); }
+  .mc-set-label { padding-right: 8px; letter-spacing: .14em; }
+  .mc-series-score { gap: 8px; }
+  .mc-series-label,
+  .mc-series-number { min-width: 0; }
+  .mc-series-number { overflow-wrap: anywhere; }
+  .mc-sets-table { min-width: 420px; }
+  .config-dialog .mc-trajectory { overflow-x: auto; }
+}
+
+/* The final stylesheet owns the tablet cascade so theme rules cannot restore
+   the desktop rail and TV composition after the responsive rules run. */
+@media (min-width: 701px) and (max-width: 900px) {
+  .control-page .control-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .control-page .match-rail {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 14px 18px;
+    min-height: 0;
+    height: auto;
+    overflow: visible;
+    padding: 16px 18px;
+  }
+  .control-page .set-badge,
+  .control-page .rail-series,
+  .control-page .timeout-box,
+  .control-page .rail-set-history {
+    min-width: 0;
+    margin-top: 0;
+  }
+  .control-page .rail-series {
+    border: 0;
+    border-left: 1px solid var(--line);
+    padding: 8px 0 8px 18px;
+  }
+  .control-page .timeout-box {
+    display: block;
+  }
+  .control-page .rail-set-history {
+    padding-top: 0;
+    border-top: 0;
+    overflow: hidden;
+  }
+  .control-page .rail-status,
+  .control-page .rail-action {
+    grid-column: 1 / -1;
+  }
+  .control-page .rail-status {
+    margin: 0;
+    padding-top: 4px;
+  }
+  .control-page .rail-action {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    margin-top: 0;
+    padding-top: 12px;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 900px) {
+  .tv-page,
+  .tv-waiting {
+    min-height: 100dvh;
+    height: auto;
+    overflow-y: auto;
+  }
+  .tv-page .tv-main {
+    width: min(calc(100% - 32px), 900px);
+    height: auto;
+    min-height: calc(100dvh - var(--tv-header-height, 82px));
+    overflow: visible;
+    padding-block: 24px max(20px, env(safe-area-inset-bottom));
+  }
+  .tv-page .tv-header {
+    min-height: 82px;
+    padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+  }
+  .tv-page .tv-score-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+    padding-block: 24px 30px;
+  }
+  .tv-page .tv-center {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: min(100%, 620px);
+    justify-self: center;
+  }
+  .tv-page .tv-team-heading .team-logo-large {
+    width: clamp(100px, 18vw, 180px);
+    height: clamp(100px, 18vw, 180px);
+  }
+  .tv-page .tv-team-heading h2 {
+    font-size: clamp(28px, 4vw, 48px);
+  }
+  .tv-page .tv-score {
+    margin-block: 28px 22px;
+    font-size: clamp(120px, 22vw, 250px);
+  }
+  .tv-page .tv-series-score span {
+    min-height: clamp(92px, 14vw, 140px);
+    font-size: clamp(64px, 10vw, 110px);
+  }
+}

@@ -41,6 +41,7 @@ body {
   color: var(--text);
   font-family: var(--font-body);
   font-synthesis: none;
+  overflow-x: hidden;
 }
 button, select { font: inherit; }
 button { cursor: pointer; }
@@ -71,7 +72,7 @@ button:focus-visible, a:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  padding: 13px clamp(18px, 4vw, 64px);
+  padding: 13px max(clamp(18px, 4vw, 64px), env(safe-area-inset-left)) max(13px, env(safe-area-inset-bottom)) max(clamp(18px, 4vw, 64px), env(safe-area-inset-right));
   border-bottom: 1px solid var(--line);
 }
 .tv-header {
