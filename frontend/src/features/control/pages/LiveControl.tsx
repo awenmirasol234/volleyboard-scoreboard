@@ -157,28 +157,6 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
 
             {state.activeTimeoutTeamId && <button className="mc-end-timeout" aria-label="End current timeout" type="button" onClick={() => void send({ type: 'END_TIMEOUT' })}>END TIMEOUT</button>}
 
-            {state.status === 'setup' && (
-              <div className="mc-status">
-                <span>Match ready.</span>
-                <button className="mc-status-primary" onClick={() => void send({ type: 'START_MATCH' })} type="button">START MATCH</button>
-              </div>
-            )}
-
-            {state.status === 'set-break' && (
-              <div className="mc-status">
-                <span>Set complete.</span>
-                <button className="mc-status-primary" onClick={() => void send({ type: 'NEXT_SET' })} type="button">START SET {state.currentSet + 1}</button>
-              </div>
-            )}
-
-            {state.status === 'completed' && (
-              <div className="mc-status mc-status--stack" aria-label="Match result">
-                <strong>{team(state.winnerId ?? state.teamAId).name} wins.</strong>
-                <button className="mc-status-primary" onClick={() => void send({ type: 'REMATCH' }, 'Start a rematch with the same teams?')} type="button">REMATCH</button>
-                <button className="mc-status-secondary" onClick={() => { if (onNewMatch) onNewMatch(); else window.location.reload(); }} type="button">NEW MATCH</button>
-              </div>
-            )}
-
             {state.status !== 'completed' && state.status !== 'setup' && (
               <div className="mc-danger" aria-label="End match">
                 <button type="button" className="mc-end-match" onClick={() => void send({ type: 'END_MATCH' }, 'End current match? Current leader will be declared winner.')}>END MATCH</button>

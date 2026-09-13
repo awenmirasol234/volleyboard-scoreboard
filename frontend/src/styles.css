@@ -1054,8 +1054,6 @@ button:focus-visible, a:focus-visible {
 .team-action,
 .team-timeout-button,
 .utility-button,
-.mc-status-primary,
-.mc-status-secondary,
 .mc-end-timeout,
 .mc-end-match {
   transition-property: background, border-color, color, opacity, transform, box-shadow;
@@ -1065,8 +1063,6 @@ button:focus-visible, a:focus-visible {
 .team-action:active:not(:disabled),
 .team-timeout-button:active:not(:disabled),
 .utility-button:active:not(:disabled),
-.mc-status-primary:active:not(:disabled),
-.mc-status-secondary:active:not(:disabled),
 .mc-end-timeout:active:not(:disabled),
 .mc-end-match:active:not(:disabled) {
   transform: scale(.975);
@@ -1110,7 +1106,7 @@ button:focus-visible, a:focus-visible {
 }
 .team-panel-motion--sides-swapped,
 .tv-team-motion--sides-swapped {
-  animation: scoreboard-side-flash 450ms var(--motion-ease) both;
+  animation: none !important;
 }
 .team-panel-motion--timeout-start,
 .team-panel-motion--timeout-end,
@@ -1135,7 +1131,8 @@ button:focus-visible, a:focus-visible {
 }
 .team-panel.is-sides-swapping,
 .tv-team.is-sides-swapping {
-  animation: scoreboard-side-shift 450ms var(--motion-ease) both;
+  animation: none !important;
+  transform: none !important;
 }
 .team-panel.is-timeout-changing .team-timeout-count {
   animation: scoreboard-timeout-count 500ms var(--motion-ease) both;
@@ -1240,8 +1237,6 @@ button:focus-visible, a:focus-visible {
   .team-action:active:not(:disabled),
   .team-timeout-button:active:not(:disabled),
   .utility-button:active:not(:disabled),
-  .mc-status-primary:active:not(:disabled),
-  .mc-status-secondary:active:not(:disabled),
   .mc-end-timeout:active:not(:disabled),
   .mc-end-match:active:not(:disabled) {
     transform: none;
@@ -2663,8 +2658,9 @@ button:focus-visible, a:focus-visible {
 .team-timeout-count {
   color: var(--accent-strong);
   font-family: var(--font-display);
-  font-size: clamp(22px, 3.4vh, 36px);
+  font-size: clamp(11px, 1.6vh, 14px);
   font-weight: 900;
+  letter-spacing: .14em;
   line-height: 1;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -2776,49 +2772,6 @@ button:focus-visible, a:focus-visible {
   letter-spacing: .1em;
 }
 .mc-end-timeout:hover { background: rgba(224, 184, 46, .22); }
-
-
-.mc-status {
-  display: grid;
-  gap: clamp(6px, .9vh, 10px);
-  padding: clamp(8px, 1.2vh, 12px) 0;
-  border-top: 1px solid var(--line);
-  text-align: center;
-}
-.mc-status > span {
-  color: var(--text-muted);
-  font-size: clamp(11px, 1.5vh, 13px);
-  font-weight: 800;
-}
-.mc-status strong {
-  color: var(--accent-strong);
-  font-family: var(--font-display);
-  font-size: clamp(18px, 2.8vh, 26px);
-  letter-spacing: .04em;
-}
-.mc-status-primary,
-.mc-status-secondary {
-  width: 100%;
-  min-height: clamp(44px, 6.5vh, 58px);
-  padding: 10px 12px;
-  border-radius: 3px;
-  font-size: clamp(11px, 1.6vh, 14px);
-  font-weight: 900;
-  letter-spacing: .1em;
-}
-.mc-status-primary {
-  border: 0;
-  background: var(--neon);
-  color: #fff;
-}
-.mc-status-primary:hover { background: var(--neon-bright); }
-.mc-status-secondary {
-  border: 1px solid var(--line-strong);
-  background: transparent;
-  color: var(--text);
-}
-.mc-status-secondary:hover { border-color: var(--neon); color: var(--neon-bright); }
-
 
 .mc-trajectory {
   display: grid;
