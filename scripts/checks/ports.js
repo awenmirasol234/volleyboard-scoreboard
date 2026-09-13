@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 
 const net = require('net');
 const { writePass, writeWarn } = require('../utils/colors');
@@ -26,7 +26,7 @@ async function checkPorts() {
     const free = await isPortFree(p);
     if (!free) {
       if (p === 3000) {
-        writeWarn(`Port ${p} in use (production port) - suggestion: PORT=4000 node launch.js or $env:PORT=4000; .\\launch.ps1 or free the port`);
+        writeWarn(`Port ${p} in use (production port) - suggestion: PORT=4000 node scripts/orchestrator.js or free the port`);
       } else {
         writeWarn(`Port ${p} in use (Vite dev port 5173) - dev server may conflict, prod uses 3000`);
       }
@@ -37,3 +37,7 @@ async function checkPorts() {
 }
 
 module.exports = { isPortFree, checkPorts };
+
+
+
+
