@@ -10,7 +10,7 @@ import { useFullscreen } from '../hooks/useFullscreen';
 import { useActiveMatchPolling } from '../hooks/useActiveMatchPolling';
 import { CurtainIntro } from '../components/CurtainIntro';
 
-function TvTeam({ team, score }: { team: Team; score: number }) {
+function TvTeam({ team, score, hideScore }: { team: Team; score: number; hideScore?: boolean }) {
   return (
     <section className="tv-team">
       <div className="tv-team-heading">
@@ -20,7 +20,7 @@ function TvTeam({ team, score }: { team: Team; score: number }) {
           <h2>{team.name}</h2>
         </div>
       </div>
-      <div className="tv-score" aria-live="polite" aria-atomic="true" aria-label={team.name + ' score'}>{score}</div>
+      {!hideScore && <div className="tv-score" aria-live="polite" aria-atomic="true" aria-label={team.name + ' score'}>{score}</div>}
     </section>
   );
 }
@@ -55,8 +55,8 @@ export function ViewDisplay() {
           <header className="tv-header">
             <div className="tv-event-brand tv-event-brand--with-logos">
               <img src="/logos/ctu.png" alt="CTU logo" className="tv-header-logo" />
-              <div><strong style={{ color: 'var(--arena-text)' }}>DaugSaulog</strong><em style={{ color: 'var(--accent-strong)' }}>2026</em></div>
-              <img src="/logos/daugsaulog.png" alt="DaugSaulog 2026 logo" className="tv-header-logo" />
+              <div><strong style={{ color: 'var(--arena-text)' }}>Daug-Saulog</strong><em style={{ color: 'var(--accent-strong)' }}>2026</em></div>
+              <img src="/logos/daugsaulog.png" alt="Daug-Saulog 2026 logo" className="tv-header-logo" />
             </div>
           </header>
           <div className="tv-waiting-body">
@@ -78,6 +78,7 @@ export function ViewDisplay() {
   const setsFor = (id: string) => state.setsWon[id] ?? 0;
   const leftSets = setsFor(left.id);
   const rightSets = setsFor(right.id);
+  const isSetup = state.status === 'setup';
   const matchStatus = state.status === 'completed'
     ? 'MATCH COMPLETE'
     : state.status === 'set-break'
@@ -93,22 +94,24 @@ export function ViewDisplay() {
         <header className="tv-header">
           <div className="tv-event-brand tv-event-brand--with-logos">
             <img src="/logos/ctu.png" alt="CTU logo" className="tv-header-logo" />
-            <div><strong style={{ color: 'var(--arena-text)' }}>DaugSaulog</strong><em style={{ color: 'var(--accent-strong)' }}>2026</em></div>
-            <img src="/logos/daugsaulog.png" alt="DaugSaulog 2026 logo" className="tv-header-logo" />
+            <div><strong style={{ color: 'var(--arena-text)' }}>Daug-Saulog</strong><em style={{ color: 'var(--accent-strong)' }}>2026</em></div>
+            <img src="/logos/daugsaulog.png" alt="Daug-Saulog 2026 logo" className="tv-header-logo" />
           </div>
         </header>
         <main className="tv-main">
           {state.activeTimeoutTeamId && <div className="tv-state-line"><span>TIMEOUT IN PROGRESS</span><span>{team(state.activeTimeoutTeamId)?.name}</span></div>}
           <div className="tv-score-grid">
-            <TvTeam team={left} score={scoreFor(left.id)} />
+            <TvTeam team={left} score={scoreFor(left.id)} hideScore={isSetup} />
             <div className="tv-center">
-              <div className="tv-score-title">MATCH SCORE</div>
-              <div className="tv-series-score">
-                <span aria-label={left.name + ' sets won'}>{leftSets}</span>
-                <b aria-hidden="true">—</b>
-                <span aria-label={right.name + ' sets won'}>{rightSets}</span>
-              </div>
-              {state.setScores[0]?.winnerId && (
+              {!isSetup && <div className="tv-score-title">MATCH SCORE</div>}
+              {!isSetup && (
+                <div className="tv-series-score">
+                  <span aria-label={left.name + ' sets won'}>{leftSets}</span>
+                  <b aria-hidden="true">—</b>
+                  <span aria-label={right.name + ' sets won'}>{rightSets}</span>
+                </div>
+              )}
+              {!isSetup && state.setScores[0]?.winnerId && (
                 <div className="tv-set-table" aria-label="Set scores">
                   <div className="tv-table-head"><span>{left.name}</span><span>SET</span><span>{right.name}</span></div>
                   {state.setScores.map((set) => (
@@ -120,7 +123,7 @@ export function ViewDisplay() {
               )}
               {matchStatus && <div className="tv-match-status" aria-live="polite">{matchStatus}</div>}
             </div>
-            <TvTeam team={right} score={scoreFor(right.id)} />
+            <TvTeam team={right} score={scoreFor(right.id)} hideScore={isSetup} />
           </div>
           <div className="tv-footer">
             <div className="tv-footer-actions">

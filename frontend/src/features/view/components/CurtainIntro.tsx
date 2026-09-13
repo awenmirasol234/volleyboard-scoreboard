@@ -48,10 +48,10 @@ export function CurtainIntro() {
       <div className="tv-curtain__emblem">
         <img
           src="/logos/daugsaulog.png"
-          alt="DaugSaulog 2026 logo"
+          alt="Daug-Saulog 2026 logo"
           className="tv-curtain__logo-main"
         />
-        <div className="tv-curtain__title"><strong>DaugSaulog</strong><em>2026</em></div>
+        <div className="tv-curtain__title"><strong>Daug-Saulog</strong><em>2026</em></div>
         <span className="tv-curtain__rule" />
       </div>
     </div>
