@@ -1,5 +1,6 @@
 ﻿@echo off
-cd /d C:\Dev\volleyball_scoreboard
+set PROJECT_PATH=C:\Dev\volleyball_scoreboard
+cd /d %PROJECT_PATH%
 node scripts\orchestrator.js
 pause
 
