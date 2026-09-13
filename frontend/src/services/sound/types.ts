@@ -1,0 +1,20 @@
+export type SoundId =
+  | 'point'
+  | 'timeout-start'
+  | 'timeout-end'
+  | 'set-win'
+  | 'match-win'
+  | 'match-start'
+  | 'next-set'
+  | 'undo';
+
+export const SOUND_FILES: Record<SoundId, string> = {
+  'point': '/sounds/point.mp3',
+  'timeout-start': '/sounds/timeout-start.mp3',
+  'timeout-end': '/sounds/timeout-end.mp3',
+  'set-win': '/sounds/set-win.mp3',
+  'match-win': '/sounds/match-win.mp3',
+  'match-start': '/sounds/match-start.mp3',
+  'next-set': '/sounds/next-set.mp3',
+  'undo': '/sounds/undo.mp3',
+};

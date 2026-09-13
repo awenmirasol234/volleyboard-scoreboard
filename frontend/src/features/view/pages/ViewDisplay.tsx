@@ -3,7 +3,8 @@ import type { MatchRecord, Team } from '@volley/shared';
 import { fetchTeams } from '../../../services/match.api';
 import { useLiveMatch } from '../../../hooks/useLiveMatch';
 import { useMatchSounds } from '../../../hooks/useMatchSounds';
-import { toggleMuted, unlockSounds } from '../../../services/sound';
+import { unlockSounds } from '../../../services/sound';
+import { useSoundMuted } from '../../../hooks/useSoundMuted';
 import { StatusPill, TeamLogo } from '../../../components/brand';
 import { useFullscreen } from '../hooks/useFullscreen';
 import { useActiveMatchPolling } from '../hooks/useActiveMatchPolling';
@@ -29,22 +30,7 @@ export function ViewDisplay() {
   const [teams, setTeams] = useState<Team[]>([]);
   const [connected, setConnected] = useState(false);
   const [curtainKey, setCurtainKey] = useState('waiting');
-  const [muted, setMuted] = useState(() => {
-    try { return localStorage.getItem('volley:sound-muted') === 'true'; } catch { return false; }
-  });
-  useEffect(() => {
-    const sync = () => {
-      try { setMuted(localStorage.getItem('volley:sound-muted') === 'true'); } catch {  }
-    };
-    const onStorage = (e: StorageEvent) => { if (e.key === 'volley:sound-muted') sync(); };
-    const onCustom = () => sync();
-    window.addEventListener('storage', onStorage);
-    window.addEventListener('volley:sound-muted-change', onCustom as EventListener);
-    return () => {
-      window.removeEventListener('storage', onStorage);
-      window.removeEventListener('volley:sound-muted-change', onCustom as EventListener);
-    };
-  }, []);
+  const [muted, , toggleMuted] = useSoundMuted();
   useEffect(() => { void fetchTeams().then(setTeams); }, []);
   const onMatch = useCallback((next: MatchRecord) => { setMatch(next); setConnected(true); }, []);
   const onStatus = useCallback((next: boolean) => setConnected(next), []);
@@ -145,8 +131,7 @@ export function ViewDisplay() {
                 title={muted ? 'Sound muted — click to unmute' : 'Sound on — click to mute'}
                 onClick={() => {
                   unlockSounds();
-                  const next = toggleMuted();
-                  setMuted(next);
+                  toggleMuted();
                 }}
               >
                 {muted ? '🔇 MUTED' : '🔊 SOUND'}

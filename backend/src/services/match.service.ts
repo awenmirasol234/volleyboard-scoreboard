@@ -1,11 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import type { DatabaseSync } from 'node:sqlite';
 import { createInitialState, type MatchAction, type MatchRecord, type MatchState } from '@volley/shared';
 import { MatchRepository } from '../repositories/match.repository.js';
 import { TeamRepository } from '../repositories/team.repository.js';
 
 export class MatchService {
-  constructor(private readonly db: DatabaseSync, private readonly matchRepo: MatchRepository, private readonly teamRepo: TeamRepository) {}
+  constructor(private readonly matchRepo: MatchRepository, private readonly teamRepo: TeamRepository) {}
 
   createMatch(teamAId: string, teamBId: string): MatchRecord {
     if (teamAId === teamBId) throw new Error('Choose two different teams');
@@ -14,8 +13,7 @@ export class MatchService {
     const id = randomUUID();
     const now = new Date().toISOString();
     const state = createInitialState(id, teamAId, teamBId);
-    this.db.prepare(`INSERT INTO matches (id, team_a_id, team_b_id, state_json, undo_json, created_at)
-      VALUES (?, ?, ?, ?, ?, ?)`).run(id, teamAId, teamBId, JSON.stringify(state), '[]', now);
+    this.matchRepo.insertMatch(id, teamAId, teamBId, JSON.stringify(state), '[]', now);
     return this.matchRepo.getMatch(id)!;
   }
 
@@ -25,10 +23,8 @@ export class MatchService {
     const undo = JSON.parse(row.undo_json) as MatchState[];
     if (canUndo) undo.push(previousState);
     const completedAt = state.status === 'completed' ? new Date().toISOString() : null;
-    this.db.prepare('UPDATE matches SET state_json = ?, undo_json = ?, completed_at = COALESCE(?, completed_at) WHERE id = ?')
-      .run(JSON.stringify(state), JSON.stringify(undo), completedAt, id);
-    this.db.prepare('INSERT INTO match_events (match_id, action_type, payload_json, created_at) VALUES (?, ?, ?, ?)')
-      .run(id, action.type, JSON.stringify(action), new Date().toISOString());
+    this.matchRepo.updateState(id, JSON.stringify(state), JSON.stringify(undo), completedAt);
+    this.matchRepo.insertEvent(id, action.type, JSON.stringify(action), new Date().toISOString());
     return this.matchRepo.getMatch(id)!;
   }
 
@@ -39,10 +35,8 @@ export class MatchService {
     const previousState = undo.pop();
     if (!previousState) throw new Error('Nothing to undo');
     const state = { ...previousState, version: JSON.parse(row.state_json).version + 1, lastAction: 'Last action undone' };
-    this.db.prepare('UPDATE matches SET state_json = ?, undo_json = ?, completed_at = NULL WHERE id = ?')
-      .run(JSON.stringify(state), JSON.stringify(undo), id);
-    this.db.prepare('INSERT INTO match_events (match_id, action_type, payload_json, created_at) VALUES (?, ?, ?, ?)')
-      .run(id, 'UNDO', '{}', new Date().toISOString());
+    this.matchRepo.updateStateWithResetCompletedAt(id, JSON.stringify(state), JSON.stringify(undo));
+    this.matchRepo.insertEvent(id, 'UNDO', '{}', new Date().toISOString());
     return this.matchRepo.getMatch(id)!;
   }
 
@@ -62,10 +56,8 @@ export class MatchService {
     const undo = JSON.parse(row.undo_json) as MatchState[];
     undo.push(state);
     const completedAt = new Date().toISOString();
-    this.db.prepare('UPDATE matches SET state_json = ?, undo_json = ?, completed_at = COALESCE(?, completed_at) WHERE id = ?')
-      .run(JSON.stringify(next), JSON.stringify(undo), completedAt, id);
-    this.db.prepare('INSERT INTO match_events (match_id, action_type, payload_json, created_at) VALUES (?, ?, ?, ?)')
-      .run(id, 'ABORT_MATCH', JSON.stringify({ type: 'END_MATCH' }), new Date().toISOString());
+    this.matchRepo.updateState(id, JSON.stringify(next), JSON.stringify(undo), completedAt);
+    this.matchRepo.insertEvent(id, 'ABORT_MATCH', JSON.stringify({ type: 'END_MATCH' }), new Date().toISOString());
     return this.matchRepo.getMatch(id)!;
   }
 }

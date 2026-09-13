@@ -3,7 +3,8 @@ import type { MatchAction, MatchRecord, Team } from '@volley/shared';
 import { abortMatch, deleteMatch, endMatch, sendAction } from '../../../services/match.api';
 import { useLiveMatch } from '../../../hooks/useLiveMatch';
 import { useMatchSounds } from '../../../hooks/useMatchSounds';
-import { toggleMuted, unlockSounds } from '../../../services/sound';
+import { unlockSounds } from '../../../services/sound';
+import { useSoundMuted } from '../../../hooks/useSoundMuted';
 import { Header } from '../../../components/brand';
 import { ScorePanel } from '../components/ScorePanel';
 import { useControlKeyboard } from '../hooks/useControlKeyboard';
@@ -11,22 +12,7 @@ import { useControlKeyboard } from '../hooks/useControlKeyboard';
 export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: MatchRecord; teams: Team[]; onMatch: (match: MatchRecord) => void; onNewMatch?: () => void }) {
   const [connected, setConnected] = useState(true);
   const [error, setError] = useState('');
-  const [muted, setMuted] = useState(() => {
-    try { return localStorage.getItem('volley:sound-muted') === 'true'; } catch { return false; }
-  });
-  useEffect(() => {
-    const sync = () => {
-      try { setMuted(localStorage.getItem('volley:sound-muted') === 'true'); } catch {  }
-    };
-    const onStorage = (e: StorageEvent) => { if (e.key === 'volley:sound-muted') sync(); };
-    const onCustom = () => sync();
-    window.addEventListener('storage', onStorage);
-    window.addEventListener('volley:sound-muted-change', onCustom as EventListener);
-    return () => {
-      window.removeEventListener('storage', onStorage);
-      window.removeEventListener('volley:sound-muted-change', onCustom as EventListener);
-    };
-  }, []);
+  const [muted, , toggleMuted] = useSoundMuted();
   useMatchSounds(match);
   const state = match.state;
   const team = (id: string) => teams.find((item) => item.id === id)!;
@@ -92,8 +78,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
               title={muted ? 'Sound muted — click to unmute' : 'Sound on — click to mute'}
               onClick={() => {
                 unlockSounds();
-                const next = toggleMuted();
-                setMuted(next);
+                toggleMuted();
               }}
             >
               <span aria-hidden="true">{muted ? '🔇' : '🔊'}</span>
