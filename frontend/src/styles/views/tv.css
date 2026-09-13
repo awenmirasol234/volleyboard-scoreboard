@@ -49,7 +49,22 @@
   flex: 0 1 auto;
   max-width: 100%;
 }
-.tv-event-brand--with-logos > div {
+.tv-event-brand-copy {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.tv-event-brand-sport {
+  color: var(--arena-muted);
+  font-family: var(--font-body);
+  font-size: clamp(9px, 1.2vw, 13px);
+  font-weight: 800;
+  letter-spacing: .28em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.tv-event-brand-copy > div {
   display: flex;
   align-items: baseline;
   justify-content: center;
@@ -57,7 +72,7 @@
   flex: 0 1 auto;
   min-width: 0;
 }
-.tv-event-brand > div {
+.tv-event-brand-copy > div {
   display: flex;
   align-items: baseline;
   justify-content: center;
@@ -70,8 +85,8 @@
   line-height: .86;
   text-transform: uppercase;
 }
-.tv-header .tv-event-brand > div {
-  font-size: clamp(20px, 2.8vw, 42px);
+.tv-header .tv-event-brand-copy > div {
+  font-size: clamp(17px, 2.1vw, 32px);
 }
 .tv-event-brand strong { color: var(--arena-text); }
 .tv-event-brand em { color: var(--accent-strong); font-style: italic; }
@@ -644,7 +659,7 @@
   display: flex;
   align-items: baseline;
   gap: 13px;
-  font-size: clamp(30px, 4.6vw, 68px);
+  font-size: clamp(22px, 3vw, 44px);
   font-style: italic;
   font-weight: 900;
   letter-spacing: .02em;

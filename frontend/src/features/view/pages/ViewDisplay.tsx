@@ -45,7 +45,7 @@ export function ViewDisplay() {
         <CurtainIntro key={curtainKey} />
         <div className="tv-waiting">
           <header className="tv-header">
-            <EventBrand />
+            <EventBrand sportLabel="VOLLEYBALL" />
           </header>
           <div className="tv-waiting-body">
             <div className="waiting-ring" />
@@ -84,7 +84,7 @@ export function ViewDisplay() {
       <CurtainIntro key={curtainKey} />
       <div className={'tv-page ' + (isSetup ? 'tv-page--setup ' : '') + (animation ? 'tv-page--' + animation.type : '')}>
         <header className="tv-header">
-          <EventBrand />
+          <EventBrand sportLabel="VOLLEYBALL" />
         </header>
         <main className="tv-main">
           {state.activeTimeoutTeamId && <div key={animation?.type === 'timeout-start' ? animation.key : 'timeout'} className={'tv-state-line ' + (animation?.type === 'timeout-start' ? 'is-timeout-starting' : animation?.type === 'timeout-end' ? 'is-timeout-ending' : '')}><span>TIMEOUT IN PROGRESS</span><span>{team(state.activeTimeoutTeamId)?.name}</span></div>}

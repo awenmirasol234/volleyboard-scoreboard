@@ -145,6 +145,8 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
   const currentScore = state.setScores.find((item) => item.set === state.currentSet) ?? { teamA: 0, teamB: 0 };
   const scoreFor = (id: string) => id === state.teamAId ? currentScore.teamA : currentScore.teamB;
   const config = state.config ?? DEFAULT_MATCH_CONFIG;
+  const leftSetsWon = state.setsWon[left.id] ?? 0;
+  const rightSetsWon = state.setsWon[right.id] ?? 0;
   
   const setTrajectory = Array.from({ length: config.bestOf }, (_, index) => index + 1).map((setNumber) => {
     const set = state.setScores.find((item) => item.set === setNumber);
@@ -189,9 +191,18 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
           <ScorePanel team={left} score={scoreFor(left.id)} onPoint={() => void send({ type: 'POINT', teamId: left.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: left.id })} disabled={locked} timeoutRemaining={state.timeoutsRemaining[left.id] ?? 0} timeoutsPerSet={config.timeoutsPerSet} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: left.id })} timeoutDisabled={locked || Boolean(state.activeTimeoutTeamId)} onWin={() => void send({ type: 'WIN_MATCH', teamId: left.id }, `Declare ${left.name} as match winner?`)} showWin={winnable} animation={animation} />
 
           <section className="match-console" aria-label="Match controls">
-            <div className="mc-set" aria-label={`Current set ${state.currentSet}`}>
-              <span className="mc-set-label">SET</span>
-              <span className="mc-set-number">{state.currentSet}</span>
+            <div className="mc-set" aria-label={`Current set ${state.currentSet} of ${config.bestOf}`}>
+              <div className="mc-set-line">
+                <span className="mc-set-label">SET</span>
+                <span className="mc-set-number">
+                  <span className="mc-set-current">{state.currentSet}</span>
+                  <span className="mc-set-total">/ {config.bestOf}</span>
+                </span>
+              </div>
+              <div className="mc-series-score" aria-label={`Sets won ${leftSetsWon} to ${rightSetsWon}`}>
+                <span className="mc-series-label">SETS</span>
+                <span className="mc-series-number">{leftSetsWon} – {rightSetsWon}</span>
+              </div>
             </div>
             {state.status === 'setup' && (
               <div className="mc-status">
