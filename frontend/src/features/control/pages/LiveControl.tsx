@@ -28,6 +28,20 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
     }
   }, [match.id, onMatch]);
 
+  const handleEndMatch = useCallback(async () => {
+    unlockSounds();
+    if (!window.confirm('End current match? Current leader will be declared winner.')) return;
+    setError('');
+    try {
+      const next = await sendAction(match.id, { type: 'END_MATCH' });
+      onMatch(next);
+      if (onNewMatch) onNewMatch();
+      else window.location.reload();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Action failed');
+    }
+  }, [match.id, onMatch, onNewMatch]);
+
   useLiveMatch(match, (next) => {
     setConnected(true);
     onMatch(next);
@@ -176,7 +190,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
 
             {state.status !== 'completed' && state.status !== 'setup' && (
               <div className="mc-danger" aria-label="End match">
-                <button type="button" className="mc-end-match" onClick={() => void send({ type: 'END_MATCH' }, 'End current match? Current leader will be declared winner.')}>END MATCH</button>
+                <button type="button" className="mc-end-match" onClick={() => void handleEndMatch()}>END MATCH</button>
               </div>
             )}
           </section>
