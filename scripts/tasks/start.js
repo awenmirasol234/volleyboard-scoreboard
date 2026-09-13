@@ -48,6 +48,11 @@ function runStart(noStart) {
   console.log(`${GREEN}TV Display:   http://localhost:${port}/view${RESET}`);
   console.log('');
 
+  try {
+    const n = Number(port) || 3000;
+    killPortSync(n);
+  } catch (_) {}
+
   cyan('Starting production server (npm start) - press Ctrl+C to stop...');
   console.log('');
 
