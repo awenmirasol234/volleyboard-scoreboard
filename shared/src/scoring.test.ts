@@ -15,9 +15,72 @@ describe('volleyball scoring', () => {
     expect(state.setsWon.a).toBe(1);
   });
 
+  it('WIN_MATCH awards current set and goes to set-break when not match-winning', () => {
+    let state = live(); // bestOf: 3, setsToWin: 2
+    state = applyAction(state, { type: 'POINT', teamId: 'a' }).state;
+    state = applyAction(state, { type: 'POINT', teamId: 'a' }).state;
+    state = applyAction(state, { type: 'WIN_MATCH', teamId: 'a' }).state;
+    expect(state.status).toBe('set-break');
+    expect(state.setsWon.a).toBe(1);
+    expect(state.setsWon.b).toBe(0);
+    expect(state.setScores[0].winnerId).toBe('a');
+    expect(state.activeTimeoutTeamId).toBeUndefined();
+  });
+
+  it('WIN_MATCH completes the match when it is the match-winning set', () => {
+    let state = live(); // bestOf: 3, setsToWin: 2
+    // Win set 1 normally
+    for (let i = 0; i < 24; i++) state = applyAction(state, { type: 'POINT', teamId: 'a' }).state;
+    for (let i = 0; i < 24; i++) state = applyAction(state, { type: 'POINT', teamId: 'b' }).state;
+    state = applyAction(state, { type: 'POINT', teamId: 'a' }).state;
+    state = applyAction(state, { type: 'POINT', teamId: 'a' }).state;
+    expect(state.status).toBe('set-break');
+    expect(state.setsWon.a).toBe(1);
+    // Advance to set 2
+    state = applyAction(state, { type: 'NEXT_SET' }).state;
+    expect(state.status).toBe('live');
+    expect(state.currentSet).toBe(2);
+    // Win set 2 via WIN_MATCH (match-winning: 2nd set win = 2 sets total = setsToWin)
+    state = applyAction(state, { type: 'WIN_MATCH', teamId: 'a' }).state;
+    expect(state.status).toBe('completed');
+    expect(state.winnerId).toBe('a');
+    expect(state.setsWon.a).toBe(2);
+    expect(state.setScores[1].winnerId).toBe('a');
+  });
+
+  it('WIN_MATCH clears active timeout', () => {
+    let state = live();
+    state = applyAction(state, { type: 'START_TIMEOUT', teamId: 'a' }).state;
+    expect(state.activeTimeoutTeamId).toBe('a');
+    state = applyAction(state, { type: 'WIN_MATCH', teamId: 'a' }).state;
+    expect(state.activeTimeoutTeamId).toBeUndefined();
+  });
+
+  it('WIN_MATCH rejects non-live status', () => {
+    let state = live();
+    expect(() => applyAction(state, { type: 'WIN_MATCH', teamId: 'a' })).not.toThrow();
+    // Complete the match
+    for (let i = 0; i < 25; i++) state = applyAction(state, { type: 'POINT', teamId: 'a' }).state;
+    // state is now completed (bestOf=1? no, bestOf=3 but we won a set)
+    // Actually 25-0 wins the set but not the match in bestOf=3
+    // Let's test from setup state
+    const setup = createInitialState('test', 'a', 'b');
+    expect(() => applyAction(setup, { type: 'WIN_MATCH', teamId: 'a' })).toThrow('Match is not in a winnable state');
+  });
+
+  it('NEXT_SET works after WIN_MATCH set-break', () => {
+    let state = live();
+    state = applyAction(state, { type: 'WIN_MATCH', teamId: 'a' }).state;
+    expect(state.status).toBe('set-break');
+    state = applyAction(state, { type: 'NEXT_SET' }).state;
+    expect(state.status).toBe('live');
+    expect(state.currentSet).toBe(2);
+    expect(state.setScores).toHaveLength(2);
+  });
+
   it('uses 15 points for set five', () => {
     let state = live();
-    state = { ...state, currentSet: 5, setScores: [{ set: 5, teamA: 14, teamB: 14 }] };
+    state = { ...state, currentSet: 5, setScores: [{ set: 5, teamA: 14, teamB: 14 }], config: { ...state.config, bestOf: 5 } };
     state = applyAction(state, { type: 'POINT', teamId: 'a' }).state;
     expect(state.status).toBe('live');
     state = applyAction(state, { type: 'POINT', teamId: 'a' }).state;

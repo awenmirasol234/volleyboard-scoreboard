@@ -98,7 +98,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
   });
   const displayUrl = window.location.origin + '/view';
   const locked = state.status === 'completed' || state.status === 'set-break' || state.status === 'setup';
-  const winnable = state.status === 'live' || state.status === 'set-break';
+  const winnable = state.status === 'live';
 
   return (
     <div className="control-page">

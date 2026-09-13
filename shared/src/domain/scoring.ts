@@ -137,17 +137,25 @@ export function applyAction(state: MatchState, action: MatchAction): ActionResul
       return { state: { ...next, status: 'live', version: state.version + 1, lastAction: 'Rematch started' }, label: 'Rematch started' };
     }
     case 'WIN_MATCH': {
+      if (state.status !== 'live') throw new Error('Match is not in a winnable state');
       if (!teamExists(state, action.teamId)) throw new Error('Unknown team');
+      const config = resolveConfig(state);
+      const setsWon = { ...state.setsWon, [action.teamId]: (state.setsWon[action.teamId] ?? 0) + 1 };
+      const setScores = state.setScores.map((item) => item.set === state.currentSet ? { ...item, winnerId: action.teamId } : item);
+      const setsToWin = Math.ceil(config.bestOf / 2);
+      const isMatchWinning = setsWon[action.teamId] >= setsToWin;
       return {
         state: {
           ...state,
-          status: 'completed',
-          winnerId: action.teamId,
+          setScores,
+          setsWon,
+          status: isMatchWinning ? 'completed' : 'set-break',
+          winnerId: isMatchWinning ? action.teamId : undefined,
           activeTimeoutTeamId: undefined,
           version: state.version + 1,
-          lastAction: `Match won by ${action.teamId}`,
+          lastAction: isMatchWinning ? `Match won by ${action.teamId}` : `Set won by ${action.teamId}`,
         },
-        label: 'Match won',
+        label: isMatchWinning ? 'Match won' : 'Set won',
       };
     }
     case 'END_MATCH': {
