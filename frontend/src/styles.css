@@ -2699,6 +2699,41 @@ button:focus-visible, a:focus-visible {
   border-radius: 4px;
   background: var(--surface);
 }
+.mc-set {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: stretch;
+  padding: clamp(6px, 0.9vh, 10px) clamp(10px, 1vw, 14px);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 3px;
+  background: var(--surface-soft);
+}
+.mc-set-label {
+  display: flex;
+  align-items: center;
+  padding-right: clamp(10px, 1vw, 14px);
+  border-right: 1px solid var(--line);
+  color: var(--accent-strong);
+  font-family: var(--font-body);
+  font-size: clamp(10px, 1.3vh, 12px);
+  font-weight: 900;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+}
+.mc-set-number {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(28px, 4.2vh, 44px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  line-height: 1;
+}
 .mc-end-timeout {
   width: 100%;
   min-height: clamp(40px, 6vh, 52px);

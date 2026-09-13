@@ -92,7 +92,6 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
       <main className="control-shell">
         <div className="control-toolbar">
           <div>
-            {state.status !== 'setup' && <h1>{state.status === 'completed' ? 'Final whistle' : state.status === 'set-break' ? 'Set ' + state.currentSet + ' complete' : 'Set ' + state.currentSet + ' in play'}</h1>}
             <button
               ref={setsHistoryTriggerRef}
               type="button"
@@ -163,6 +162,10 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
           <ScorePanel team={left} score={scoreFor(left.id)} onPoint={() => void send({ type: 'POINT', teamId: left.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: left.id })} disabled={locked} timeoutRemaining={state.timeoutsRemaining[left.id] ?? 0} timeoutsPerSet={config.timeoutsPerSet} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: left.id })} timeoutDisabled={locked || Boolean(state.activeTimeoutTeamId)} onWin={() => void send({ type: 'WIN_MATCH', teamId: left.id }, `Declare ${left.name} as match winner?`)} showWin={winnable} animation={animation} />
 
           <section className="match-console" aria-label="Match controls">
+            <div className="mc-set" aria-label={`Current set ${state.currentSet}`}>
+              <span className="mc-set-label">SET</span>
+              <span className="mc-set-number">{state.currentSet}</span>
+            </div>
             {state.status === 'setup' && (
               <div className="mc-status">
                 <button className="mc-status-primary" onClick={() => void send({ type: 'START_MATCH' })} type="button">START MATCH</button>
