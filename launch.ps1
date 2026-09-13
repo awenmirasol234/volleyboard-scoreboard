@@ -8,7 +8,7 @@
   the production server (npm start -> node backend/dist/server.js).
 
 .USAGE
-  .\preflight.ps1 [-NoStart] [-SkipBuild] [-Help]
+  .\launch.ps1 [-NoStart] [-SkipBuild] [-Help]
 
 .PARAMETERS
   -NoStart    Run checks + build but do not start the server.
@@ -16,13 +16,13 @@
   -Help       Show this help and exit.
 
 .EXAMPLES
-  powershell -ExecutionPolicy Bypass -File preflight.ps1
-  powershell -ExecutionPolicy Bypass -File preflight.ps1 -Help
-  powershell -File preflight.ps1 -NoStart -SkipBuild    # dry-run checks only
-  .\preflight.ps1 -NoStart                               # checks + build, no start
-  .\preflight.ps1 -SkipBuild                             # checks, skip build, start server
-  $env:PORT=4000; .\preflight.ps1                        # LAN on custom port
-  $env:PORT=4000; $env:HOST="0.0.0.0"; .\preflight.ps1
+  powershell -ExecutionPolicy Bypass -File launch.ps1
+  powershell -ExecutionPolicy Bypass -File launch.ps1 -Help
+  powershell -File launch.ps1 -NoStart -SkipBuild    # dry-run checks only
+  .\launch.ps1 -NoStart                               # checks + build, no start
+  .\launch.ps1 -SkipBuild                             # checks, skip build, start server
+  $env:PORT=4000; .\launch.ps1                        # LAN on custom port
+  $env:PORT=4000; $env:HOST="0.0.0.0"; .\launch.ps1
 #>
 param(
     [switch]$NoStart,
@@ -42,8 +42,8 @@ function Show-Help {
     Write-Host "Volleyball Scoreboard - Preflight (LAN production)"
     Write-Host ""
     Write-Host "USAGE:"
-    Write-Host "  .\preflight.ps1 [-NoStart] [-SkipBuild] [-Help]"
-    Write-Host "  powershell -ExecutionPolicy Bypass -File preflight.ps1 [-NoStart] [-SkipBuild] [-Help]"
+    Write-Host "  .\launch.ps1 [-NoStart] [-SkipBuild] [-Help]"
+    Write-Host "  powershell -ExecutionPolicy Bypass -File launch.ps1 [-NoStart] [-SkipBuild] [-Help]"
     Write-Host ""
     Write-Host "SWITCHES:"
     Write-Host "  -NoStart    Only run preflight checks + build, do not start server"
@@ -51,15 +51,15 @@ function Show-Help {
     Write-Host "  -Help       Show this help"
     Write-Host ""
     Write-Host "EXAMPLES:"
-    Write-Host "  .\preflight.ps1"
-    Write-Host "  .\preflight.ps1 -NoStart"
-    Write-Host "  .\preflight.ps1 -SkipBuild"
-    Write-Host "  powershell -File preflight.ps1 -NoStart -SkipBuild   # dry-run checks only"
-    Write-Host "  `$env:PORT=4000; .\preflight.ps1                       # custom port LAN"
-    Write-Host '  $env:PORT=4000; $env:HOST="0.0.0.0"; .\preflight.ps1'
+    Write-Host "  .\launch.ps1"
+    Write-Host "  .\launch.ps1 -NoStart"
+    Write-Host "  .\launch.ps1 -SkipBuild"
+    Write-Host "  powershell -File launch.ps1 -NoStart -SkipBuild   # dry-run checks only"
+    Write-Host "  `$env:PORT=4000; .\launch.ps1                       # custom port LAN"
+    Write-Host '  $env:PORT=4000; $env:HOST="0.0.0.0"; .\launch.ps1'
     Write-Host ""
     Write-Host "ENVIRONMENT:"
-    Write-Host "  PORT        production port (default 3000)  - if 3000 in use: `$env:PORT=4000; .\preflight.ps1"
+    Write-Host "  PORT        production port (default 3000)  - if 3000 in use: `$env:PORT=4000; .\launch.ps1"
     Write-Host "  HOST        bind host (default 0.0.0.0 for LAN)"
     Write-Host "  NODE_ENV    set to production if not already set"
     Write-Host ""
@@ -139,7 +139,7 @@ foreach ($p in @(3000, 5173)) {
     }
     if ($inUse) {
         if ($p -eq 3000) {
-            Write-Warn "Port $p in use (production port) - suggestion: `$env:PORT=4000; .\preflight.ps1 or free the port"
+            Write-Warn "Port $p in use (production port) - suggestion: `$env:PORT=4000; .\launch.ps1 or free the port"
             $inUse | Select-Object LocalAddress, LocalPort, State, OwningProcess -First 3 | Format-Table -AutoSize | Out-String | ForEach-Object { Write-Host $_ -ForegroundColor Yellow }
         } else {
             Write-Warn "Port $p in use (Vite dev port 5173) - dev server may conflict, prod uses 3000"
