@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { DEFAULT_MATCH_CONFIG } from '@volley/shared';
 import type { MatchAction, MatchRecord, Team } from '@volley/shared';
 import { abortMatch, deleteMatch, endMatch, sendAction, useLiveMatch, useMatchAnimation, useMatchSounds } from '../../match';
@@ -39,6 +39,31 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
     return () => window.clearTimeout(timer);
   }, [match.state.version]);
 
+  const [setsHistoryOpen, setSetsHistoryOpen] = useState(false);
+  const setsHistoryDialogRef = useRef<HTMLDialogElement>(null);
+  const setsHistoryTriggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const dialog = setsHistoryDialogRef.current;
+    if (!dialog) return;
+    if (setsHistoryOpen && !dialog.open) {
+      dialog.showModal();
+    } else if (!setsHistoryOpen && dialog.open) {
+      dialog.close();
+    }
+  }, [setsHistoryOpen]);
+
+  const openSetsHistory = () => setSetsHistoryOpen(true);
+  const closeSetsHistory = () => {
+    const dialog = setsHistoryDialogRef.current;
+    if (dialog?.open) dialog.close();
+    setSetsHistoryOpen(false);
+  };
+  const handleSetsHistoryClosed = () => {
+    setSetsHistoryOpen(false);
+    setsHistoryTriggerRef.current?.focus();
+  };
+
   const currentScore = state.setScores.find((item) => item.set === state.currentSet) ?? { teamA: 0, teamB: 0 };
   const scoreFor = (id: string) => id === state.teamAId ? currentScore.teamA : currentScore.teamB;
   const setsFor = (id: string) => state.setsWon[id] ?? 0;
@@ -69,6 +94,16 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
         <div className="control-toolbar">
           <div>
             {state.status !== 'setup' && <h1>{state.status === 'completed' ? 'Final whistle' : state.status === 'set-break' ? 'Set ' + state.currentSet + ' complete' : 'Set ' + state.currentSet + ' in play'}</h1>}
+            <button
+              ref={setsHistoryTriggerRef}
+              type="button"
+              className="config-trigger sets-history-trigger"
+              aria-haspopup="dialog"
+              onClick={openSetsHistory}
+            >
+              <span className="config-trigger__label">SETS HISTORY</span>
+              <span className="config-trigger__action">VIEW HISTORY</span>
+            </button>
           </div>
           <div className="toolbar-actions">
             <button
@@ -143,17 +178,11 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
               <strong className="mc-current-value">{scoreFor(left.id)} — {scoreFor(right.id)}</strong>
             </div>
 
-            <div className="mc-trajectory">
-              <ol className="mc-dots" aria-label="Set trajectory">
-                {setTrajectory.map((dot) => (
-                  <li key={dot.setNumber} className={'mc-dot ' + dot.className} aria-label={'Set ' + dot.setNumber + ': ' + dot.label}>
-                    <span className="mc-dot-set" aria-hidden="true">S{dot.setNumber}</span>
-                    <span className="mc-dot-marker" aria-hidden="true" />
-                    <span className="mc-dot-score" aria-hidden="true">{dot.score}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
+            {state.status === 'setup' && (
+              <div className="mc-status">
+                <button className="mc-status-primary" onClick={() => void send({ type: 'START_MATCH' })} type="button">START MATCH</button>
+              </div>
+            )}
 
             {state.activeTimeoutTeamId && <button className="mc-end-timeout" aria-label="End current timeout" type="button" onClick={() => void send({ type: 'END_TIMEOUT' })}>END TIMEOUT</button>}
 
@@ -166,6 +195,43 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
 
           <ScorePanel team={right} score={scoreFor(right.id)} onPoint={() => void send({ type: 'POINT', teamId: right.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: right.id })} disabled={locked} timeoutRemaining={state.timeoutsRemaining[right.id] ?? 0} timeoutsPerSet={config.timeoutsPerSet} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: right.id })} timeoutDisabled={locked || Boolean(state.activeTimeoutTeamId)} onWin={() => void send({ type: 'WIN_MATCH', teamId: right.id }, `Declare ${right.name} as match winner?`)} showWin={winnable} animation={animation} />
         </div>
+
+        <dialog
+          ref={setsHistoryDialogRef}
+          className="config-dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="sets-history-title"
+          onClose={handleSetsHistoryClosed}
+          onClick={(event) => {
+            if (event.target === setsHistoryDialogRef.current) closeSetsHistory();
+          }}
+        >
+          <div className="config-dialog__panel">
+            <div className="config-dialog__head">
+              <div>
+                <span className="eyebrow">SETS HISTORY</span>
+                <h3 id="sets-history-title">Set trajectory</h3>
+              </div>
+              <button type="button" className="config-dialog__close" aria-label="Close sets history" onClick={closeSetsHistory}>✕</button>
+            </div>
+            <p className="config-dialog__hint">Set-by-set history for this match</p>
+            <div className="mc-trajectory">
+              <ol className="mc-dots" aria-label="Set trajectory">
+                {setTrajectory.map((dot) => (
+                  <li key={dot.setNumber} className={'mc-dot ' + dot.className} aria-label={'Set ' + dot.setNumber + ': ' + dot.label}>
+                    <span className="mc-dot-set" aria-hidden="true">S{dot.setNumber}</span>
+                    <span className="mc-dot-marker" aria-hidden="true" />
+                    <span className="mc-dot-score" aria-hidden="true">{dot.score}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="config-dialog__actions">
+              <button type="button" className="config-dialog__done" onClick={closeSetsHistory}>CLOSE</button>
+            </div>
+          </div>
+        </dialog>
 
         {error && <div className="control-feedback" role="alert">{error}</div>}
         <div className="control-footer">

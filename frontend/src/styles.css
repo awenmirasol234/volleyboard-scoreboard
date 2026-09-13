@@ -2773,6 +2773,31 @@ button:focus-visible, a:focus-visible {
 }
 .mc-end-timeout:hover { background: rgba(224, 184, 46, .22); }
 
+.mc-status {
+  display: grid;
+  gap: clamp(6px, .9vh, 10px);
+  padding: clamp(8px, 1.2vh, 12px) 0;
+  text-align: center;
+}
+.mc-status > span {
+  color: var(--text-muted);
+  font-size: clamp(11px, 1.5vh, 13px);
+  font-weight: 800;
+}
+.mc-status-primary {
+  width: 100%;
+  min-height: clamp(44px, 6.5vh, 58px);
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--neon);
+  color: #fff;
+  font-size: clamp(11px, 1.6vh, 14px);
+  font-weight: 900;
+  letter-spacing: .1em;
+}
+.mc-status-primary:hover { background: var(--neon-bright); }
+
 .mc-trajectory {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -2866,6 +2891,20 @@ button:focus-visible, a:focus-visible {
   color: #1a0906;
 }
 
+
+.sets-history-trigger {
+  margin-top: 2px;
+}
+.control-toolbar .sets-history-trigger {
+  width: auto;
+  min-height: 48px;
+  margin-top: 10px;
+  padding: 9px 14px;
+  gap: 10px;
+}
+.config-dialog .mc-trajectory {
+  margin-top: 10px;
+}
 
 @media (max-width: 700px) {
   .control-page .control-layout {
