@@ -76,7 +76,7 @@ export function ViewDisplay() {
   return (
     <>
       <CurtainIntro key={curtainKey} />
-      <div className={'tv-page ' + (animation ? 'tv-page--' + animation.type : '')}>
+      <div className={'tv-page ' + (isSetup ? 'tv-page--setup ' : '') + (animation ? 'tv-page--' + animation.type : '')}>
         <header className="tv-header">
           <EventBrand />
         </header>

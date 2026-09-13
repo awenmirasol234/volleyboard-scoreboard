@@ -1337,12 +1337,12 @@ button:focus-visible, a:focus-visible {
   font-family: var(--font-display);
   font-weight: 900;
   font-style: italic;
-  font-size: clamp(48px, 10vw, 120px);
-  color: var(--accent-strong);
+  font-size: clamp(32px, 4.5vw, 64px);
+  color: #fff;
   letter-spacing: .06em;
   line-height: .9;
   text-align: center;
-  text-shadow: 0 4px 0 rgba(0, 0, 0, .22), 0 0 22px rgba(224, 184, 46, .35);
+  text-shadow: 0 4px 0 rgba(0, 0, 0, .22), 0 0 22px rgba(0, 0, 0, .35);
   margin: 10px auto;
 }
 .tv-score-title {
@@ -2936,4 +2936,21 @@ button:focus-visible, a:focus-visible {
   .team-score-number { font-size: clamp(120px, 38vw, 200px); }
   .mc-danger { margin-top: 0; }
   .mc-dots { flex-wrap: wrap; gap: 8px 14px; }
+}
+.tv-page--setup .tv-team-heading .team-logo-large {
+  width: clamp(240px, 26vw, 460px);
+  height: clamp(240px, 26vw, 460px);
+}
+.tv-page--setup .tv-team-heading h2 {
+  font-size: clamp(36px, 5vw, 84px);
+}
+@media (max-width: 1100px) {
+  .tv-page--setup .tv-team-heading .team-logo-large { width: 240px; height: 240px; }
+}
+@media (max-width: 700px) {
+  .tv-page--setup .tv-team-heading .team-logo-large { width: 130px; height: 130px; }
+  .tv-page--setup .tv-team-heading h2 { font-size: clamp(32px, 8vw, 54px); }
+}
+@media (min-width: 701px) {
+  .tv-page--setup .tv-team-heading .team-logo-large { width: clamp(180px, 32vh, 460px); height: clamp(180px, 32vh, 460px); }
 }
