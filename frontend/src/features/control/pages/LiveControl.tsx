@@ -54,6 +54,13 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
   }, [match.state.version]);
 
   const [setsHistoryOpen, setSetsHistoryOpen] = useState(false);
+  const dismissError = useCallback(() => setError(''), []);
+
+  useEffect(() => {
+    if (!error) return;
+    const timer = window.setTimeout(() => setError(''), 5000);
+    return () => window.clearTimeout(timer);
+  }, [error]);
   const setsHistoryDialogRef = useRef<HTMLDialogElement>(null);
   const setsHistoryTriggerRef = useRef<HTMLButtonElement>(null);
 
@@ -91,9 +98,11 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
     const rightScore = counted ? (state.leftTeamId === state.teamAId ? counted.teamB : counted.teamA) : 0;
     return {
       setNumber,
+      leftScore,
+      rightScore,
+      status: completed ? 'Complete' : live ? 'Live' : 'Upcoming',
       className: completed ? 'is-won' : live ? 'is-current' : 'is-pending',
-      score: completed || live ? `${leftScore}-${rightScore}` : '—',
-      label: completed ? `${leftScore} to ${rightScore}, complete` : live ? `in progress, ${leftScore} to ${rightScore}` : 'upcoming',
+      hasScore: completed || live,
     };
   });
   const displayUrl = window.location.origin + '/view';
@@ -218,22 +227,31 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
           <div className="config-dialog__panel">
             <div className="config-dialog__head">
               <div>
-                <span className="eyebrow">SETS HISTORY</span>
-                <h3 id="sets-history-title">Set trajectory</h3>
+                <h3 id="sets-history-title">Sets History</h3>
               </div>
               <button type="button" className="config-dialog__close" aria-label="Close sets history" onClick={closeSetsHistory}>✕</button>
             </div>
-            <p className="config-dialog__hint">Set-by-set history for this match</p>
             <div className="mc-trajectory">
-              <ol className="mc-dots" aria-label="Set trajectory">
-                {setTrajectory.map((dot) => (
-                  <li key={dot.setNumber} className={'mc-dot ' + dot.className} aria-label={'Set ' + dot.setNumber + ': ' + dot.label}>
-                    <span className="mc-dot-set" aria-hidden="true">S{dot.setNumber}</span>
-                    <span className="mc-dot-marker" aria-hidden="true" />
-                    <span className="mc-dot-score" aria-hidden="true">{dot.score}</span>
-                  </li>
-                ))}
-              </ol>
+              <table className="mc-sets-table" aria-label="Sets History">
+                <thead>
+                  <tr>
+                    <th scope="col">Set</th>
+                    <th scope="col">{left.name}</th>
+                    <th scope="col">{right.name}</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {setTrajectory.map((row) => (
+                    <tr key={row.setNumber} className={'mc-sets-row ' + row.className} aria-current={row.className === 'is-current' ? 'true' : undefined}>
+                      <th scope="row">{row.setNumber}</th>
+                      <td>{row.hasScore ? row.leftScore : '—'}</td>
+                      <td>{row.hasScore ? row.rightScore : '—'}</td>
+                      <td>{row.status}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
             <div className="config-dialog__actions">
               <button type="button" className="config-dialog__done" onClick={closeSetsHistory}>CLOSE</button>
@@ -241,11 +259,16 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
           </div>
         </dialog>
 
-        {error && <div className="control-feedback" role="alert">{error}</div>}
         <div className="control-footer">
           <span>KEYS <b>A</b> LEFT <b>L</b> RIGHT <b>SHIFT</b> REMOVE <b>Z</b> UNDO</span>
           <a href={displayUrl} target="_blank" rel="noreferrer">OPEN TV DISPLAY →</a>
         </div>
+        {error && (
+          <div className="control-toast" role="alert">
+            <span className="control-toast__text">{error}</span>
+            <button type="button" className="control-toast__dismiss" aria-label="Dismiss error" onClick={dismissError}>✕</button>
+          </div>
+        )}
       </main>
     </div>
   );
