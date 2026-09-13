@@ -1,13 +1,14 @@
 import type { MatchRecord } from '@volley/shared';
+import { StatusPill } from './StatusPill';
+import type { MatchAnimationEvent } from '../../features/match';
+import { EventBrand } from './EventBrand';
 
-export function Header({ mode, match, connected = true }: { mode: 'control' | 'view'; match?: MatchRecord | null; connected?: boolean }) {
+export function Header({ mode, match, connected = true, animation }: { mode: 'control' | 'view'; match?: MatchRecord | null; connected?: boolean; animation?: MatchAnimationEvent | null }) {
+  const isConnectionAnimation = animation?.type === 'connection-restored' || animation?.type === 'connection-lost';
   return (
-    <header className="app-header">
-      <div className="tv-event-brand tv-event-brand--with-logos">
-        <img src="/logos/ctu.png" alt="CTU logo" className="tv-header-logo" />
-        <div><strong style={{ color: 'var(--arena-text)' }}>Daug-Saulog</strong><em style={{ color: 'var(--accent-strong)' }}>2026</em></div>
-        <img src="/logos/daugsaulog.png" alt="Daug-Saulog 2026 logo" className="tv-header-logo" />
-      </div>
+    <header className={'app-header ' + (connected ? 'is-connected' : 'is-reconnecting')}>
+      <EventBrand />
+      {mode === 'control' && match && <span key={isConnectionAnimation ? animation.key : 'connection'} className={'header-connection-status ' + (animation?.type === 'connection-restored' ? 'is-connection-restored' : animation?.type === 'connection-lost' ? 'is-connection-lost' : '')}><StatusPill tone={connected ? 'live' : 'warning'}>{connected ? 'Live' : 'Reconnecting'}</StatusPill></span>}
     </header>
   );
 }

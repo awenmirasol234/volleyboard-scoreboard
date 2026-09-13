@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { MatchAction, MatchRecord, Team } from '@volley/shared';
-import { abortMatch, deleteMatch, endMatch, sendAction } from '../../../services/match.api';
-import { useLiveMatch } from '../../../hooks/useLiveMatch';
-import { useMatchSounds } from '../../../hooks/useMatchSounds';
+import { abortMatch, deleteMatch, endMatch, sendAction, useLiveMatch, useMatchAnimation, useMatchSounds } from '../../match';
 import { unlockSounds } from '../../../services/sound';
-import { useSoundMuted } from '../../../hooks/useSoundMuted';
+import { useSoundMuted } from '../../audio';
 import { Header } from '../../../components/brand';
 import { ScorePanel } from '../components/ScorePanel';
 import { useControlKeyboard } from '../hooks/useControlKeyboard';
@@ -33,6 +31,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
     setConnected(true);
     onMatch(next);
   });
+  const animation = useMatchAnimation(match, connected);
   useControlKeyboard(left.id, right.id, send);
   useEffect(() => {
     const timer = window.setTimeout(() => setConnected(false), 5000);
@@ -63,7 +62,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
 
   return (
     <div className="control-page">
-      <Header mode="control" match={match} connected={connected} />
+      <Header mode="control" match={match} connected={connected} animation={animation} />
       <main className="control-shell">
         <div className="control-toolbar">
           <div>
@@ -125,7 +124,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
         </div>
 
         <div className="control-layout">
-          <ScorePanel team={left} score={scoreFor(left.id)} onPoint={() => void send({ type: 'POINT', teamId: left.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: left.id })} disabled={locked} timeoutRemaining={state.timeoutsRemaining[left.id] ?? 0} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: left.id })} timeoutDisabled={locked || Boolean(state.activeTimeoutTeamId)} onWin={() => void send({ type: 'WIN_MATCH', teamId: left.id }, `Declare ${left.name} as match winner?`)} showWin={winnable} />
+          <ScorePanel team={left} score={scoreFor(left.id)} onPoint={() => void send({ type: 'POINT', teamId: left.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: left.id })} disabled={locked} timeoutRemaining={state.timeoutsRemaining[left.id] ?? 0} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: left.id })} timeoutDisabled={locked || Boolean(state.activeTimeoutTeamId)} onWin={() => void send({ type: 'WIN_MATCH', teamId: left.id }, `Declare ${left.name} as match winner?`)} showWin={winnable} animation={animation} />
 
           <section className="match-console" aria-label="Match controls">
             <div className="mc-set">
@@ -186,7 +185,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
             )}
           </section>
 
-          <ScorePanel team={right} score={scoreFor(right.id)} onPoint={() => void send({ type: 'POINT', teamId: right.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: right.id })} disabled={locked} timeoutRemaining={state.timeoutsRemaining[right.id] ?? 0} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: right.id })} timeoutDisabled={locked || Boolean(state.activeTimeoutTeamId)} onWin={() => void send({ type: 'WIN_MATCH', teamId: right.id }, `Declare ${right.name} as match winner?`)} showWin={winnable} />
+          <ScorePanel team={right} score={scoreFor(right.id)} onPoint={() => void send({ type: 'POINT', teamId: right.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: right.id })} disabled={locked} timeoutRemaining={state.timeoutsRemaining[right.id] ?? 0} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: right.id })} timeoutDisabled={locked || Boolean(state.activeTimeoutTeamId)} onWin={() => void send({ type: 'WIN_MATCH', teamId: right.id }, `Declare ${right.name} as match winner?`)} showWin={winnable} animation={animation} />
         </div>
 
         {error && <div className="control-feedback" role="alert">{error}</div>}

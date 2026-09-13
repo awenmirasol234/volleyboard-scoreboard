@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getMuted, setMuted as persistMuted, STORAGE_KEY } from '../services/sound/storage';
+import { getMuted, setMuted as persistMuted, STORAGE_KEY } from '../../../services/sound/storage';
 
 type HookTuple = [boolean, (next: boolean) => void, () => boolean];
 type HookReturn = HookTuple & { muted: boolean; setMuted: (next: boolean) => void; toggleMuted: () => boolean };
@@ -26,11 +26,13 @@ export function useSoundMuted(): HookReturn {
       } catch {
         try {
           setMutedState(localStorage.getItem(STORAGE_KEY) === 'true');
-        } catch {}
+        } catch {
+          // Storage can be unavailable in private browsing contexts.
+        }
       }
     };
-    const onStorage = (e: StorageEvent) => {
-      if (e.key === STORAGE_KEY) sync();
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === STORAGE_KEY) sync();
     };
     const onCustom = () => sync();
     window.addEventListener('storage', onStorage);

@@ -31,9 +31,7 @@ export function useLiveMatch(
       const delay = Math.min(10000, 1000 * Math.pow(2, attemptRef.current) + jitter);
       attemptRef.current += 1;
       clearTimer();
-      timerRef.current = window.setTimeout(() => {
-        connect();
-      }, delay);
+      timerRef.current = window.setTimeout(() => connect(), delay);
     };
 
     const connect = () => {
@@ -54,7 +52,7 @@ export function useLiveMatch(
           const message = JSON.parse(event.data as string) as { type: string; match: MatchRecord };
           if (message.type === 'MATCH_STATE') onMatchRef.current?.(message.match);
         } catch {
-          
+          // Ignore malformed messages and let the connection continue.
         }
       };
 
@@ -63,7 +61,7 @@ export function useLiveMatch(
         try {
           socket.close();
         } catch {
-          
+          // The close event will schedule the next attempt.
         }
       };
 
@@ -81,36 +79,27 @@ export function useLiveMatch(
       try {
         socketRef.current?.close();
       } catch {
-        
+        // A closed socket is safe to replace below.
       }
-      
-      if (!socketRef.current || socketRef.current.readyState === WebSocket.CLOSED) {
-        connect();
-      }
+      if (!socketRef.current || socketRef.current.readyState === WebSocket.CLOSED) connect();
     };
 
-    const handleOffline = () => {
-      onStatusRef.current?.(false);
-    };
+    const handleOffline = () => onStatusRef.current?.(false);
 
     const handleVisibility = () => {
-      if (document.visibilityState === 'visible' && !closedManuallyRef.current) {
-        const sock = socketRef.current;
-        const isOpen = sock !== null && sock.readyState === WebSocket.OPEN;
-        if (!isOpen) {
-          clearTimer();
-          attemptRef.current = 0;
-          try {
-            if (sock && sock.readyState !== WebSocket.CLOSED) sock.close();
-          } catch {
-            
-          }
-          if (!socketRef.current || socketRef.current.readyState === WebSocket.CLOSED) {
-            connect();
-          }
-          
-        }
+      if (document.visibilityState !== 'visible' || closedManuallyRef.current) return;
+      const socket = socketRef.current;
+      const isOpen = socket !== null && socket.readyState === WebSocket.OPEN;
+      if (isOpen) return;
+
+      clearTimer();
+      attemptRef.current = 0;
+      try {
+        if (socket && socket.readyState !== WebSocket.CLOSED) socket.close();
+      } catch {
+        // Reconnect below even if the browser rejects the close call.
       }
+      if (!socketRef.current || socketRef.current.readyState === WebSocket.CLOSED) connect();
     };
 
     window.addEventListener('online', handleOnline);
@@ -126,7 +115,7 @@ export function useLiveMatch(
       try {
         socketRef.current?.close();
       } catch {
-        
+        // Cleanup should remain safe during unmount.
       }
     };
   }, [match?.id]);

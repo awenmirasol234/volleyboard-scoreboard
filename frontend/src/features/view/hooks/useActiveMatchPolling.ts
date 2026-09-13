@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { MatchRecord } from '@volley/shared';
-import { fetchActiveMatch } from '../../../services/match.api';
+import { fetchActiveMatch } from '../../match';
 
 export function useActiveMatchPolling(
   match: MatchRecord | null,

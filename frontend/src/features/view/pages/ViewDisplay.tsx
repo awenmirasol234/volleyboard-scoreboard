@@ -1,29 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { MatchRecord, Team } from '@volley/shared';
-import { fetchTeams } from '../../../services/match.api';
-import { useLiveMatch } from '../../../hooks/useLiveMatch';
-import { useMatchSounds } from '../../../hooks/useMatchSounds';
+import { fetchTeams, useLiveMatch, useMatchAnimation, useMatchSounds } from '../../match';
 import { unlockSounds } from '../../../services/sound';
-import { useSoundMuted } from '../../../hooks/useSoundMuted';
-import { StatusPill, TeamLogo } from '../../../components/brand';
+import { useSoundMuted } from '../../audio';
+import { EventBrand, StatusPill } from '../../../components/brand';
 import { useFullscreen } from '../hooks/useFullscreen';
 import { useActiveMatchPolling } from '../hooks/useActiveMatchPolling';
 import { CurtainIntro } from '../components/CurtainIntro';
-
-function TvTeam({ team, score, hideScore }: { team: Team; score: number; hideScore?: boolean }) {
-  return (
-    <section className="tv-team">
-      <div className="tv-team-heading">
-        <TeamLogo team={team} size="large" />
-        <div>
-          <span>TEAM</span>
-          <h2>{team.name}</h2>
-        </div>
-      </div>
-      {!hideScore && <div className="tv-score" aria-live="polite" aria-atomic="true" aria-label={team.name + ' score'}>{score}</div>}
-    </section>
-  );
-}
+import { TvSetTable } from '../components/TvSetTable';
+import { TvTeam } from '../components/TvTeam';
 
 export function ViewDisplay() {
   const [match, setMatch] = useState<MatchRecord | null>(null);
@@ -37,6 +22,7 @@ export function ViewDisplay() {
   useLiveMatch(null, onMatch, onStatus);
   useActiveMatchPolling(match, setMatch);
   useMatchSounds(match);
+  const animation = useMatchAnimation(match, connected);
   const team = (id: string) => teams.find((item) => item.id === id);
   const { isFullscreen, toggleFullscreen } = useFullscreen();
 
@@ -53,17 +39,15 @@ export function ViewDisplay() {
         <CurtainIntro key={curtainKey} />
         <div className="tv-waiting">
           <header className="tv-header">
-            <div className="tv-event-brand tv-event-brand--with-logos">
-              <img src="/logos/ctu.png" alt="CTU logo" className="tv-header-logo" />
-              <div><strong style={{ color: 'var(--arena-text)' }}>Daug-Saulog</strong><em style={{ color: 'var(--accent-strong)' }}>2026</em></div>
-              <img src="/logos/daugsaulog.png" alt="Daug-Saulog 2026 logo" className="tv-header-logo" />
-            </div>
+            <EventBrand />
           </header>
           <div className="tv-waiting-body">
             <div className="waiting-ring" />
             <h1>Waiting for the court</h1>
             <p>Open a match on the controller to begin the live display.</p>
-            <StatusPill tone={connected ? 'live' : 'warning'}>{connected ? 'Connected' : 'Connecting to controller'}</StatusPill>
+            <span key={animation?.type === 'connection-restored' || animation?.type === 'connection-lost' ? animation.key : 'connection'} className={animation?.type === 'connection-restored' ? 'is-connection-restored' : animation?.type === 'connection-lost' ? 'is-connection-lost' : ''}>
+              <StatusPill tone={connected ? 'live' : 'warning'}>{connected ? 'Connected' : 'Connecting to controller'}</StatusPill>
+            </span>
           </div>
         </div>
       </>
@@ -90,18 +74,14 @@ export function ViewDisplay() {
   return (
     <>
       <CurtainIntro key={curtainKey} />
-      <div className="tv-page">
+      <div className={'tv-page ' + (animation ? 'tv-page--' + animation.type : '')}>
         <header className="tv-header">
-          <div className="tv-event-brand tv-event-brand--with-logos">
-            <img src="/logos/ctu.png" alt="CTU logo" className="tv-header-logo" />
-            <div><strong style={{ color: 'var(--arena-text)' }}>Daug-Saulog</strong><em style={{ color: 'var(--accent-strong)' }}>2026</em></div>
-            <img src="/logos/daugsaulog.png" alt="Daug-Saulog 2026 logo" className="tv-header-logo" />
-          </div>
+          <EventBrand />
         </header>
         <main className="tv-main">
-          {state.activeTimeoutTeamId && <div className="tv-state-line"><span>TIMEOUT IN PROGRESS</span><span>{team(state.activeTimeoutTeamId)?.name}</span></div>}
+          {state.activeTimeoutTeamId && <div key={animation?.type === 'timeout-start' ? animation.key : 'timeout'} className={'tv-state-line ' + (animation?.type === 'timeout-start' ? 'is-timeout-starting' : animation?.type === 'timeout-end' ? 'is-timeout-ending' : '')}><span>TIMEOUT IN PROGRESS</span><span>{team(state.activeTimeoutTeamId)?.name}</span></div>}
           <div className="tv-score-grid">
-            <TvTeam team={left} score={scoreFor(left.id)} hideScore={isSetup} />
+            <TvTeam team={left} score={scoreFor(left.id)} hideScore={isSetup} animation={animation} />
             <div className="tv-center">
               {!isSetup && <div className="tv-score-title">MATCH SCORE</div>}
               {!isSetup && (
@@ -111,19 +91,10 @@ export function ViewDisplay() {
                   <span aria-label={right.name + ' sets won'}>{rightSets}</span>
                 </div>
               )}
-              {!isSetup && state.setScores[0]?.winnerId && (
-                <div className="tv-set-table" aria-label="Set scores">
-                  <div className="tv-table-head"><span>{left.name}</span><span>SET</span><span>{right.name}</span></div>
-                  {state.setScores.map((set) => (
-                    <div className={'tv-table-row ' + (set.set === state.currentSet ? 'current ' : '') + (set.winnerId ? 'winner' : '')} key={set.set}>
-                      <span>{set.teamA}</span><span>{set.set}</span><span>{set.teamB}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-              {matchStatus && <div className="tv-match-status" aria-live="polite">{matchStatus}</div>}
+              {!isSetup && state.setScores[0]?.winnerId && <TvSetTable sets={state.setScores} leftName={left.name} rightName={right.name} currentSet={state.currentSet} animation={animation} />}
+              {matchStatus && <div className={'tv-match-status ' + (animation?.type === 'match-complete' ? 'is-match-complete' : '')} aria-live="polite">{matchStatus}</div>}
             </div>
-            <TvTeam team={right} score={scoreFor(right.id)} hideScore={isSetup} />
+            <TvTeam team={right} score={scoreFor(right.id)} hideScore={isSetup} animation={animation} />
           </div>
           <div className="tv-footer">
             <div className="tv-footer-actions">

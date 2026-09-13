@@ -857,6 +857,223 @@ button:focus-visible, a:focus-visible {
     max-width: clamp(80px, 22vw, 135px);
   }
 }
+
+:root {
+  --motion-fast: 140ms;
+  --motion-ui: 220ms;
+  --motion-score: 320ms;
+  --motion-event: 600ms;
+  --motion-ease: cubic-bezier(.2, .8, .2, 1);
+  --motion-emphasis: cubic-bezier(.16, 1, .3, 1);
+}
+
+/* Live scoreboard motion: state changes remain immediate; motion only adds emphasis. */
+.team-action,
+.team-timeout-button,
+.utility-button,
+.mc-status-primary,
+.mc-status-secondary,
+.mc-end-timeout,
+.mc-end-match {
+  transition-property: background, border-color, color, opacity, transform, box-shadow;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--motion-ease);
+}
+.team-action:active:not(:disabled),
+.team-timeout-button:active:not(:disabled),
+.utility-button:active:not(:disabled),
+.mc-status-primary:active:not(:disabled),
+.mc-status-secondary:active:not(:disabled),
+.mc-end-timeout:active:not(:disabled),
+.mc-end-match:active:not(:disabled) {
+  transform: scale(.975);
+}
+
+.team-panel,
+.tv-team {
+  position: relative;
+}
+.team-panel > :not(.team-panel-motion),
+.tv-team > :not(.tv-team-motion) {
+  position: relative;
+  z-index: 1;
+}
+.team-panel-motion,
+.tv-team-motion {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  inset: 0;
+}
+.team-panel-motion--point-left,
+.team-panel-motion--point-right,
+.team-panel-motion--point-removed,
+.tv-team-motion--point-left,
+.tv-team-motion--point-right,
+.tv-team-motion--point-removed {
+  animation: scoreboard-panel-flash var(--motion-score) var(--motion-ease) both;
+}
+.team-panel-motion--set-complete,
+.team-panel-motion--match-complete,
+.tv-team-motion--set-complete,
+.tv-team-motion--match-complete {
+  border: 2px solid var(--accent-strong);
+  animation: scoreboard-winner-flash var(--motion-event) var(--motion-emphasis) both;
+}
+.team-panel-motion--sides-swapped,
+.tv-team-motion--sides-swapped {
+  animation: scoreboard-side-flash 450ms var(--motion-ease) both;
+}
+.team-panel-motion--timeout-start,
+.team-panel-motion--timeout-end,
+.tv-team-motion--timeout-start,
+.tv-team-motion--timeout-end {
+  animation: scoreboard-timeout-flash 500ms var(--motion-ease) both;
+}
+
+.team-score-number,
+.tv-score {
+  transform-origin: center;
+}
+.team-score-number.is-point-left,
+.team-score-number.is-point-right,
+.tv-score.is-point-left,
+.tv-score.is-point-right {
+  animation: scoreboard-score-pop var(--motion-score) var(--motion-emphasis) both;
+}
+.team-score-number.is-point-removed,
+.tv-score.is-point-removed {
+  animation: scoreboard-score-rewind 220ms var(--motion-ease) both;
+}
+.team-panel.is-sides-swapping,
+.tv-team.is-sides-swapping {
+  animation: scoreboard-side-shift 450ms var(--motion-ease) both;
+}
+.team-panel.is-timeout-changing .team-timeout-count {
+  animation: scoreboard-timeout-count 500ms var(--motion-ease) both;
+}
+.team-panel.is-event-winner,
+.tv-team.is-event-winner {
+  z-index: 2;
+}
+
+.tv-state-line.is-timeout-starting {
+  animation: scoreboard-timeout-enter 500ms var(--motion-emphasis) both;
+}
+.tv-state-line.is-timeout-ending {
+  animation: scoreboard-timeout-exit 260ms var(--motion-ease) both;
+}
+.tv-table-row.is-set-complete {
+  animation: scoreboard-row-highlight 650ms var(--motion-emphasis) both;
+}
+.tv-match-status.is-match-complete {
+  animation: scoreboard-match-status 900ms var(--motion-emphasis) both;
+}
+.control-page .app-header > .header-connection-status {
+  position: absolute;
+  top: 50%;
+  right: clamp(18px, 4vw, 64px);
+  transform: translateY(-50%);
+}
+.is-connection-restored .status-dot {
+  animation: scoreboard-connection-pulse 900ms var(--motion-ease) both;
+}
+.is-connection-lost .status-dot {
+  animation: scoreboard-connection-lost 900ms var(--motion-ease) both;
+}
+
+@keyframes scoreboard-score-pop {
+  0% { opacity: .74; transform: scale(.9); }
+  55% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes scoreboard-score-rewind {
+  0% { opacity: .68; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes scoreboard-panel-flash {
+  0% { opacity: .8; box-shadow: inset 0 0 0 0 rgba(255, 207, 62, 0); }
+  35% { opacity: 1; box-shadow: inset 0 0 0 3px rgba(255, 207, 62, .35); }
+  100% { opacity: 0; box-shadow: inset 0 0 0 0 rgba(255, 207, 62, 0); }
+}
+@keyframes scoreboard-winner-flash {
+  0% { opacity: 0; transform: scale(.985); box-shadow: inset 0 0 0 0 rgba(255, 207, 62, 0); }
+  35% { opacity: 1; transform: scale(1); box-shadow: inset 0 0 0 6px rgba(255, 207, 62, .25); }
+  100% { opacity: 0; transform: scale(1); box-shadow: inset 0 0 0 0 rgba(255, 207, 62, 0); }
+}
+@keyframes scoreboard-side-flash {
+  0% { opacity: .75; transform: translateX(0); }
+  45% { opacity: 1; transform: translateX(5px); }
+  100% { opacity: 0; transform: translateX(0); }
+}
+@keyframes scoreboard-side-shift {
+  0% { transform: translateX(0); }
+  45% { transform: translateX(8px); }
+  100% { transform: translateX(0); }
+}
+@keyframes scoreboard-timeout-flash {
+  0% { opacity: 0; }
+  30% { opacity: 1; box-shadow: inset 0 0 0 3px rgba(255, 207, 62, .3); }
+  100% { opacity: 0; box-shadow: inset 0 0 0 0 rgba(255, 207, 62, 0); }
+}
+@keyframes scoreboard-timeout-count {
+  0% { transform: scale(.9); color: var(--text); }
+  55% { transform: scale(1.14); color: var(--accent-strong); }
+  100% { transform: scale(1); color: var(--accent-strong); }
+}
+@keyframes scoreboard-timeout-enter {
+  0% { opacity: 0; transform: translateY(-10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes scoreboard-timeout-exit {
+  0% { opacity: 1; }
+  100% { opacity: .65; }
+}
+@keyframes scoreboard-row-highlight {
+  0% { background: rgba(255, 207, 62, .35); }
+  100% { background: transparent; }
+}
+@keyframes scoreboard-match-status {
+  0% { opacity: 0; transform: scale(.96); }
+  55% { opacity: 1; transform: scale(1.02); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes scoreboard-connection-pulse {
+  0% { transform: scale(.75); box-shadow: 0 0 0 0 rgba(30, 138, 73, .6); }
+  55% { transform: scale(1.25); box-shadow: 0 0 0 7px rgba(30, 138, 73, 0); }
+  100% { transform: scale(1); }
+}
+@keyframes scoreboard-connection-lost {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .team-action:active:not(:disabled),
+  .team-timeout-button:active:not(:disabled),
+  .utility-button:active:not(:disabled),
+  .mc-status-primary:active:not(:disabled),
+  .mc-status-secondary:active:not(:disabled),
+  .mc-end-timeout:active:not(:disabled),
+  .mc-end-match:active:not(:disabled) {
+    transform: none;
+  }
+  .team-panel-motion,
+  .tv-team-motion,
+  .team-score-number,
+  .tv-score,
+  .team-panel,
+  .tv-team,
+  .tv-state-line,
+  .tv-table-row,
+  .tv-match-status,
+  .is-connection-restored .status-dot,
+  .is-connection-lost .status-dot {
+    animation: none !important;
+    transition: none !important;
+  }
+}
 .tv-main {
   position: relative;
   z-index: 1;

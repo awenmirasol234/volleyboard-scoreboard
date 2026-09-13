@@ -1,5 +1,5 @@
 import type { MatchAction, MatchRecord, Team } from '@volley/shared';
-import { api } from './api.client';
+import { api } from '../../../services/api.client';
 
 export const fetchTeams = () => api<Team[]>('/api/teams');
 

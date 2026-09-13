@@ -87,11 +87,13 @@ volleyball_scoreboard/
         ├── features/view/hooks/useFullscreen.ts
         ├── features/view/hooks/useActiveMatchPolling.ts
         ├── features/setup/components/SetupView.tsx       # team picker + createMatch
-        ├── hooks/useLiveMatch.ts                         # WebSocket client with reconnect
-        ├── services/match.api.ts                         # fetchTeams, fetchActiveMatch, createMatch, sendAction, endMatch, abortMatch
+        ├── features/match/                                # match API, WebSocket, animation, and sound orchestration
+        │   ├── services/match.api.ts
+        │   ├── hooks/useLiveMatch.ts / useMatchAnimation.ts / useMatchSounds.ts
+        │   └── index.ts
         ├── services/api.client.ts
-        ├── components/Brand.tsx / brand/* / SetupView.tsx / Scoreboard.tsx
-        └── pages/LiveControl.tsx / ViewDisplay.tsx       # legacy re-exports
+        ├── components/brand/                            # EventBrand, Header, StatusPill, TeamLogo
+        └── services/                                    # API transport and sound engine infrastructure
 ```
 
 ---
@@ -243,7 +245,7 @@ Toolbar and footer hint: `KEYS A LEFT L RIGHT SHIFT REMOVE Z UNDO`.
 
 ### UI Controls (Button → Action)
 
-All actions are sent via `POST /api/matches/:id/actions` (`services/match.api.ts` → `sendAction`) and validated in `shared/src/domain/scoring.ts` → `applyAction`. Errors surface as inline alerts.
+All actions are sent via `POST /api/matches/:id/actions` (`features/match/services/match.api.ts` → `sendAction`) and validated in `shared/src/domain/scoring.ts` → `applyAction`. Errors surface as inline alerts.
 
 | Button / Trigger | `MatchAction` | When Available |
 | :--- | :--- | :--- |
@@ -317,14 +319,14 @@ Laptop (Operator)                         TV / Projector / Phone (Audience)
         └───────────┘
 ```
 
-- **Controller** (`frontend/src/features/control/pages/LiveControl.tsx`) is stateful: creates matches, sends every `MatchAction`, shows `connected`/`error`, and generates the TV URL (`window.location.origin + '/view'`). Also exposed via `frontend/src/pages/LiveControl.tsx` re-export.
+- **Controller** (`frontend/src/features/control/pages/LiveControl.tsx`) is stateful: creates matches, sends every `MatchAction`, shows `connected`/`error`, and generates the TV URL (`window.location.origin + '/view'`).
 - **TV** (`frontend/src/features/view/pages/ViewDisplay.tsx`) is stateless/read-only: connects with `useLiveMatch(null, onMatch, onStatus)` and falls back to `useActiveMatchPolling` + `fetchTeams`. No mutation UI; optional fullscreen.
 - **Dev proxy / Prod static** — in dev, Vite (`vite.config.ts`) forwards `/api`, `/ws` (websocket), and `/logos` to `localhost:3000`. In production, `backend/src/plugins/static.ts` serves `frontend/dist` at `/` and `logos` at `/logos/`, with an SPA fallback that preserves `/api` and `/ws`.
 
 ### WebSocket Live Sync
 
 - **Server** — `GET /ws` (websocket) via `createWsHandler(db)` (`backend/src/ws/handler.ts`). Optional `?matchId=` query filters to a single match. On connect it sends `{ type: "MATCH_STATE", match }`; every `POST /api/matches/:id/actions` calls `broadcast(match)` (`backend/src/ws/broadcast.ts` → `viewers` set) so all subscribers receive the new state.
-- **Client** — `frontend/src/hooks/useLiveMatch.ts` opens `ws(s)://host/ws[?matchId=]` and dispatches `MATCH_STATE`. Reconnect logic: exponential backoff `min(10000, 1000 * 2^attempt + jitter)`, reset on `open`, re-trigger on `online`/`visibilitychange`, explicit close on unmount.
+- **Client** — `frontend/src/features/match/hooks/useLiveMatch.ts` opens `ws(s)://host/ws[?matchId=]` and dispatches `MATCH_STATE`. Reconnect logic: exponential backoff `min(10000, 1000 * 2^attempt + jitter)`, reset on `open`, re-trigger on `online`/`visibilitychange`, explicit close on unmount.
 - **Versioning** — `MatchState.version` increments per action; controller uses it to drive the `connected` heartbeat timeout.
 
 ---

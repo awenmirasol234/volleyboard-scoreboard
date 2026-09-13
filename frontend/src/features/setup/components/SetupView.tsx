@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { MatchRecord, Team } from '@volley/shared';
-import { createMatch } from '../../../services/match.api';
+import { createMatch } from '../../match';
 import { TeamLogo } from '../../../components/brand';
 
 function TeamOption({ team, selected, onClick }: { team: Team; selected: boolean; onClick: () => void }) {
