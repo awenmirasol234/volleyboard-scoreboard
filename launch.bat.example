@@ -1,5 +1,0 @@
-@echo off
-set PROJECT_PATH=C:\volleyball_scoreboard
-cd /d %PROJECT_PATH%
-node scripts\orchestrator.js
-pause
