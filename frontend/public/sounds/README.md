@@ -2,7 +2,7 @@
 
 Template-ready P0-P1 sound effects for the volleyball scoreboard. Drop mp3 files here — no code changes needed. Served at `/sounds/<filename>` in both dev (Vite `public/`) and prod (Fastify serves `frontend/dist`). Missing files are ignored gracefully (no throw, `console.warn` at most).
 
-## Expected files (8 total)
+## Expected files (10 total)
 
 All referenced as `/sounds/<filename>` via `frontend/src/services/sound.ts`. No build-time import — just place files here and reload.
 
@@ -22,7 +22,13 @@ All referenced as `/sounds/<filename>` via `frontend/src/services/sound.ts`. No 
 | `next-set.mp3` | `NEXT_SET` | `status` `set-break` → `live` (`NEXT_SET` action) |
 | `undo.mp3` | `UNDO` / `REMOVE_POINT` | `REMOVE_POINT` or `UNDO` — `lastAction` is `Point removed` / `Last action undone` or score delta negative |
 
-> Duane: just drop the 8 mp3s above into this folder (keep exact filenames, lower-kebab). Code does `new Audio('/sounds/point.mp3').play()` etc. through a central `sound.ts` manager that preloads `Audio` objects, handles autoplay unlock on first user gesture (any click / `START MATCH` / `CurtainIntro`), debounces overlapping playback (~120 ms), and supports mute toggle via `localStorage` (`volley:sound-muted`).
+### P2 — TV curtain intro
+| File | Event | Trigger |
+|------|-------|---------|
+| `curtain-open.mp3` | Curtain opens | The TV intro begins opening after its hold delay |
+| `curtain-close.mp3` | Curtain closes | The TV intro disappears after the opening animation |
+
+> Drop the 10 default mp3s above into this folder (keep exact filenames, lower-kebab). Code uses a central `sound.ts` manager that preloads `Audio` objects, handles autoplay unlock on first user gesture, debounces overlapping playback (~120 ms), and supports independent controller/TV mute keys.
 
 ## Mute & persistence
 
@@ -60,7 +66,7 @@ localStorage.getItem('volley:sound-muted'); // 'true' | 'false' | null
 ## Notes
 
 - Do **not** commit actual mp3s (template only; `.gitkeep` kept for empty folder).
-- No backend/database changes; frontend-only.
+- Uploaded custom sounds are stored by the backend under `database/sounds/`.
 - Vite serves `frontend/public` at `/` in dev — no proxy needed for `/sounds`.
 - Backend serves built frontend at `/` in prod — `/sounds/*` is static from `frontend/dist`.
 - All `Audio.play()` rejections are caught; missing files just warn.

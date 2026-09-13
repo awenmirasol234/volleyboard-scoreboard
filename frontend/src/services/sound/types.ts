@@ -12,4 +12,6 @@ export const SOUND_FILES: Record<SoundId, string> = {
   'match-start': '/sounds/match-start.mp3',
   'next-set': '/sounds/next-set.mp3',
   'undo': '/sounds/undo.mp3',
+  'curtain-open': '/sounds/curtain-open.mp3',
+  'curtain-close': '/sounds/curtain-close.mp3',
 };
