@@ -2,7 +2,7 @@ import type { Team } from '@volley/shared';
 import { TeamLogo } from '../../../components/brand';
 import type { MatchAnimationEvent } from '../../match';
 
-export function TvTeam({ team, score, hideScore, winner = false, animation }: { team: Team; score: number; hideScore?: boolean; winner?: boolean; animation?: MatchAnimationEvent | null }) {
+export function TvTeam({ team, score, hideScore, animation }: { team: Team; score: number; hideScore?: boolean; animation?: MatchAnimationEvent | null }) {
   const isPointAnimation = animation?.type === 'point-left' || animation?.type === 'point-right' || animation?.type === 'point-removed';
   const isTeamAnimation = isPointAnimation && animation.teamId === team.id;
   const isWinnerAnimation = (animation?.type === 'set-complete' || animation?.type === 'match-complete') && animation.teamId === team.id;
@@ -10,7 +10,6 @@ export function TvTeam({ team, score, hideScore, winner = false, animation }: { 
   const showMotionOverlay = isTeamAnimation || isWinnerAnimation || isSideSwapAnimation;
   const className = [
     'tv-team',
-    winner ? 'is-match-winner' : '',
     isTeamAnimation ? 'is-score-changing' : '',
     isWinnerAnimation ? 'is-event-winner' : '',
     isSideSwapAnimation ? 'is-sides-swapping' : '',

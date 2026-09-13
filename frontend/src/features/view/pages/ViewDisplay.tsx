@@ -33,13 +33,8 @@ export function ViewDisplay() {
   
   const activeMatchId = match?.id ?? null;
   if (activeMatchId && activeMatchId !== curtainKey) setCurtainKey(activeMatchId);
-  const hasCompletedWinner = Boolean(
-    match?.state.status === 'completed' &&
-    match.state.winnerId &&
-    teams.some((item) => item.id === match.state.winnerId),
-  );
 
-  if (!match || teams.length < 2 || (match.state.status === 'completed' && !hasCompletedWinner)) {
+  if (!match || teams.length < 2 || match.state.status === 'completed') {
     return (
       <>
         <CurtainIntro key={curtainKey} />
@@ -69,7 +64,6 @@ export function ViewDisplay() {
   const setsFor = (id: string) => state.setsWon[id] ?? 0;
   const leftSets = setsFor(left.id);
   const rightSets = setsFor(right.id);
-  const winner = state.winnerId ? team(state.winnerId) : undefined;
   const isSetup = state.status === 'setup';
   const matchStatus = state.status === 'completed'
     ? 'MATCH COMPLETE'
@@ -89,7 +83,7 @@ export function ViewDisplay() {
         <main className="tv-main">
           {state.activeTimeoutTeamId && <div key={animation?.type === 'timeout-start' ? animation.key : 'timeout'} className={'tv-state-line ' + (animation?.type === 'timeout-start' ? 'is-timeout-starting' : animation?.type === 'timeout-end' ? 'is-timeout-ending' : '')}><span>TIMEOUT IN PROGRESS</span><span>{team(state.activeTimeoutTeamId)?.name}</span></div>}
           <div className="tv-score-grid">
-            <TvTeam team={left} score={scoreFor(left.id)} hideScore={isSetup} winner={state.status === 'completed' && state.winnerId === left.id} animation={animation} />
+            <TvTeam team={left} score={scoreFor(left.id)} hideScore={isSetup} animation={animation} />
             <div className="tv-center">
               {isSetup && <div className="tv-vs" aria-label="Versus">VS.</div>}
               {!isSetup && <div className="tv-score-title">MATCH SCORE</div>}
@@ -102,14 +96,8 @@ export function ViewDisplay() {
               )}
               {!isSetup && state.setScores[0]?.winnerId && <TvSetTable sets={state.setScores} leftName={left.name} rightName={right.name} currentSet={state.currentSet} animation={animation} />}
               {matchStatus && <div className={'tv-match-status ' + (animation?.type === 'match-complete' ? 'is-match-complete' : '')} aria-live="polite">{matchStatus}</div>}
-              {state.status === 'completed' && winner && (
-                <div className={'tv-match-winner ' + (animation?.type === 'match-complete' ? 'is-match-complete' : '')} aria-live="polite">
-                  <span>WINNER</span>
-                  <strong>{winner.name}</strong>
-                </div>
-              )}
             </div>
-            <TvTeam team={right} score={scoreFor(right.id)} hideScore={isSetup} winner={state.status === 'completed' && state.winnerId === right.id} animation={animation} />
+            <TvTeam team={right} score={scoreFor(right.id)} hideScore={isSetup} animation={animation} />
           </div>
           <div className="tv-footer">
             <div className="tv-footer-actions">
