@@ -51,7 +51,7 @@ export function ScorePanel({
   ].filter(Boolean).join(' ');
 
   return (
-    <article className={panelClassName} style={{ '--team-accent': 'var(--accent)' } as CSSProperties}>
+    <article className={panelClassName} style={{ '--team-accent': 'var(--neon)' } as CSSProperties}>
       {showMotionOverlay && animation && <span key={animation.key} className={'team-panel-motion team-panel-motion--' + animation.type} aria-hidden="true" />}
       <header className="team-panel-head">
         <div className="team-panel-logo">

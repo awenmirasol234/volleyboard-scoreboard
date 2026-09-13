@@ -94,11 +94,6 @@ export function ViewDisplay() {
                 </div>
               )}
               {!isSetup && state.setScores[0]?.winnerId && <TvSetTable sets={state.setScores} leftName={left.name} rightName={right.name} currentSet={state.currentSet} animation={animation} />}
-              {!isSetup && (
-                <div className="tv-rules" aria-label="Match rules">
-                  BEST OF {config.bestOf} <span aria-hidden="true">•</span> FIRST TO {config.pointsToWin} <span aria-hidden="true">•</span> FINAL SET {config.finalSetPoints} <span aria-hidden="true">•</span> {config.timeoutsPerSet} TIMEOUTS
-                </div>
-              )}
               {matchStatus && <div className={'tv-match-status ' + (animation?.type === 'match-complete' ? 'is-match-complete' : '')} aria-live="polite">{matchStatus}</div>}
             </div>
             <TvTeam team={right} score={scoreFor(right.id)} hideScore={isSetup} animation={animation} />

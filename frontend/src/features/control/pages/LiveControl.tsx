@@ -131,11 +131,6 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
           <section className="match-console" aria-label="Match controls">
             <div className="mc-set">
               <span>SET <strong>{state.currentSet}</strong></span>
-              <span className="mc-best">BEST OF {config.bestOf}</span>
-            </div>
-
-            <div className="mc-config" aria-label="Match rules">
-              FIRST TO {config.pointsToWin} <span aria-hidden="true">•</span> FINAL SET {config.finalSetPoints} <span aria-hidden="true">•</span> WIN BY {config.winBy} <span aria-hidden="true">•</span> {config.timeoutsPerSet} TIMEOUTS
             </div>
 
             <div className="mc-series" aria-label={'Sets won ' + setsFor(left.id) + ' to ' + setsFor(right.id)}>
