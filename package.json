@@ -10,7 +10,9 @@
     "dev": "npm run build --workspace shared && concurrently -k \"npm run dev --workspace backend\" \"npm run dev --workspace frontend\"",
     "build": "npm run build --workspace shared && npm run build --workspace backend && npm run build --workspace frontend",
     "start": "npm run start --workspace backend",
-    "test": "npm run test --workspace shared && npm run test --workspace backend"
+    "test": "npm run test --workspace shared && npm run test --workspace backend",
+    "launch": "node launch.js",
+    "preflight": "node launch.js --no-start --skip-build"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"
