@@ -110,13 +110,20 @@ function runStart(noStart) {
   let finalizing = false;
   let forceTimer = null;
   let input = null;
+  let keypressHandler = null;
+  let typedCommand = '';
 
   function closeInput() {
     if (input) {
       input.close();
       input = null;
     }
-    if (process.stdin.isTTY) process.stdin.pause();
+    if (keypressHandler) {
+      process.stdin.removeListener('keypress', keypressHandler);
+      keypressHandler = null;
+    }
+    if (process.stdin.isTTY && process.stdin.isRaw) process.stdin.setRawMode(false);
+    process.stdin.pause();
   }
 
   function freePort() {
@@ -160,10 +167,41 @@ function runStart(noStart) {
     }
   };
 
-  input = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: Boolean(process.stdin.isTTY) });
-  input.on('line', (line) => {
-    if (line.trim().toLowerCase() === 'stop') shutdown('stop');
-  });
+  if (process.stdin.isTTY && process.stdin.setRawMode) {
+    readline.emitKeypressEvents(process.stdin);
+    process.stdin.setRawMode(true);
+    process.stdin.resume();
+    keypressHandler = (sequence, key = {}) => {
+      if (key.ctrl && key.name === 'c') {
+        process.stdout.write('\n');
+        shutdown('ctrl+c');
+        return;
+      }
+      if (key.name === 'return' || key.name === 'enter') {
+        process.stdout.write('\n');
+        if (typedCommand.trim().toLowerCase() === 'stop') shutdown('stop');
+        typedCommand = '';
+        return;
+      }
+      if (key.name === 'backspace') {
+        if (typedCommand) {
+          typedCommand = typedCommand.slice(0, -1);
+          process.stdout.write('\b \b');
+        }
+        return;
+      }
+      if (sequence && !key.ctrl && !key.meta) {
+        typedCommand += sequence;
+        process.stdout.write(sequence);
+      }
+    };
+    process.stdin.on('keypress', keypressHandler);
+  } else {
+    input = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: false });
+    input.on('line', (line) => {
+      if (line.trim().toLowerCase() === 'stop') shutdown('stop');
+    });
+  }
 
   const localPort = Number(port) || 3000;
   void waitForPort(localPort, () => shutdownStarted).then((ready) => {
