@@ -1,31 +1,5 @@
 ﻿@echo off
-REM Volleyball Scoreboard - LAN launcher (Desktop .bat example)
-REM Copy this file to your Desktop as Launch-Volleyball.bat and double-click
-REM Requires Node.js 24+ and npm 10+
-
-REM --- Change to project root (edit this path if your repo is elsewhere) ---
 cd /d C:\Dev\volleyball_scoreboard
-if errorlevel 1 (
-  echo [FAIL] Could not cd to C:\Dev\volleyball_scoreboard - edit launch.bat.example path
-  pause
-  exit /b 1
-)
-
-REM --- Optional: custom port when 3000 in use ---
-REM set PORT=4000
-REM set HOST=0.0.0.0
-REM set NODE_ENV=production
-
-echo Starting Volleyball Scoreboard...
-echo Controller: http://localhost:%PORT%/control
-echo TV: http://localhost:%PORT%/view
-echo.
-
-REM --- Canonical: checks -> build -> start ---
 node scripts\orchestrator.js
-
-REM --- Keep window open ---
-echo.
-echo Preflight complete - press any key to close
 pause
 
