@@ -40,7 +40,7 @@ function runStart(noStart) {
   writeSection('Opening the scoreboard');
   console.log(`${GREEN}Controller: http://localhost:${port}/control${RESET}`);
   const lanIp = networkAddress();
-  console.log(`${GREEN}TV display:  http://${lanIp || 'localhost'}:${port}/view${RESET}`);
+  console.log(`${GREEN}TV display: http://${lanIp || 'localhost'}:${port}/view${RESET}`);
   console.log('');
 
   try {
