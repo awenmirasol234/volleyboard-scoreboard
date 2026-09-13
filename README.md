@@ -485,7 +485,7 @@ npm run test --workspace backend
 3. **Same network** — controller laptop and TV/phone must join the **same Wi-Fi or wired LAN**. No internet needed; `0.0.0.0` serves over the local interface.
 4. **TV setup** — open `http://<LAN_IP>:3000/view` on the TV browser; press **FULL SCREEN ⛶** for kiosk mode. Keep the controller on `http://<LAN_IP>:3000/control` (not `localhost`) if the TV and laptop are different machines.
 5. **Docker is simplest for events** — `docker compose up --build` guarantees the built frontend, correct `DATABASE_PATH`, and restart policy. Copy the `database/` folder between events to carry history.
-6. **Logos** — place PNGs in `logos/` (e.g., `logos/ctu.png`, `logos/palagsing.png`); they are served at `/logos/*` in both dev (proxied) and prod (static).
+6. **Logos** — team PNGs live in `logos/teams/` (e.g., `logos/teams/palagsing.png`) and event PNGs in `logos/events/` (e.g., `logos/events/ctu.png`, `logos/events/daugsaulog.png`); they are served at `/logos/*` in both dev (proxied) and prod (static).
 
 ---
 

@@ -26,7 +26,8 @@ export function createDatabase(filePath: string): DatabaseSync {
         created_at TEXT NOT NULL
       );
     `);
-  const insert = db.prepare('INSERT OR IGNORE INTO teams (id, name, logo) VALUES (@id, @name, @logo)');
-  TEAM_SEED.forEach((team) => insert.run({ id: team.id, name: team.name, logo: team.logo }));
+  const upsert = db.prepare('INSERT INTO teams (id, name, logo) VALUES (@id, @name, @logo) ON CONFLICT(id) DO UPDATE SET name = excluded.name, logo = excluded.logo');
+  TEAM_SEED.forEach((team) => upsert.run({ id: team.id, name: team.name, logo: team.logo }));
+  db.exec(`UPDATE teams SET logo = '/logos/teams/' || substr(logo, 8) WHERE logo LIKE '/logos/%.png' AND logo NOT LIKE '/logos/%/%'`);
   return db;
 }
