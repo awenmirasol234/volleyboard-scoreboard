@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyAction, beginMatch, createInitialState } from './scoring.js';
+import { applyAction, beginMatch, createInitialState } from './domain/scoring.js';
 
 const live = () => beginMatch(createInitialState('test', 'a', 'b'));
 

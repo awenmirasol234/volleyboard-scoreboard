@@ -1,26 +1,26 @@
 import { randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { createInitialState, type MatchAction, type MatchRecord, type MatchState } from '@volley/shared';
-import { findRow, getActiveMatch, getMatch } from '../repositories/match.repository.js';
-import { listTeams } from '../repositories/team.repository.js';
+import { MatchRepository } from '../repositories/match.repository.js';
+import { TeamRepository } from '../repositories/team.repository.js';
 
 export class MatchService {
-  constructor(private readonly db: DatabaseSync) {}
+  constructor(private readonly db: DatabaseSync, private readonly matchRepo: MatchRepository, private readonly teamRepo: TeamRepository) {}
 
   createMatch(teamAId: string, teamBId: string): MatchRecord {
     if (teamAId === teamBId) throw new Error('Choose two different teams');
-    if (!listTeams(this.db).some((team) => team.id === teamAId) || !listTeams(this.db).some((team) => team.id === teamBId)) throw new Error('Unknown team');
-    if (getActiveMatch(this.db)) throw new Error('An active match already exists');
+    if (!this.teamRepo.listTeams().some((team) => team.id === teamAId) || !this.teamRepo.listTeams().some((team) => team.id === teamBId)) throw new Error('Unknown team');
+    if (this.matchRepo.getActiveMatch()) throw new Error('An active match already exists');
     const id = randomUUID();
     const now = new Date().toISOString();
     const state = createInitialState(id, teamAId, teamBId);
     this.db.prepare(`INSERT INTO matches (id, team_a_id, team_b_id, state_json, undo_json, created_at)
       VALUES (?, ?, ?, ?, ?, ?)`).run(id, teamAId, teamBId, JSON.stringify(state), '[]', now);
-    return getMatch(this.db, id)!;
+    return this.matchRepo.getMatch(id)!;
   }
 
   saveAction(id: string, action: MatchAction, state: MatchState, previousState: MatchState, canUndo = true): MatchRecord {
-    const row = findRow(this.db, id);
+    const row = this.matchRepo.findRow(id);
     if (!row) throw new Error('Match not found');
     const undo = JSON.parse(row.undo_json) as MatchState[];
     if (canUndo) undo.push(previousState);
@@ -29,11 +29,11 @@ export class MatchService {
       .run(JSON.stringify(state), JSON.stringify(undo), completedAt, id);
     this.db.prepare('INSERT INTO match_events (match_id, action_type, payload_json, created_at) VALUES (?, ?, ?, ?)')
       .run(id, action.type, JSON.stringify(action), new Date().toISOString());
-    return getMatch(this.db, id)!;
+    return this.matchRepo.getMatch(id)!;
   }
 
   undo(id: string): MatchRecord {
-    const row = findRow(this.db, id);
+    const row = this.matchRepo.findRow(id);
     if (!row) throw new Error('Match not found');
     const undo = JSON.parse(row.undo_json) as MatchState[];
     const previousState = undo.pop();
@@ -43,14 +43,14 @@ export class MatchService {
       .run(JSON.stringify(state), JSON.stringify(undo), id);
     this.db.prepare('INSERT INTO match_events (match_id, action_type, payload_json, created_at) VALUES (?, ?, ?, ?)')
       .run(id, 'UNDO', '{}', new Date().toISOString());
-    return getMatch(this.db, id)!;
+    return this.matchRepo.getMatch(id)!;
   }
 
   abortMatch(id: string): MatchRecord {
-    const row = findRow(this.db, id);
+    const row = this.matchRepo.findRow(id);
     if (!row) throw new Error('Match not found');
     const state = JSON.parse(row.state_json) as MatchState;
-    if (state.status === 'completed') return getMatch(this.db, id)!;
+    if (state.status === 'completed') return this.matchRepo.getMatch(id)!;
     const next: MatchState = {
       ...state,
       status: 'completed',
@@ -66,6 +66,6 @@ export class MatchService {
       .run(JSON.stringify(next), JSON.stringify(undo), completedAt, id);
     this.db.prepare('INSERT INTO match_events (match_id, action_type, payload_json, created_at) VALUES (?, ?, ?, ?)')
       .run(id, 'ABORT_MATCH', JSON.stringify({ type: 'END_MATCH' }), new Date().toISOString());
-    return getMatch(this.db, id)!;
+    return this.matchRepo.getMatch(id)!;
   }
 }

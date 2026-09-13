@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { Team } from '@volley/shared';
-import { TeamLogo } from '../../../components/Brand';
+import { TeamLogo } from '../../../components/brand';
 
 export function ScorePanel({
   team,

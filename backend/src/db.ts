@@ -16,7 +16,7 @@ export class ScoreboardDb {
     this.db = createDatabase(filePath);
     this.teamRepo = new TeamRepository(this.db);
     this.matchRepo = new MatchRepository(this.db);
-    this.matchService = new MatchService(this.db);
+    this.matchService = new MatchService(this.db, this.matchRepo, this.teamRepo);
   }
 
   close() { this.db.close(); }
@@ -57,8 +57,3 @@ export class ScoreboardDb {
     return this.matchService.abortMatch(id);
   }
 }
-
-export * from './db/connection.js';
-export * from './repositories/team.repository.js';
-export * from './repositories/match.repository.js';
-export * from './services/match.service.js';

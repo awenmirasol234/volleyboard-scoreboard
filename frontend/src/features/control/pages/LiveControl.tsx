@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { MatchAction, MatchRecord, Team } from '@volley/shared';
 import { abortMatch, deleteMatch, endMatch, sendAction } from '../../../services/match.api';
 import { useLiveMatch } from '../../../hooks/useLiveMatch';
-import { Header } from '../../../components/Brand';
+import { Header } from '../../../components/brand';
 import { ScorePanel } from '../components/ScorePanel';
 import { useControlKeyboard } from '../hooks/useControlKeyboard';
 

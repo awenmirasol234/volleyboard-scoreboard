@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { MatchRecord, Team } from '@volley/shared';
 import { fetchTeams } from '../../../services/match.api';
 import { useLiveMatch } from '../../../hooks/useLiveMatch';
-import { StatusPill, TeamLogo } from '../../../components/Brand';
+import { StatusPill, TeamLogo } from '../../../components/brand';
 import { useFullscreen } from '../hooks/useFullscreen';
 import { useActiveMatchPolling } from '../hooks/useActiveMatchPolling';
 import { CurtainIntro } from '../components/CurtainIntro';

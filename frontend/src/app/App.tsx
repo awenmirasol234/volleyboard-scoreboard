@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { MatchRecord, Team } from '@volley/shared';
 import { loadInitialData } from '../services/match.api';
-import { Header } from '../components/Brand';
+import { Header } from '../components/brand';
 import { SetupView } from '../features/setup/components/SetupView';
 import { LiveControl } from '../features/control/pages/LiveControl';
 import { ViewDisplay } from '../features/view/pages/ViewDisplay';
