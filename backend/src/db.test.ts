@@ -19,3 +19,16 @@ test('restores the previous state with undo', () => {
   assert.equal(db.undo(match.id).state.setScores[0].teamA, 0);
   db.close();
 });
+
+test('aborting a completed match clears its winner for the waiting display', () => {
+  const db = createScoreboardDb(':memory:');
+  const match = db.createMatch('palagsing', 'sakol');
+  const completed = { ...match.state, status: 'completed' as const, winnerId: 'palagsing', version: 1 };
+  db.saveAction(match.id, { type: 'END_MATCH' }, completed, match.state);
+
+  const cleared = db.abortMatch(match.id);
+
+  assert.equal(cleared.state.status, 'completed');
+  assert.equal(cleared.state.winnerId, undefined);
+  db.close();
+});

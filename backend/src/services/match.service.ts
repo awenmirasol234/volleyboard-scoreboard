@@ -53,7 +53,6 @@ export class MatchService {
     if (!row) throw new Error('Match not found');
     const raw = JSON.parse(row.state_json) as MatchState;
     const state = hydrateState(raw);
-    if (state.status === 'completed') return this.matchRepo.getMatch(id)!;
     const next: MatchState = {
       ...state,
       status: 'completed',
@@ -62,6 +61,7 @@ export class MatchService {
       version: state.version + 1,
       lastAction: 'Match aborted',
     };
+    if (state.status === 'completed' && !state.winnerId) return this.matchRepo.getMatch(id)!;
     const undo = (JSON.parse(row.undo_json) as MatchState[]).map(hydrateState);
     undo.push(state);
     const completedAt = new Date().toISOString();

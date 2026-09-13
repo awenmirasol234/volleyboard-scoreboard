@@ -44,7 +44,16 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
 
   const handleExit = useCallback(async () => {
     if (!window.confirm('Exit to setup? The match will be ended and the TV will return to waiting.')) return;
-    if (state.status === 'completed') { if (onNewMatch) onNewMatch(); else window.location.reload(); return; }
+    if (state.status === 'completed') {
+      setError('');
+      try {
+        await abortMatch(match.id);
+      } catch {
+        try { await deleteMatch(match.id); } catch {}
+      }
+      if (onNewMatch) onNewMatch(); else window.location.reload();
+      return;
+    }
     setError('');
     try {
       await endMatch(match.id);

@@ -228,6 +228,18 @@
 .tv-team.is-event-winner {
   z-index: 2;
 }
+.tv-team.is-match-winner {
+  z-index: 2;
+  padding: clamp(14px, 1.8vw, 28px) clamp(10px, 1.4vw, 22px);
+  border: 2px solid var(--accent-strong);
+  border-radius: 8px;
+  background: rgba(224, 184, 46, .1);
+  box-shadow: 0 0 0 5px rgba(224, 184, 46, .1), 0 0 34px rgba(224, 184, 46, .18);
+}
+.tv-team.is-match-winner .tv-team-heading h2,
+.tv-team.is-match-winner .tv-score {
+  color: var(--accent-strong);
+}
 
 .tv-state-line.is-timeout-starting {
   animation: scoreboard-timeout-enter 500ms var(--motion-emphasis) both;
@@ -239,6 +251,34 @@
   animation: scoreboard-row-highlight 650ms var(--motion-emphasis) both;
 }
 .tv-match-status.is-match-complete {
+  animation: scoreboard-match-status 900ms var(--motion-emphasis) both;
+}
+.tv-match-winner {
+  display: grid;
+  gap: 4px;
+  width: min(100%, 620px);
+  margin: 10px auto 0;
+  border: 2px solid var(--neon);
+  background: rgba(21, 128, 61, .18);
+  color: var(--arena-text);
+  padding: 10px 15px 12px;
+  font-family: var(--font-display);
+  text-align: center;
+  text-transform: uppercase;
+}
+.tv-match-winner span {
+  color: var(--neon-bright);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: .18em;
+}
+.tv-match-winner strong {
+  font-size: clamp(24px, 3vw, 42px);
+  font-weight: 900;
+  letter-spacing: .04em;
+  line-height: 1;
+}
+.tv-match-winner.is-match-complete {
   animation: scoreboard-match-status 900ms var(--motion-emphasis) both;
 }
 .control-page .app-header > .header-connection-status {
