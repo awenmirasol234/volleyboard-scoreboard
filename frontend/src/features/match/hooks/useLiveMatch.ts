@@ -17,6 +17,7 @@ export function useLiveMatch(
 
   useEffect(() => {
     closedManuallyRef.current = false;
+    attemptRef.current = 0;
 
     const clearTimer = () => {
       if (timerRef.current !== null) {
@@ -26,37 +27,53 @@ export function useLiveMatch(
     };
 
     const scheduleReconnect = () => {
-      if (closedManuallyRef.current) return;
+      if (closedManuallyRef.current || timerRef.current !== null) return;
       const jitter = Math.random() * 500;
       const delay = Math.min(10000, 1000 * Math.pow(2, attemptRef.current) + jitter);
       attemptRef.current += 1;
-      clearTimer();
-      timerRef.current = window.setTimeout(() => connect(), delay);
+      timerRef.current = window.setTimeout(() => {
+        timerRef.current = null;
+        connect();
+      }, delay);
     };
 
     const connect = () => {
       if (closedManuallyRef.current) return;
+      const currentSocket = socketRef.current;
+      if (currentSocket) {
+        if (currentSocket.readyState === WebSocket.OPEN || currentSocket.readyState === WebSocket.CONNECTING) return;
+        if (currentSocket.readyState === WebSocket.CLOSING) return;
+        socketRef.current = null;
+      }
+
+      clearTimer();
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
       const query = match ? `matchId=${encodeURIComponent(match.id)}` : '';
       const socket = new WebSocket(`${protocol}//${window.location.host}/ws${query ? `?${query}` : ''}`);
       socketRef.current = socket;
+      const isCurrentSocket = () => socketRef.current === socket && !closedManuallyRef.current;
 
       socket.onopen = () => {
+        if (!isCurrentSocket()) return;
         attemptRef.current = 0;
         clearTimer();
         onStatusRef.current?.(true);
       };
 
       socket.onmessage = (event) => {
+        if (!isCurrentSocket()) return;
         try {
-          const message = JSON.parse(event.data as string) as { type: string; match: MatchRecord };
-          if (message.type === 'MATCH_STATE') onMatchRef.current?.(message.match);
+          const message = JSON.parse(event.data as string) as { type?: string; match?: MatchRecord };
+          if (message.type !== 'MATCH_STATE' || !message.match) return;
+          if (match && message.match.id !== match.id) return;
+          onMatchRef.current?.(message.match);
         } catch {
           // Ignore malformed messages and let the connection continue.
         }
       };
 
       socket.onerror = () => {
+        if (!isCurrentSocket()) return;
         onStatusRef.current?.(false);
         try {
           socket.close();
@@ -66,6 +83,8 @@ export function useLiveMatch(
       };
 
       socket.onclose = () => {
+        if (socketRef.current !== socket) return;
+        socketRef.current = null;
         onStatusRef.current?.(false);
         if (!closedManuallyRef.current) scheduleReconnect();
       };
@@ -74,14 +93,19 @@ export function useLiveMatch(
     connect();
 
     const handleOnline = () => {
+      if (closedManuallyRef.current) return;
       clearTimer();
       attemptRef.current = 0;
-      try {
-        socketRef.current?.close();
-      } catch {
-        // A closed socket is safe to replace below.
+      const socket = socketRef.current;
+      if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING || socket.readyState === WebSocket.CLOSING)) {
+        try {
+          socket.close();
+        } catch {
+          // The close event will reconnect when available.
+        }
+        return;
       }
-      if (!socketRef.current || socketRef.current.readyState === WebSocket.CLOSED) connect();
+      connect();
     };
 
     const handleOffline = () => onStatusRef.current?.(false);
@@ -94,12 +118,15 @@ export function useLiveMatch(
 
       clearTimer();
       attemptRef.current = 0;
-      try {
-        if (socket && socket.readyState !== WebSocket.CLOSED) socket.close();
-      } catch {
-        // Reconnect below even if the browser rejects the close call.
+      if (socket && (socket.readyState === WebSocket.CONNECTING || socket.readyState === WebSocket.CLOSING)) {
+        try {
+          socket.close();
+        } catch {
+          // The close event will reconnect when available.
+        }
+        return;
       }
-      if (!socketRef.current || socketRef.current.readyState === WebSocket.CLOSED) connect();
+      connect();
     };
 
     window.addEventListener('online', handleOnline);
@@ -112,8 +139,10 @@ export function useLiveMatch(
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
       document.removeEventListener('visibilitychange', handleVisibility);
+      const socket = socketRef.current;
+      socketRef.current = null;
       try {
-        socketRef.current?.close();
+        socket?.close();
       } catch {
         // Cleanup should remain safe during unmount.
       }

@@ -21,7 +21,7 @@ export function ViewDisplay() {
   const onMatch = useCallback((next: MatchRecord) => { setMatch(next); setConnected(true); }, []);
   const onStatus = useCallback((next: boolean) => setConnected(next), []);
   useLiveMatch(null, onMatch, onStatus);
-  useActiveMatchPolling(match, setMatch);
+  useActiveMatchPolling(match, setMatch, connected);
   useMatchSounds(match);
   const animation = useMatchAnimation(match, connected);
   const team = (id: string) => teams.find((item) => item.id === id);

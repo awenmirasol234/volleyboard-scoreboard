@@ -1,7 +1,7 @@
 import type { WebSocket } from '@fastify/websocket';
 import type { FastifyRequest } from 'fastify';
 import type { ScoreboardDb } from '../db.js';
-import { viewers } from './broadcast.js';
+import { addViewer, sendToViewer } from './broadcast.js';
 import { publicMatch } from '../utils/mappers.js';
 
 export function createWsHandler(db: ScoreboardDb) {
@@ -13,14 +13,12 @@ export function createWsHandler(db: ScoreboardDb) {
         socket.close(1008, 'Match not found');
         return;
       }
-      viewers.add(socket);
-      socket.send(JSON.stringify({ type: 'MATCH_STATE', match: publicMatch(match) }));
-      socket.on('close', () => viewers.delete(socket));
+      addViewer(socket);
+      sendToViewer(socket, JSON.stringify({ type: 'MATCH_STATE', match: publicMatch(match) }));
       return;
     }
     const active = db.getActiveMatch();
-    viewers.add(socket);
-    if (active) socket.send(JSON.stringify({ type: 'MATCH_STATE', match: publicMatch(active) }));
-    socket.on('close', () => viewers.delete(socket));
+    addViewer(socket);
+    if (active) sendToViewer(socket, JSON.stringify({ type: 'MATCH_STATE', match: publicMatch(active) }));
   };
 }
