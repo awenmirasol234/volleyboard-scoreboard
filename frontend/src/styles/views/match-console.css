@@ -706,6 +706,54 @@
   }
 }
 
+/* Desktop controller frame: keep the usable content inside a 16:9 canvas.
+   The header sits outside the canvas; the shell receives the remaining height. */
+@media (min-width: 1101px) {
+  .control-page {
+    height: 100dvh;
+    min-height: 100dvh;
+    overflow: hidden;
+  }
+  .control-page .control-shell {
+    width: min(1680px, calc(100% - 48px), calc((100dvh - 64px) * 16 / 9));
+    height: calc(100dvh - 64px);
+    min-height: 0;
+    padding-top: clamp(10px, 1.5vh, 18px);
+    padding-bottom: clamp(8px, 1.2vh, 14px);
+  }
+  .control-page .control-toolbar {
+    padding-bottom: clamp(6px, 1vh, 12px);
+  }
+  .control-page .control-layout {
+    min-height: 0;
+    gap: clamp(10px, 1.2vw, 18px);
+  }
+  .control-page .score-panel,
+  .control-page .match-rail {
+    min-height: 0;
+  }
+  .control-page .score-panel {
+    padding: clamp(14px, 1.7vh, 24px);
+    gap: clamp(10px, 1.5vh, 18px);
+  }
+  .control-page .score-panel-top {
+    gap: clamp(10px, 1.2vw, 16px);
+  }
+  .control-page .score-panel-top .team-logo-large {
+    width: clamp(64px, 8vh, 96px);
+    height: clamp(64px, 8vh, 96px);
+  }
+  .control-page .team-copy h2 {
+    font-size: clamp(28px, 4vh, 52px);
+  }
+  .control-page .score-number {
+    font-size: clamp(92px, 15vh, 180px);
+  }
+  .control-page .match-rail {
+    padding: clamp(12px, 1.5vh, 20px) clamp(10px, 1vw, 16px);
+  }
+}
+
 @media (min-width: 701px) and (max-width: 900px) {
   .tv-page,
   .tv-waiting {
