@@ -2413,6 +2413,50 @@ button:focus-visible, a:focus-visible {
 }
 
 
+/* Desktop (>=1101px): keep the setup shell inside a true 16:9 frame.
+   Height is the limiting factor on 16:9 screens, so the frame width is
+   derived from the space left under the header; the shell then centres
+   in that frame. Inner spacing scales with the viewport height so the
+   panel never spills past the frame. */
+@media (min-width: 1101px) {
+  .setup-page {
+    --setup-header-h: clamp(52px, 7vh, 64px);
+    height: 100dvh;
+    min-height: 100dvh;
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .setup-page .app-header {
+    height: var(--setup-header-h);
+    min-height: var(--setup-header-h);
+  }
+  .setup-shell {
+    grid-row: 2;
+    align-self: center;
+    justify-self: center;
+    width: min(calc(100% - 48px), calc((100dvh - var(--setup-header-h)) * 16 / 9));
+    min-height: 0;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding-block: clamp(10px, 2vh, 40px);
+  }
+  .setup-panel {
+    padding-block: clamp(12px, 2.2vh, 40px);
+  }
+  .config-trigger {
+    min-height: clamp(46px, 6vh, 58px);
+    margin-top: clamp(12px, 2vh, 22px);
+  }
+  .setup-page .team-option .team-logo {
+    width: clamp(36px, 5.5vh, 58px);
+    height: clamp(36px, 5.5vh, 58px);
+  }
+}
+
+
 
 
 
