@@ -1,10 +1,10 @@
 # Sounds
 
-Template-ready P0-P1 sound effects for the volleyball scoreboard. Drop mp3 files here — no code changes needed. Served at `/sounds/<filename>` in both dev (Vite `public/`) and prod (Fastify serves `frontend/dist`). Missing files are ignored gracefully (no throw, `console.warn` at most).
+Default sound assets for the volleyball scoreboard. Place built-in files here using the exact names below. They are served at `/sounds/<filename>` in development and production. Missing files are ignored gracefully; playback failures do not interrupt scoring or display updates.
 
 ## Expected files (10 total)
 
-All referenced as `/sounds/<filename>` via `frontend/src/services/sound.ts`. No build-time import — just place files here and reload.
+The frontend maps each `SoundId` to `/sounds/<filename>` through `frontend/src/services/sound/types.ts`. No build-time audio import is required.
 
 ### P0 — Core game feedback (must-have)
 | File | Event | Trigger |
@@ -28,25 +28,28 @@ All referenced as `/sounds/<filename>` via `frontend/src/services/sound.ts`. No 
 | `curtain-open.mp3` | Curtain opens | The TV intro begins opening after its hold delay |
 | `curtain-close.mp3` | Curtain closes | The TV intro disappears after the opening animation |
 
-> Drop the 10 default mp3s above into this folder (keep exact filenames, lower-kebab). Code uses a central `sound.ts` manager that preloads `Audio` objects, handles autoplay unlock on first user gesture, debounces overlapping playback (~120 ms), and supports independent controller/TV mute keys.
+> Drop the 10 default audio files above into this folder (keep exact lower-kebab filenames). The sound engine preloads `Audio` objects, unlocks playback after a user gesture, debounces overlapping playback (~120 ms), applies server configuration, and supports independent controller/TV mute keys.
 
 ## Mute & persistence
 
 - Default: **unmuted**.
 - Toggle button in controller toolbar and TV footer (`🔊 SOUND` / `🔇 MUTED`).
-- Persists via `localStorage` key `volley:sound-muted` (and optional `volley:sound-volume` 0–1).
-- Shared across `/control` and `/view` via `storage` + custom `volley:sound-muted-change` event.
+- Controller mute persists under `volley:sound-muted:controller`.
+- TV/view mute persists under `volley:sound-muted:tv`.
+- Volume remains shared under `volley:sound-volume` (`0`–`1`).
+- Same-role tabs synchronize through `storage` and the custom `volley:sound-muted-change` event. The legacy `volley:sound-muted` value is migrated once to the controller key.
 
 ## Usage example
 
 ```ts
 import { play, playPoint, isMuted, toggleMuted } from '@/services/sound';
-import { useMatchSounds, resolveSound } from '@/hooks/useMatchSounds';
+import { useMatchSounds } from '@/features/match/hooks/useMatchSounds';
+import { resolveSound } from '@/services/sound/resolver';
 
 // Low-level: play any effect (no-ops if file 404, debounced, respects mute)
 play('point');           // -> /sounds/point.mp3
 playPoint();             // typed helper
-toggleMuted();           // persists to localStorage
+toggleMuted('controller'); // controller preference; use 'tv' on the view screen
 
 // High-level: state-diff hook (wired in LiveControl & ViewDisplay)
 useMatchSounds(match);   // watches MatchState version, maps transitions to sounds
@@ -60,13 +63,17 @@ Manual verification:
 // In browser console with missing files — must not throw:
 import { play } from '/src/services/sound.ts';
 play('point'); // console.warn at most, no exception
-localStorage.getItem('volley:sound-muted'); // 'true' | 'false' | null
+localStorage.getItem('volley:sound-muted:controller'); // 'true' | 'false' | null
+localStorage.getItem('volley:sound-muted:tv');         // 'true' | 'false' | null
 ```
 
 ## Notes
 
-- Do **not** commit actual mp3s (template only; `.gitkeep` kept for empty folder).
-- Uploaded custom sounds are stored by the backend under `database/sounds/`.
+- Default mp3/ogg/wav assets may be committed here as built-in defaults; runtime uploads are not committed.
+- Uploaded custom sounds are stored by the backend under `database/sounds/` with generated filenames.
+- Configure sounds from the controller's **More → Sound settings** dialog, or use `/api/sounds` directly.
+- Supported upload types are MP3, WAV, and OGG; maximum upload size is 5 MB.
+- The two curtain events are triggered only on `/view`: `curtain-open` when the intro opens and `curtain-close` when it disappears. Reduced-motion mode suppresses both.
 - Vite serves `frontend/public` at `/` in dev — no proxy needed for `/sounds`.
-- Backend serves built frontend at `/` in prod — `/sounds/*` is static from `frontend/dist`.
+- Backend serves built frontend at `/` in prod and custom files at `/sounds/custom/*`.
 - All `Audio.play()` rejections are caught; missing files just warn.

@@ -9,11 +9,13 @@ A production-grade volleyball scoring system for local gyms, school tournaments,
 ## Features
 
 - **LAN-only architecture** — runs entirely on a local network; host laptop serves both controller and TV from a single origin.
-- **Controller vs. TV separation** — `/control` is the authenticated operator surface (setup, scoring, timeouts); `/view` is a read-only, big-type TV display with fullscreen support.
+- **Controller vs. TV separation** — `/control` is the operator surface (setup, scoring, timeouts); `/view` is a read-only, big-type TV display with fullscreen support.
 - **Real-time sync** — `useLiveMatch` hook + Fastify WebSocket (`/ws`) pushes every `MatchState` change instantly; auto-reconnect with exponential backoff, jitter, and visibility/online handlers.
 - **Full scoring engine** — best-of-5, rally-point logic, win-by-2, set-break flow, and timeout tracking in `@volley/shared`.
 - **Keyboard-first operation** — point/remove/undo/swap without taking hands off the keyboard.
 - **Persistent matches** — SQLite via `ScoreboardDb`; survives refresh, restart, and container volume mounts.
+- **Configurable sound effects** — upload, preview, enable, reset, and persist sounds for match events and the TV curtain intro.
+- **Responsive screens** — setup and controller layouts reflow for phones, tablets, portrait displays, short laptops, and wide screens; the TV view remains readable when reflowing.
 - **Single-port production + Docker** — backend serves the built frontend and `/logos`; `docker compose up` is zero-config on any LAN host.
 
 ---
@@ -63,9 +65,11 @@ volleyball_scoreboard/
 │       ├── repositories/match.repository.ts
 │       ├── repositories/team.repository.ts
 │       ├── services/match.service.ts
+│       ├── services/sound.service.ts      # custom sound files + metadata
 │       ├── controllers/match.controller.ts  # /api/matches*
 │       ├── controllers/team.controller.ts   # /api/teams
 │       ├── controllers/network.controller.ts# /api/network-info
+│       ├── controllers/sound.controller.ts  # /api/sounds*
 │       ├── plugins/websocket.ts
 │       ├── plugins/static.ts   # serves frontend/dist + /logos, SPA fallback
 │       ├── ws/handler.ts       # createWsHandler(db) — /ws (?matchId=)
@@ -93,6 +97,7 @@ volleyball_scoreboard/
         ├── services/api.client.ts
         ├── components/brand/                            # EventBrand, Header, StatusPill, TeamLogo
         └── services/                                    # API transport and sound engine infrastructure
+            └── sound/                                   # audio config, playback, and mute scopes
 ```
 
 ---
@@ -116,6 +121,19 @@ LAN address: http://<LAN_IP>:3000
 ```
 
 > Use the printed `http://<LAN_IP>:3000` on any device on the same Wi-Fi/LAN. The controller also generates the dedicated TV link (`/view`) once a match is created.
+
+---
+
+## Responsive layouts
+
+The web app adapts to common phone, tablet, laptop, TV, and ultra-wide viewports.
+
+- The controller uses three columns on wide screens, two score columns with the match rail below on tablets, and a single readable column on phones.
+- The TV display keeps the broadcast hierarchy in landscape and moves the center score below the teams on narrow screens or portrait tablets.
+- Short screens can scroll instead of clipping controls, match status, dialogs, or history tables.
+- Touch controls use comfortable tap targets, while keyboard shortcuts remain available on the controller.
+
+For a TV or projector, use `/view` in fullscreen. For a tablet or phone used as a controller, use `/control`; rotate the device if a wider scoring layout is preferred.
 
 ---
 
@@ -320,6 +338,8 @@ Laptop (Operator)                         TV / Projector / Phone (Audience)
 
 - **Controller** (`frontend/src/features/control/pages/LiveControl.tsx`) is stateful: creates matches, sends every `MatchAction`, shows `connected`/`error`, and generates the TV URL (`window.location.origin + '/view'`).
 - **TV** (`frontend/src/features/view/pages/ViewDisplay.tsx`) is stateless/read-only: connects with `useLiveMatch(null, onMatch, onStatus)` and falls back to `useActiveMatchPolling` + `fetchTeams`. No mutation UI; optional fullscreen.
+- **Responsive CSS** (`frontend/src/styles/views/`) owns layout reflow for controller, setup, match console, dialogs, and TV screens. The final tablet rules are loaded with the match-console stylesheet so theme styles do not restore clipped desktop layouts.
+- **Sound scopes** — controller and TV mute preferences are stored independently in local storage; sound-effect configuration and uploaded files remain shared on the server.
 - **Dev proxy / Prod static** — in dev, Vite (`vite.config.ts`) forwards `/api`, `/ws` (websocket), and `/logos` to `localhost:3000`. In production, `backend/src/plugins/static.ts` serves `frontend/dist` at `/` and `logos` at `/logos/`, with an SPA fallback that preserves `/api` and `/ws`.
 
 ### WebSocket Live Sync
@@ -332,7 +352,7 @@ Laptop (Operator)                         TV / Projector / Phone (Audience)
 
 ## API Reference
 
-Base URL: `http://localhost:3000` (prod/Docker) or `http://localhost:5173` (dev, proxied). All JSON.
+Base URL: `http://localhost:3000` (prod/Docker) or `http://localhost:5173` (dev, proxied). Responses are JSON except sound uploads, which use `multipart/form-data`.
 
 ### Teams
 
@@ -389,6 +409,29 @@ Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/matches/<id>/actio
   -ContentType "application/json" -Body '{"action":{"type":"UNDO"}}'
 ```
 
+### Sound effects
+
+Sound settings are shared by the controller and TV display. The controller exposes the same operations in **More → Sound settings**.
+
+| Method | Path | Body | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/sounds` | — | List all ten sound events, current URL, enabled state, and uploaded metadata. |
+| `POST` | `/api/sounds/:soundId` | `multipart/form-data` field `file` | Upload or replace one MP3, WAV, or OGG file. Maximum size is 5 MB. |
+| `PATCH` | `/api/sounds/:soundId` | `{ "enabled": true\|false }` | Enable or disable one event without removing its custom file. |
+| `DELETE` | `/api/sounds/:soundId` | — | Remove the custom file and restore the built-in default path. |
+
+Supported IDs are `point`, `timeout-start`, `timeout-end`, `set-win`, `match-win`, `match-start`, `next-set`, `undo`, `curtain-open`, and `curtain-close`.
+
+Custom files are stored under `database/sounds/` with server-generated filenames and served at `/sounds/custom/:filename`. If configuration loading fails, or a default/custom file is missing, the frontend continues using its default URL and ignores playback errors.
+
+Mute preferences are local to each screen role:
+
+- Controller: `volley:sound-muted:controller`
+- TV/view: `volley:sound-muted:tv`
+- Shared volume: `volley:sound-volume`
+
+The old `volley:sound-muted` value is migrated once to the controller preference. Curtain intro sounds are TV-only and respect the TV mute state.
+
 ### Network
 
 | Method | Path | Description |
@@ -434,11 +477,14 @@ CREATE TABLE matches     (id TEXT PRIMARY KEY, team_a_id TEXT NOT NULL, team_b_i
                           created_at TEXT NOT NULL, completed_at TEXT);
 CREATE TABLE match_events(id INTEGER PRIMARY KEY AUTOINCREMENT, match_id TEXT NOT NULL,
                           action_type TEXT NOT NULL, payload_json TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE sound_effects(id TEXT PRIMARY KEY, filename TEXT, original_name TEXT,
+                           mime_type TEXT, size INTEGER, enabled INTEGER NOT NULL DEFAULT 1,
+                           updated_at TEXT NOT NULL);
 ```
 
 - **Seed** — `TEAM_SEED` from `@volley/shared` (`data/teams.ts`) inserted with `INSERT OR IGNORE`.
 - **Access** — `ScoreboardDb` façade (`backend/src/db.ts`) over `TeamRepository`, `MatchRepository`, `MatchService`; `saveAction` stores `state_json` + `undo_json`, `undo` restores `undo_json`.
-- **Persistence notes** — no external DB; file is the source of truth. Back up `database/scoreboard.db` to archive tournaments. Deleting the file resets all history (re-seeded on next start).
+- **Persistence notes** — no external DB; the SQLite file is the source of truth for teams, matches, and sound metadata. Uploaded audio files live beside it in `database/sounds/`, so back up both `database/scoreboard.db` and `database/sounds/` to preserve custom sounds. Deleting the DB resets match history and sound mappings; leftover sound files are not automatically restored.
 
 ---
 
