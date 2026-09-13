@@ -186,6 +186,12 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
               </div>
             )}
 
+            {state.status === 'set-break' && (
+              <div className="mc-status">
+                <button className="mc-status-primary" onClick={() => void send({ type: 'NEXT_SET' })} type="button">START SET {state.currentSet + 1}</button>
+              </div>
+            )}
+
             {state.activeTimeoutTeamId && <button className="mc-end-timeout" aria-label="End current timeout" type="button" onClick={() => void send({ type: 'END_TIMEOUT' })}>END TIMEOUT</button>}
 
             {state.status !== 'completed' && state.status !== 'setup' && (
