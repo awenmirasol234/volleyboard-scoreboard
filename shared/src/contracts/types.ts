@@ -24,7 +24,7 @@ export interface MatchConfig {
 export const DEFAULT_MATCH_CONFIG: MatchConfig = {
   bestOf: 3,
   pointsToWin: 25,
-  finalSetPoints: 15,
+  finalSetPoints: 25,
   winBy: 2,
   timeoutsPerSet: 2,
 };

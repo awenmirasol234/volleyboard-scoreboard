@@ -80,10 +80,19 @@ describe('volleyball scoring', () => {
 
   it('uses 15 points for set five', () => {
     let state = live();
-    state = { ...state, currentSet: 5, setScores: [{ set: 5, teamA: 14, teamB: 14 }], config: { ...state.config, bestOf: 5 } };
+    state = { ...state, currentSet: 5, setScores: [{ set: 5, teamA: 14, teamB: 14 }], config: { ...state.config, bestOf: 5, finalSetPoints: 15 } };
     state = applyAction(state, { type: 'POINT', teamId: 'a' }).state;
     expect(state.status).toBe('live');
     state = applyAction(state, { type: 'POINT', teamId: 'a' }).state;
+    expect(state.status).toBe('set-break');
+  });
+
+  it('uses 25 points for the default deciding set', () => {
+    let state = live();
+    state = { ...state, currentSet: 3, setScores: [{ set: 3, teamA: 14, teamB: 0 }] };
+    state = applyAction(state, { type: 'POINT', teamId: 'a' }).state;
+    expect(state.status).toBe('live');
+    for (let i = 0; i < 10; i++) state = applyAction(state, { type: 'POINT', teamId: 'a' }).state;
     expect(state.status).toBe('set-break');
   });
 });
