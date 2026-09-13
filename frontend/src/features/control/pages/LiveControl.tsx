@@ -12,7 +12,7 @@ import { useControlKeyboard } from '../hooks/useControlKeyboard';
 export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: MatchRecord; teams: Team[]; onMatch: (match: MatchRecord) => void; onNewMatch?: () => void }) {
   const [connected, setConnected] = useState(true);
   const [error, setError] = useState('');
-  const [muted, , toggleMuted] = useSoundMuted();
+  const [muted, , toggleMuted] = useSoundMuted('controller');
   useMatchSounds(match);
   const state = match.state;
   const team = (id: string) => teams.find((item) => item.id === id)!;

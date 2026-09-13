@@ -1,64 +1,57 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getMuted, setMuted as persistMuted, STORAGE_KEY } from '../../../services/sound/storage';
+import { getMuted, getStorageKey, setActiveSoundScope, setMuted as persistMuted, type SoundScope } from '../../../services/sound/storage';
 
 type HookTuple = [boolean, (next: boolean) => void, () => boolean];
 type HookReturn = HookTuple & { muted: boolean; setMuted: (next: boolean) => void; toggleMuted: () => boolean };
 
-export function useSoundMuted(): HookReturn {
+export function useSoundMuted(scope: SoundScope): HookReturn {
+  setActiveSoundScope(scope);
   const [muted, setMutedState] = useState(() => {
     if (typeof window === 'undefined') return false;
     try {
-      return getMuted();
+      return getMuted(scope);
     } catch {
-      try {
-        return localStorage.getItem(STORAGE_KEY) === 'true';
-      } catch {
-        return false;
-      }
+      return false;
     }
   });
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const sync = () => {
-      try {
-        setMutedState(getMuted());
-      } catch {
-        try {
-          setMutedState(localStorage.getItem(STORAGE_KEY) === 'true');
-        } catch {
-          // Storage can be unavailable in private browsing contexts.
-        }
-      }
+      setActiveSoundScope(scope);
+      setMutedState(getMuted(scope));
     };
     const onStorage = (event: StorageEvent) => {
-      if (event.key === STORAGE_KEY) sync();
+      if (event.key === getStorageKey(scope)) sync();
     };
-    const onCustom = () => sync();
+    const onCustom = (event: Event) => {
+      const detail = (event as CustomEvent<{ scope?: SoundScope }>).detail;
+      if (!detail?.scope || detail.scope === scope) sync();
+    };
     window.addEventListener('storage', onStorage);
     window.addEventListener('volley:sound-muted-change', onCustom as EventListener);
     return () => {
       window.removeEventListener('storage', onStorage);
       window.removeEventListener('volley:sound-muted-change', onCustom as EventListener);
     };
-  }, []);
+  }, [scope]);
 
   const setMuted = useCallback((next: boolean) => {
-    persistMuted(next);
+    persistMuted(next, scope);
     setMutedState(next);
   }, []);
 
   const toggleMuted = useCallback(() => {
     let next: boolean;
     try {
-      next = !getMuted();
+      next = !getMuted(scope);
     } catch {
       next = !muted;
     }
-    persistMuted(next);
+    persistMuted(next, scope);
     setMutedState(next);
     return next;
-  }, [muted]);
+  }, [muted, scope]);
 
   const result = [muted, setMuted, toggleMuted] as HookReturn;
   result.muted = muted;

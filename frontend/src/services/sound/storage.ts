@@ -1,7 +1,11 @@
-export const STORAGE_KEY = 'volley:sound-muted';
+export type SoundScope = 'controller' | 'tv';
+export const LEGACY_STORAGE_KEY = 'volley:sound-muted';
+export const STORAGE_KEY = 'volley:sound-muted:controller';
+export const TV_STORAGE_KEY = 'volley:sound-muted:tv';
 export const VOLUME_KEY = 'volley:sound-volume';
 
-let muted = false;
+let activeScope: SoundScope = 'controller';
+const mutedByScope: Record<SoundScope, boolean> = { controller: false, tv: false };
 let volume = 0.9;
 let audioMapRef: Map<string, HTMLAudioElement> | null = null;
 
@@ -9,11 +13,33 @@ export function _registerAudioMap(map: Map<string, HTMLAudioElement>): void {
   audioMapRef = map;
 }
 
-export function safeReadStorage(): void {
+export function getStorageKey(scope: SoundScope): string {
+  return scope === 'tv' ? TV_STORAGE_KEY : STORAGE_KEY;
+}
+
+export function setActiveSoundScope(scope: SoundScope): void {
+  activeScope = scope;
+  safeReadStorage(scope);
+  syncAudioMute(scope);
+}
+
+export function getActiveSoundScope(): SoundScope {
+  return activeScope;
+}
+
+export function safeReadStorage(scope: SoundScope = activeScope): void {
   if (typeof window === 'undefined' || typeof localStorage === 'undefined') return;
   try {
-    const m = localStorage.getItem(STORAGE_KEY);
-    if (m !== null) muted = m === 'true';
+    const key = getStorageKey(scope);
+    let m = localStorage.getItem(key);
+    if (scope === 'controller' && m === null) {
+      m = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (m !== null) {
+        localStorage.setItem(key, m);
+        localStorage.removeItem(LEGACY_STORAGE_KEY);
+      }
+    }
+    if (m !== null) mutedByScope[scope] = m === 'true';
     const v = localStorage.getItem(VOLUME_KEY);
     if (v !== null) {
       const n = parseFloat(v);
@@ -22,39 +48,42 @@ export function safeReadStorage(): void {
   } catch {}
 }
 
-safeReadStorage();
+safeReadStorage('controller');
 
-export function dispatchMuteChange(): void {
+function syncAudioMute(scope: SoundScope): void {
+  if (scope !== activeScope || !audioMapRef) return;
+  audioMapRef.forEach((a) => {
+    a.muted = mutedByScope[scope];
+  });
+}
+
+export function dispatchMuteChange(scope: SoundScope = activeScope): void {
   if (typeof window === 'undefined') return;
   try {
-    window.dispatchEvent(new CustomEvent('volley:sound-muted-change', { detail: { muted } }));
+    window.dispatchEvent(new CustomEvent('volley:sound-muted-change', { detail: { muted: mutedByScope[scope], scope } }));
   } catch {}
 }
 
-export function isMuted(): boolean {
-  return muted;
+export function isMuted(scope: SoundScope = activeScope): boolean {
+  return mutedByScope[scope];
 }
 
-export function getMuted(): boolean {
-  return muted;
+export function getMuted(scope: SoundScope = activeScope): boolean {
+  return mutedByScope[scope];
 }
 
-export function setMuted(next: boolean): void {
-  muted = next;
+export function setMuted(next: boolean, scope: SoundScope = activeScope): void {
+  mutedByScope[scope] = next;
   try {
-    localStorage.setItem(STORAGE_KEY, String(next));
+    localStorage.setItem(getStorageKey(scope), String(next));
   } catch {}
-  if (audioMapRef) {
-    audioMapRef.forEach((a) => {
-      a.muted = next;
-    });
-  }
-  dispatchMuteChange();
+  syncAudioMute(scope);
+  dispatchMuteChange(scope);
 }
 
-export function toggleMuted(): boolean {
-  setMuted(!muted);
-  return muted;
+export function toggleMuted(scope: SoundScope = activeScope): boolean {
+  setMuted(!mutedByScope[scope], scope);
+  return mutedByScope[scope];
 }
 
 export function getVolume(): number {

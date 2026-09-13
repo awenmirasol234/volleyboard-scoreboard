@@ -16,7 +16,7 @@ export function ViewDisplay() {
   const [teams, setTeams] = useState<Team[]>([]);
   const [connected, setConnected] = useState(false);
   const [curtainKey, setCurtainKey] = useState('waiting');
-  const [muted, , toggleMuted] = useSoundMuted();
+  const [muted, , toggleMuted] = useSoundMuted('tv');
   useEffect(() => { void fetchTeams().then(setTeams); }, []);
   const onMatch = useCallback((next: MatchRecord) => { setMatch(next); setConnected(true); }, []);
   const onStatus = useCallback((next: boolean) => setConnected(next), []);
