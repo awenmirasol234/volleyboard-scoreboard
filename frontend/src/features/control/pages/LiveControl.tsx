@@ -66,7 +66,6 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
 
   const currentScore = state.setScores.find((item) => item.set === state.currentSet) ?? { teamA: 0, teamB: 0 };
   const scoreFor = (id: string) => id === state.teamAId ? currentScore.teamA : currentScore.teamB;
-  const setsFor = (id: string) => state.setsWon[id] ?? 0;
   const config = state.config ?? DEFAULT_MATCH_CONFIG;
   
   const setTrajectory = Array.from({ length: config.bestOf }, (_, index) => index + 1).map((setNumber) => {
@@ -164,20 +163,6 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
           <ScorePanel team={left} score={scoreFor(left.id)} onPoint={() => void send({ type: 'POINT', teamId: left.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: left.id })} disabled={locked} timeoutRemaining={state.timeoutsRemaining[left.id] ?? 0} timeoutsPerSet={config.timeoutsPerSet} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: left.id })} timeoutDisabled={locked || Boolean(state.activeTimeoutTeamId)} onWin={() => void send({ type: 'WIN_MATCH', teamId: left.id }, `Declare ${left.name} as match winner?`)} showWin={winnable} animation={animation} />
 
           <section className="match-console" aria-label="Match controls">
-            <div className="mc-set">
-              <span>SET <strong>{state.currentSet}</strong></span>
-            </div>
-
-            <div className="mc-series" aria-label={'Sets won ' + setsFor(left.id) + ' to ' + setsFor(right.id)}>
-              <strong className="mc-series-value">{setsFor(left.id)} — {setsFor(right.id)}</strong>
-              <span className="mc-label">SETS WON</span>
-            </div>
-
-            <div className="mc-current" aria-label={'Current set ' + scoreFor(left.id) + ' to ' + scoreFor(right.id)}>
-              <span className="mc-label">CURRENT SET</span>
-              <strong className="mc-current-value">{scoreFor(left.id)} — {scoreFor(right.id)}</strong>
-            </div>
-
             {state.status === 'setup' && (
               <div className="mc-status">
                 <button className="mc-status-primary" onClick={() => void send({ type: 'START_MATCH' })} type="button">START MATCH</button>
