@@ -64,6 +64,12 @@
   line-height: .92;
 }
 .toolbar-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.toolbar-actions .more-trigger {
+  min-width: 112px;
+  border-color: var(--accent);
+  color: var(--accent-strong);
+  flex: 0 0 auto;
+}
 .utility-button {
   min-height: 48px;
   display: inline-flex;

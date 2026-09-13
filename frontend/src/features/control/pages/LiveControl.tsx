@@ -42,6 +42,39 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
     }
   }, [match.id, onMatch, onNewMatch]);
 
+  const handleExit = useCallback(async () => {
+    if (!window.confirm('Exit to setup? The match will be ended and the TV will return to waiting.')) return;
+    if (state.status === 'completed') { if (onNewMatch) onNewMatch(); else window.location.reload(); return; }
+    setError('');
+    try {
+      await endMatch(match.id);
+      if (onNewMatch) onNewMatch(); else window.location.reload();
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : 'Action failed';
+      if (msg.includes('Match has not started')) {
+        try {
+          try {
+            await abortMatch(match.id);
+          } catch {
+            await deleteMatch(match.id);
+          }
+          if (onNewMatch) onNewMatch(); else window.location.reload();
+          return;
+        } catch (e2) {
+          try {
+            await sendAction(match.id, { type: 'WIN_MATCH', teamId: state.teamAId });
+            if (onNewMatch) onNewMatch(); else window.location.reload();
+            return;
+          } catch {
+            setError(e2 instanceof Error ? e2.message : 'Action failed');
+            return;
+          }
+        }
+      }
+      setError(msg);
+    }
+  }, [match.id, onNewMatch, state.status, state.teamAId]);
+
   useLiveMatch(match, (next) => {
     setConnected(true);
     onMatch(next);
@@ -53,6 +86,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
     return () => window.clearTimeout(timer);
   }, [match.state.version]);
 
+  const [moreOpen, setMoreOpen] = useState(false);
   const [setsHistoryOpen, setSetsHistoryOpen] = useState(false);
   const dismissError = useCallback(() => setError(''), []);
 
@@ -61,8 +95,19 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
     const timer = window.setTimeout(() => setError(''), 5000);
     return () => window.clearTimeout(timer);
   }, [error]);
+  const moreDialogRef = useRef<HTMLDialogElement>(null);
+  const moreTriggerRef = useRef<HTMLButtonElement>(null);
   const setsHistoryDialogRef = useRef<HTMLDialogElement>(null);
-  const setsHistoryTriggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const dialog = moreDialogRef.current;
+    if (!dialog) return;
+    if (moreOpen && !dialog.open) {
+      dialog.showModal();
+    } else if (!moreOpen && dialog.open) {
+      dialog.close();
+    }
+  }, [moreOpen]);
 
   useEffect(() => {
     const dialog = setsHistoryDialogRef.current;
@@ -74,7 +119,19 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
     }
   }, [setsHistoryOpen]);
 
-  const openSetsHistory = () => setSetsHistoryOpen(true);
+  const closeMore = () => {
+    const dialog = moreDialogRef.current;
+    if (dialog?.open) dialog.close();
+    setMoreOpen(false);
+  };
+  const handleMoreClosed = () => {
+    setMoreOpen(false);
+    moreTriggerRef.current?.focus();
+  };
+  const openSetsHistory = () => {
+    closeMore();
+    setSetsHistoryOpen(true);
+  };
   const closeSetsHistory = () => {
     const dialog = setsHistoryDialogRef.current;
     if (dialog?.open) dialog.close();
@@ -82,7 +139,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
   };
   const handleSetsHistoryClosed = () => {
     setSetsHistoryOpen(false);
-    setsHistoryTriggerRef.current?.focus();
+    moreTriggerRef.current?.focus();
   };
 
   const currentScore = state.setScores.find((item) => item.set === state.currentSet) ?? { teamA: 0, teamB: 0 };
@@ -114,70 +171,17 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
       <Header mode="control" match={match} connected={connected} animation={animation} />
       <main className="control-shell">
         <div className="control-toolbar">
-          <div>
-            <button
-              ref={setsHistoryTriggerRef}
-              type="button"
-              className="config-trigger sets-history-trigger"
-              aria-haspopup="dialog"
-              onClick={openSetsHistory}
-            >
-              <span className="config-trigger__label">SETS HISTORY</span>
-              <span className="config-trigger__action">VIEW</span>
-            </button>
-          </div>
           <div className="toolbar-actions">
             <button
-              className="utility-button"
+              ref={moreTriggerRef}
               type="button"
-              aria-pressed={muted}
-              aria-label={muted ? 'Unmute sounds' : 'Mute sounds'}
-              title={muted ? 'Sound muted — click to unmute' : 'Sound on — click to mute'}
-              onClick={() => {
-                unlockSounds();
-                toggleMuted();
-              }}
+              className="utility-button more-trigger"
+              aria-haspopup="dialog"
+              aria-expanded={moreOpen}
+              onClick={() => setMoreOpen(true)}
             >
-              <span aria-hidden="true">{muted ? '🔇' : '🔊'}</span>
-              <span>{muted ? 'MUTED' : 'SOUND'}</span>
+              <span>MORE</span>
             </button>
-            <button className="utility-button" aria-label="Swap team sides" onClick={() => void send({ type: 'SWAP_SIDES' })}><svg className="utility-button-icon" aria-hidden="true" viewBox="0 -960 960 960" fill="currentColor"><path d="M280-160 80-360l200-200 56 57-103 103h287v80H233l103 103-56 57Zm400-240-56-57 103-103H440v-80h287L624-743l56-57 200 200-200 200Z"/></svg><span>SWAP SIDES</span></button>
-            <button className="utility-button" aria-label="Undo last action" onClick={() => void send({ type: 'UNDO' })}><svg className="utility-button-icon" aria-hidden="true" viewBox="0 -960 960 960" fill="currentColor"><path d="M280-200v-80h284q63 0 109.5-40T720-420q0-60-46.5-100T564-560H312l104 104-56 56-200-200 200-200 56 56-104 104h252q97 0 166.5 63T800-420q0 94-69.5 157T564-200H280Z"/></svg><span>UNDO</span></button>
-            <button className="utility-button" aria-label="Reset match scores" onClick={() => void send({ type: 'RESET_MATCH' }, 'Reset the match scores to 0? This cannot be undone.')}><svg className="utility-button-icon" aria-hidden="true" viewBox="0 -960 960 960" fill="currentColor"><path d="M440-122q-121-15-200.5-105.5T160-440q0-66 26-126.5T260-672l57 57q-38 34-57.5 79T240-440q0 88 56 155.5T440-202v80Zm80 0v-80q87-16 143.5-83T720-440q0-100-70-170t-170-70h-3l44 44-56 56-140-140 140-140 56 56-44 44h3q134 0 227 93t93 227q0 121-79.5 211.5T520-122Z"/></svg><span>RESET</span></button>
-            <button type="button" className="utility-button utility-button--exit" aria-label="Exit to setup" onClick={async () => {
-              if (!window.confirm('Exit to setup? The match will be ended and the TV will return to waiting.')) return;
-              if (state.status === 'completed') { if (onNewMatch) onNewMatch(); else window.location.reload(); return; }
-              setError('');
-              try {
-                await endMatch(match.id);
-                if (onNewMatch) onNewMatch(); else window.location.reload();
-              } catch (e) {
-                const msg = e instanceof Error ? e.message : 'Action failed';
-                if (msg.includes('Match has not started')) {
-                  try {
-                    
-                    
-                    try {
-                      await abortMatch(match.id);
-                    } catch {
-                      await deleteMatch(match.id);
-                    }
-                    if (onNewMatch) onNewMatch(); else window.location.reload();
-                    return;
-                  } catch (e2) {
-                    try {
-                      await sendAction(match.id, { type: 'WIN_MATCH', teamId: state.teamAId });
-                      if (onNewMatch) onNewMatch(); else window.location.reload();
-                      return;
-                    } catch {
-                      setError(e2 instanceof Error ? e2.message : 'Action failed');
-                      return;
-                    }
-                  }
-                }
-                setError(msg);
-              }
-            }}><svg className="utility-button-icon" aria-hidden="true" viewBox="0 -960 960 960" fill="currentColor"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h280v80H200Zm440-160-55-58 102-102H360v-80h327L585-622l55-58 200 200-200 200Z"/></svg><span>EXIT</span></button>
           </div>
         </div>
 
@@ -203,15 +207,46 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
 
             {state.activeTimeoutTeamId && <button className="mc-end-timeout" aria-label="End current timeout" type="button" onClick={() => void send({ type: 'END_TIMEOUT' })}>END TIMEOUT</button>}
 
-            {state.status !== 'completed' && state.status !== 'setup' && (
-              <div className="mc-danger" aria-label="End match">
-                <button type="button" className="mc-end-match" onClick={() => void handleEndMatch()}>END MATCH</button>
-              </div>
-            )}
           </section>
 
           <ScorePanel team={right} score={scoreFor(right.id)} onPoint={() => void send({ type: 'POINT', teamId: right.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: right.id })} disabled={locked} timeoutRemaining={state.timeoutsRemaining[right.id] ?? 0} timeoutsPerSet={config.timeoutsPerSet} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: right.id })} timeoutDisabled={locked || Boolean(state.activeTimeoutTeamId)} onWin={() => void send({ type: 'WIN_MATCH', teamId: right.id }, `Declare ${right.name} as match winner?`)} showWin={winnable} animation={animation} />
         </div>
+
+        <dialog
+          ref={moreDialogRef}
+          className="config-dialog more-dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="more-controls-title"
+          onClose={handleMoreClosed}
+          onClick={(event) => {
+            if (event.target === moreDialogRef.current) closeMore();
+          }}
+        >
+          <div className="config-dialog__panel">
+            <div className="config-dialog__head">
+              <div>
+                <span className="eyebrow">CONTROL MENU</span>
+                <h3 id="more-controls-title">More controls</h3>
+              </div>
+              <button type="button" className="config-dialog__close" aria-label="Close more controls" onClick={closeMore}>×</button>
+            </div>
+            <p className="config-dialog__hint">Less-used match controls</p>
+            <div className="more-actions">
+              <button type="button" className="more-action" onClick={openSetsHistory}>SETS HISTORY</button>
+              <button type="button" className="more-action" aria-pressed={muted} onClick={() => { unlockSounds(); toggleMuted(); }}>
+                {muted ? 'SOUND: OFF' : 'SOUND: ON'}
+              </button>
+              <button type="button" className="more-action" onClick={() => { closeMore(); void send({ type: 'SWAP_SIDES' }); }}>SWAP SIDES</button>
+              <button type="button" className="more-action" onClick={() => { closeMore(); void send({ type: 'UNDO' }); }}>UNDO</button>
+              <button type="button" className="more-action" onClick={() => { closeMore(); void send({ type: 'RESET_MATCH' }, 'Reset the match scores to 0? This cannot be undone.'); }}>RESET MATCH</button>
+              {state.status !== 'completed' && state.status !== 'setup' && (
+                <button type="button" className="more-action more-action--danger" onClick={() => void handleEndMatch()}>END MATCH</button>
+              )}
+              <button type="button" className="more-action more-action--danger" onClick={() => void handleExit()}>EXIT TO SETUP</button>
+            </div>
+          </div>
+        </dialog>
 
         <dialog
           ref={setsHistoryDialogRef}

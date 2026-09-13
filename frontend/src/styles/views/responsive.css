@@ -40,6 +40,7 @@
   .control-toolbar h1 { font-size: 42px; }
   .toolbar-actions { margin-top: 20px; }
   .toolbar-actions .utility-button { flex: 1; padding-inline: 8px; }
+  .toolbar-actions .more-trigger { flex: 0 0 auto; }
   .control-layout { grid-template-columns: 1fr; }
   .match-rail { grid-column: auto; grid-row: auto; order: -1; display: block; padding: 22px 18px; }
   .rail-series { margin-top: 18px; border: 1px solid var(--arena-line); padding: 12px; }

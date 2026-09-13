@@ -154,6 +154,54 @@
   background: var(--surface-raised);
   color: var(--accent-strong);
 }
+.team-action--more {
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--text-muted);
+}
+.team-action--more:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--surface-raised);
+  color: var(--accent-strong);
+}
+.team-actions-dialog {
+  width: min(460px, calc(100vw - 32px));
+}
+.team-actions-menu,
+.more-actions {
+  display: grid;
+  gap: 10px;
+}
+.team-actions-menu__button,
+.more-action {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--surface-soft);
+  color: var(--text);
+  padding: 12px 14px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .1em;
+}
+.team-actions-menu__button:hover:not(:disabled),
+.more-action:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--surface-raised);
+  color: var(--accent-strong);
+}
+.team-actions-menu__button--warning,
+.more-action--danger {
+  border-color: rgba(255, 140, 114, .55);
+  color: var(--danger);
+}
+.team-actions-menu__button--warning:hover:not(:disabled),
+.more-action--danger:hover:not(:disabled) {
+  border-color: var(--danger);
+  background: rgba(255, 140, 114, .1);
+  color: var(--danger);
+}
 
 
 .team-timeout {
@@ -395,6 +443,12 @@
   margin-top: 10px;
   padding: 9px 14px;
   gap: 10px;
+}
+.more-dialog {
+  width: min(520px, calc(100vw - 32px));
+}
+.more-actions {
+  margin-top: 20px;
 }
 .config-dialog .mc-trajectory {
   margin-top: 10px;
