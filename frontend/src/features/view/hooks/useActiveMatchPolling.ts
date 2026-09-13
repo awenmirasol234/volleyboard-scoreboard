@@ -22,7 +22,9 @@ export function useActiveMatchPolling(
         const active = await fetchActiveMatch();
         if (stopped) return;
         if (!active) {
-          if (match) setMatch(null);
+          // Keep the completed match visible so the TV can show its winner.
+          // A later active match will replace it when the next match starts.
+          if (match && match.state.status !== 'completed') setMatch(null);
           return;
         }
         if (

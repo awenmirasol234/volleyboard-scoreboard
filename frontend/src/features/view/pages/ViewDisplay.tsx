@@ -64,6 +64,7 @@ export function ViewDisplay() {
   const setsFor = (id: string) => state.setsWon[id] ?? 0;
   const leftSets = setsFor(left.id);
   const rightSets = setsFor(right.id);
+  const winner = state.winnerId ? team(state.winnerId) : undefined;
   const isSetup = state.status === 'setup';
   const matchStatus = state.status === 'completed'
     ? 'MATCH COMPLETE'
@@ -96,6 +97,12 @@ export function ViewDisplay() {
               )}
               {!isSetup && state.setScores[0]?.winnerId && <TvSetTable sets={state.setScores} leftName={left.name} rightName={right.name} currentSet={state.currentSet} animation={animation} />}
               {matchStatus && <div className={'tv-match-status ' + (animation?.type === 'match-complete' ? 'is-match-complete' : '')} aria-live="polite">{matchStatus}</div>}
+              {state.status === 'completed' && winner && (
+                <div className={'tv-match-winner ' + (animation?.type === 'match-complete' ? 'is-match-complete' : '')} aria-live="polite">
+                  <span>WINNER</span>
+                  <strong>{winner.name}</strong>
+                </div>
+              )}
             </div>
             <TvTeam team={right} score={scoreFor(right.id)} hideScore={isSetup} animation={animation} />
           </div>
