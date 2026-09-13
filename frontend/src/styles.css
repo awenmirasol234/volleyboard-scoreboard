@@ -586,15 +586,6 @@ button:focus-visible, a:focus-visible {
   background: var(--neon);
   color: #fff;
 }
-.config-summary {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-  color: var(--accent-strong);
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: .1em;
-}
 @media (max-width: 520px) {
   .config-grid { grid-template-columns: 1fr; }
   .config-dialog__panel { max-height: 88vh; }

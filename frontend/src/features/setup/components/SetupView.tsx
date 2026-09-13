@@ -159,9 +159,6 @@ export function SetupView({ teams, onCreated }: { teams: Team[]; onCreated: (mat
               <strong>{teamB?.name ?? 'TEAM B'}</strong>
             </div>
           </div>
-          <div className="config-summary">
-            FIRST TO {config.pointsToWin} <span aria-hidden="true">•</span> FINAL SET {config.finalSetPoints} <span aria-hidden="true">•</span> BEST OF {config.bestOf} <span aria-hidden="true">•</span> WIN BY {config.winBy} <span aria-hidden="true">•</span> {config.timeoutsPerSet} TIMEOUTS
-          </div>
         </div>
 
         {(error || configError) && <div className="error-banner" role="alert">{error || configError}</div>}
