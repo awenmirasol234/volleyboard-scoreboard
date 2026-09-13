@@ -3,7 +3,7 @@
 const path = require('path');
 const readline = require('readline');
 const { spawn, spawnSync } = require('child_process');
-const { writePass, writeFail, writeInfo, cyan, writeSection, GREEN, YELLOW, RESET } = require('../utils/colors');
+const { writePass, writeFail, writeInfo, cyan, writeSection, GREEN, RESET } = require('../utils/colors');
 const { networkAddress } = require('../utils/network');
 const { killPortSync } = require('../utils/kill');
 
@@ -40,12 +40,7 @@ function runStart(noStart) {
   writeSection('Opening the scoreboard');
   console.log(`${GREEN}Controller: http://localhost:${port}/control${RESET}`);
   const lanIp = networkAddress();
-  if (lanIp) {
-    console.log(`${GREEN}Local network: http://${lanIp}:${port}/control${RESET}`);
-  } else {
-    console.log(`${YELLOW}Local network: address not available yet${RESET}`);
-  }
-  console.log(`${GREEN}TV display:  http://localhost:${port}/view${RESET}`);
+  console.log(`${GREEN}TV display:  http://${lanIp || 'localhost'}:${port}/view${RESET}`);
   console.log('');
 
   try {
