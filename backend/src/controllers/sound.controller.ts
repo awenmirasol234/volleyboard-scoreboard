@@ -1,9 +1,13 @@
-import type { ScoreboardDb } from '../db.js';
+import type { FastifyInstance } from 'fastify';
+import type { ScoreboardDb } from '../db/scoreboard-db.js';
 
-export function registerSoundRoutes(app: any, db: ScoreboardDb) {
+type SoundParams = { soundId: string };
+type SoundEnabledBody = { enabled?: unknown };
+
+export function registerSoundRoutes(app: FastifyInstance, db: ScoreboardDb) {
   app.get('/api/sounds', async () => db.listSounds());
 
-  app.post('/api/sounds/:soundId', async (request: any, reply: any) => {
+  app.post<{ Params: SoundParams }>('/api/sounds/:soundId', async (request, reply) => {
     try {
       const file = await request.file({ limits: { fileSize: 5 * 1024 * 1024 } });
       if (!file) return reply.code(400).send({ error: 'Sound file is required' });
@@ -14,7 +18,7 @@ export function registerSoundRoutes(app: any, db: ScoreboardDb) {
     }
   });
 
-  app.delete('/api/sounds/:soundId', async (request: any, reply: any) => {
+  app.delete<{ Params: SoundParams }>('/api/sounds/:soundId', async (request, reply) => {
     try {
       return db.resetSound(request.params.soundId);
     } catch (error) {
@@ -22,9 +26,9 @@ export function registerSoundRoutes(app: any, db: ScoreboardDb) {
     }
   });
 
-  app.patch('/api/sounds/:soundId', async (request: any, reply: any) => {
+  app.patch<{ Params: SoundParams; Body: SoundEnabledBody }>('/api/sounds/:soundId', async (request, reply) => {
     try {
-      const body = request.body as { enabled?: unknown };
+      const body = request.body;
       if (typeof body?.enabled !== 'boolean') return reply.code(400).send({ error: 'enabled must be a boolean' });
       return db.setSoundEnabled(request.params.soundId, body.enabled);
     } catch (error) {

@@ -1,5 +1,5 @@
 import Fastify from 'fastify';
-import type { ScoreboardDb } from './db.js';
+import type { ScoreboardDb } from './db/scoreboard-db.js';
 import { databasePath } from './config/env.js';
 import { createScoreboardDb } from './db/composition.js';
 import { registerWebsocket } from './plugins/websocket.js';

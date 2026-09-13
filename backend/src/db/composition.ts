@@ -5,7 +5,7 @@ import { createDatabase } from './connection.js';
 import { TeamRepository } from '../repositories/team.repository.js';
 import { MatchRepository } from '../repositories/match.repository.js';
 import { MatchService } from '../services/match.service.js';
-import { ScoreboardDb } from '../db.js';
+import { ScoreboardDb } from './scoreboard-db.js';
 import { SoundService } from '../services/sound.service.js';
 
 export function createScoreboardDb(filePath = path.resolve(process.cwd(), 'database', 'scoreboard.db')): ScoreboardDb {

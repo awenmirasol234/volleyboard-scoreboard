@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Team } from '@volley/shared';
 import { TeamLogo } from '../../../components/brand';
 import type { MatchAnimationEvent } from '../../match';
+import { TeamActionsDialog } from './TeamActionsDialog';
 
 export function ScorePanel({
   team,
@@ -120,33 +121,20 @@ export function ScorePanel({
         </div>
       </section>
 
-      <dialog
-        ref={teamActionsDialogRef}
-        className="config-dialog team-actions-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={`team-actions-title-${team.id}`}
-        onClose={handleTeamActionsClosed}
-        onClick={(event) => {
-          if (event.target === teamActionsDialogRef.current) closeTeamActions();
-        }}
-      >
-        <div className="config-dialog__panel">
-          <div className="config-dialog__head">
-            <div>
-              <span className="eyebrow">TEAM ACTIONS</span>
-              <h3 id={`team-actions-title-${team.id}`}>{team.name}</h3>
-            </div>
-            <button type="button" className="config-dialog__close" aria-label={'Close ' + team.name + ' actions'} onClick={closeTeamActions}>×</button>
-          </div>
-          <p className="config-dialog__hint">Score corrections and match controls</p>
-          <div className="team-actions-menu">
-            <button type="button" className="team-actions-menu__button" onClick={() => { onRemove(); closeTeamActions(); }} disabled={disabled || score === 0}>REMOVE POINT</button>
-            <button type="button" className="team-actions-menu__button" onClick={() => { onTimeout(); closeTeamActions(); }} disabled={timeoutDisabled}>CALL TIMEOUT</button>
-            {showWin && onWin && <button type="button" className="team-actions-menu__button team-actions-menu__button--warning" onClick={() => { onWin(); closeTeamActions(); }} disabled={winDisabled}>WIN MATCH</button>}
-          </div>
-        </div>
-      </dialog>
+      <TeamActionsDialog
+        dialogRef={teamActionsDialogRef}
+        team={team}
+        score={score}
+        disabled={disabled}
+        timeoutDisabled={timeoutDisabled}
+        onRemove={onRemove}
+        onTimeout={onTimeout}
+        onWin={onWin}
+        showWin={showWin}
+        winDisabled={winDisabled}
+        onClose={closeTeamActions}
+        onClosed={handleTeamActionsClosed}
+      />
     </article>
   );
 }

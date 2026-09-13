@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { MatchRecord, MatchState } from '@volley/shared';
-import { loadSoundConfig, play } from '../../../services/sound';
-import { resolveSound } from '../../../services/sound/resolver';
+import { loadSoundConfig, play } from '../../audio';
+import { resolveSound } from '../../audio/sound/resolver';
 
 export function useMatchSounds(match: MatchRecord | null): void {
   const prevRef = useRef<MatchState | null>(null);

@@ -1,47 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { DEFAULT_MATCH_CONFIG, normalizeMatchConfig, validateMatchConfig } from '@volley/shared';
 import type { MatchConfig, MatchRecord, Team } from '@volley/shared';
 import { createMatch } from '../../match';
 import { TeamLogo } from '../../../components/brand';
-
-function TeamOption({ team, selected, disabled, onClick }: { team: Team; selected: boolean; disabled?: boolean; onClick: () => void }) {
-  const isDisabled = Boolean(disabled && !selected);
-  return (
-    <button
-      className={selected ? 'team-option is-selected' : 'team-option'}
-      onClick={isDisabled ? undefined : onClick}
-      type="button"
-      aria-pressed={selected}
-      disabled={isDisabled}
-      aria-disabled={isDisabled || undefined}
-    >
-      <TeamLogo team={team} />
-      <span>{team.name}</span>
-      <span className="select-indicator" aria-hidden="true">{selected ? '✓' : '+'}</span>
-    </button>
-  );
-}
-
-function ConfigChoice({ label, value, options, onChange }: { label: string; value: number; options: number[]; onChange: (value: number) => void }) {
-  return (
-    <div className="config-field">
-      <label>{label}</label>
-      <div className="config-options">
-        {options.map((option) => (
-          <button
-            key={option}
-            className={value === option ? 'is-active' : ''}
-            type="button"
-            aria-pressed={value === option}
-            onClick={() => onChange(option)}
-          >
-            {option}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
+import { TeamOption } from './TeamOption';
+import { MatchRulesDialog } from './MatchRulesDialog';
 
 export function SetupView({ teams, onCreated }: { teams: Team[]; onCreated: (match: MatchRecord) => void }) {
   const [teamAId, setTeamAId] = useState(teams[0]?.id ?? '');
@@ -50,7 +13,6 @@ export function SetupView({ teams, onCreated }: { teams: Team[]; onCreated: (mat
   const [configOpen, setConfigOpen] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const configDialogRef = useRef<HTMLDialogElement>(null);
   const configTriggerRef = useRef<HTMLButtonElement>(null);
   const teamA = teams.find((team) => team.id === teamAId);
   const teamB = teams.find((team) => team.id === teamBId);
@@ -63,22 +25,8 @@ export function SetupView({ teams, onCreated }: { teams: Team[]; onCreated: (mat
   }
   const updateConfig = (patch: Partial<MatchConfig>) => setConfig((prev) => normalizeMatchConfig({ ...prev, ...patch }));
 
-  useEffect(() => {
-    const dialog = configDialogRef.current;
-    if (!dialog) return;
-    if (configOpen && !dialog.open) {
-      dialog.showModal();
-    } else if (!configOpen && dialog.open) {
-      dialog.close();
-    }
-  }, [configOpen]);
-
   const openConfig = () => setConfigOpen(true);
-  const closeConfig = () => {
-    const dialog = configDialogRef.current;
-    if (dialog?.open) dialog.close();
-    setConfigOpen(false);
-  };
+  const closeConfig = () => setConfigOpen(false);
   const handleConfigClosed = () => {
     setConfigOpen(false);
     configTriggerRef.current?.focus();
@@ -120,9 +68,7 @@ export function SetupView({ teams, onCreated }: { teams: Team[]; onCreated: (mat
                   team={team}
                   selected={teamAId === team.id}
                   disabled={team.id === teamBId}
-                  onClick={() => {
-                    setTeamAId(team.id);
-                  }}
+                  onClick={() => setTeamAId(team.id)}
                 />
               ))}
             </div>
@@ -136,22 +82,14 @@ export function SetupView({ teams, onCreated }: { teams: Team[]; onCreated: (mat
                   team={team}
                   selected={teamBId === team.id}
                   disabled={team.id === teamAId}
-                  onClick={() => {
-                    setTeamBId(team.id);
-                  }}
+                  onClick={() => setTeamBId(team.id)}
                 />
               ))}
             </div>
           </div>
         </div>
 
-        <button
-          ref={configTriggerRef}
-          type="button"
-          className="config-trigger"
-          aria-haspopup="dialog"
-          onClick={openConfig}
-        >
+        <button ref={configTriggerRef} type="button" className="config-trigger" aria-haspopup="dialog" onClick={openConfig}>
           <span className="config-trigger__label">MATCH RULES</span>
           <span className="config-trigger__action">CONFIGURE RULES</span>
         </button>
@@ -177,39 +115,14 @@ export function SetupView({ teams, onCreated }: { teams: Team[]; onCreated: (mat
           {busy ? 'OPENING COURT…' : 'OPEN MATCH  →'}
         </button>
 
-        <dialog
-          ref={configDialogRef}
-          className="config-dialog"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="config-dialog-title"
-          onClose={handleConfigClosed}
-          onClick={(event) => {
-            if (event.target === configDialogRef.current) closeConfig();
-          }}
-        >
-          <div className="config-dialog__panel">
-            <div className="config-dialog__head">
-              <div>
-                <span className="eyebrow">MATCH RULES</span>
-                <h3 id="config-dialog-title">Configure match rules</h3>
-              </div>
-              <button type="button" className="config-dialog__close" aria-label="Close match rules" onClick={closeConfig}>✕</button>
-            </div>
-            <p className="config-dialog__hint">Applies to this match only</p>
-            <div className="config-grid">
-              <ConfigChoice label="BEST OF" value={config.bestOf} options={[1, 3, 5]} onChange={(value) => updateConfig({ bestOf: value as MatchConfig['bestOf'] })} />
-              <ConfigChoice label="POINTS TO WIN" value={config.pointsToWin} options={[15, 21, 25]} onChange={(value) => updateConfig({ pointsToWin: value })} />
-              <ConfigChoice label="FINAL SET" value={config.finalSetPoints} options={[11, 15, 25]} onChange={(value) => updateConfig({ finalSetPoints: value })} />
-              <ConfigChoice label="WIN BY" value={config.winBy} options={[1, 2]} onChange={(value) => updateConfig({ winBy: value })} />
-              <ConfigChoice label="TIMEOUTS / SET" value={config.timeoutsPerSet} options={[0, 1, 2, 3]} onChange={(value) => updateConfig({ timeoutsPerSet: value })} />
-            </div>
-            {configError && <div className="error-banner" role="alert">{configError}</div>}
-            <div className="config-dialog__actions">
-              <button type="button" className="config-dialog__done" onClick={closeConfig}>SAVE RULES</button>
-            </div>
-          </div>
-        </dialog>
+        <MatchRulesDialog
+          open={configOpen}
+          config={config}
+          configError={configError}
+          onChange={updateConfig}
+          onClose={closeConfig}
+          onClosed={handleConfigClosed}
+        />
       </section>
     </main>
   );

@@ -1,5 +1,6 @@
 import { applyAction, type MatchAction, type MatchConfig, type MatchRecord } from '@volley/shared';
-import type { ScoreboardDb } from '../db.js';
+import type { FastifyInstance } from 'fastify';
+import type { ScoreboardDb } from '../db/scoreboard-db.js';
 import { broadcast } from '../ws/broadcast.js';
 import { publicMatch } from '../utils/mappers.js';
 
@@ -8,21 +9,25 @@ function actionFromBody(body: unknown): MatchAction {
   return (body as { action: MatchAction }).action;
 }
 
-export function registerMatchRoutes(app: any, db: ScoreboardDb) {
+type MatchParams = { id: string };
+type CreateMatchBody = { teamAId?: string; teamBId?: string; config?: Partial<MatchConfig> };
+type ActionBody = { action?: MatchAction };
+
+export function registerMatchRoutes(app: FastifyInstance, db: ScoreboardDb) {
   app.get('/api/matches/active', async () => {
     const match = db.getActiveMatch();
     return match ? publicMatch(match) : null;
   });
 
-  app.get('/api/matches/:id', async (request: any, reply: any) => {
-    const match = db.getMatch((request.params as { id: string }).id);
+  app.get<{ Params: MatchParams }>('/api/matches/:id', async (request, reply) => {
+    const match = db.getMatch(request.params.id);
     if (!match) return reply.code(404).send({ error: 'Match not found' });
     return publicMatch(match);
   });
 
-  app.post('/api/matches', async (request: any, reply: any) => {
+  app.post<{ Body: CreateMatchBody }>('/api/matches', async (request, reply) => {
     try {
-      const body = request.body as { teamAId?: string; teamBId?: string; config?: Partial<MatchConfig> };
+      const body = request.body;
       const match = db.createMatch(body.teamAId ?? '', body.teamBId ?? '', body.config);
       const payload = publicMatch(match);
       broadcast(match);
@@ -32,8 +37,8 @@ export function registerMatchRoutes(app: any, db: ScoreboardDb) {
     }
   });
 
-  app.post('/api/matches/:id/actions', async (request: any, reply: any) => {
-    const id = (request.params as { id: string }).id;
+  app.post<{ Params: MatchParams; Body: ActionBody }>('/api/matches/:id/actions', async (request, reply) => {
+    const id = request.params.id;
     const current = db.getMatch(id);
     if (!current) return reply.code(404).send({ error: 'Match not found' });
     try {
@@ -49,8 +54,8 @@ export function registerMatchRoutes(app: any, db: ScoreboardDb) {
     }
   });
 
-  app.delete('/api/matches/:id', async (request: any, reply: any) => {
-    const id = (request.params as { id: string }).id;
+  app.delete<{ Params: MatchParams }>('/api/matches/:id', async (request, reply) => {
+    const id = request.params.id;
     const current = db.getMatch(id);
     if (!current) return reply.code(404).send({ error: 'Match not found' });
     try {
@@ -62,8 +67,8 @@ export function registerMatchRoutes(app: any, db: ScoreboardDb) {
     }
   });
 
-  app.post('/api/matches/:id/abort', async (request: any, reply: any) => {
-    const id = (request.params as { id: string }).id;
+  app.post<{ Params: MatchParams }>('/api/matches/:id/abort', async (request, reply) => {
+    const id = request.params.id;
     const current = db.getMatch(id);
     if (!current) return reply.code(404).send({ error: 'Match not found' });
     try {

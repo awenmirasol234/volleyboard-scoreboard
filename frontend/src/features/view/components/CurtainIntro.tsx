@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { play } from '../../../services/sound';
+import { play } from '../../audio';
 
 
 const OPEN_DURATION_MS = 1500;

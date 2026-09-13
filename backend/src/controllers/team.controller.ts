@@ -1,11 +1,6 @@
-import type { ScoreboardDb } from '../db.js';
+import type { FastifyInstance } from 'fastify';
+import type { ScoreboardDb } from '../db/scoreboard-db.js';
 
-export function createTeamHandlers(db: ScoreboardDb) {
-  return {
-    listTeams: async () => db.listTeams(),
-  };
-}
-
-export function registerTeamRoutes(app: any, db: ScoreboardDb) {
+export function registerTeamRoutes(app: FastifyInstance, db: ScoreboardDb) {
   app.get('/api/teams', async () => db.listTeams());
 }

@@ -1,6 +1,6 @@
 import type { WebSocket } from '@fastify/websocket';
 import type { FastifyRequest } from 'fastify';
-import type { ScoreboardDb } from '../db.js';
+import type { ScoreboardDb } from '../db/scoreboard-db.js';
 import { addViewer, sendToViewer } from './broadcast.js';
 import { publicMatch } from '../utils/mappers.js';
 

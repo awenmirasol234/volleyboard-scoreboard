@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { DEFAULT_MATCH_CONFIG } from '@volley/shared';
 import type { MatchAction, MatchRecord, Team } from '@volley/shared';
 import { abortMatch, deleteMatch, endMatch, sendAction, useLiveMatch, useMatchAnimation, useMatchSounds } from '../../match';
-import { unlockSounds } from '../../../services/sound';
+import { unlockSounds } from '../../audio';
 import { useSoundMuted } from '../../audio';
 import { Header } from '../../../components/brand';
 import { ScorePanel } from '../components/ScorePanel';

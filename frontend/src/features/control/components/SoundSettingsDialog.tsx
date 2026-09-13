@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SoundEffectConfig, SoundId } from '@volley/shared';
-import { unlockSounds } from '../../../services/sound';
-import { play } from '../../../services/sound';
-import { fetchSoundConfig, resetSound, setSoundEnabled, SOUND_LABELS, uploadSound } from '../../../services/sound/config';
+import { fetchSoundConfig, play, resetSound, setSoundEnabled, SOUND_LABELS, unlockSounds, uploadSound } from '../../audio';
 
 export function SoundSettingsDialog({ open, onClose, onClosed }: { open: boolean; onClose: () => void; onClosed: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
