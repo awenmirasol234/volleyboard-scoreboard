@@ -1,15 +1,15 @@
 ﻿<#
 .SYNOPSIS
-  DEPRECATED wrapper - delegates to node launch.js
+  DEPRECATED wrapper - delegates to node scripts/orchestrator.js
 
 .DESCRIPTION
   This PowerShell script is now a deprecated wrapper for backward compatibility.
-  It forwards all flags to node launch.js (the canonical implementation).
-  Prefer: node launch.js  or  npm run launch
+  It forwards all flags to node scripts/orchestrator.js (the canonical implementation).
+  Prefer: node scripts/orchestrator.js  or  npm run launch
 
 .USAGE
   .\launch.ps1 [-NoStart] [-SkipBuild] [-Help]
-  node launch.js [--no-start] [--skip-build] [--help]
+  node scripts/orchestrator.js [--no-start] [--skip-build] [--help]
 #>
 param(
     [switch]$NoStart,
@@ -24,10 +24,10 @@ $Root = $PSScriptRoot
 if (-not $Root) { $Root = (Get-Location).Path }
 
 # Deprecation notice (yellow) - matching required colored output style
-Write-Host "[WARN] launch.ps1 is deprecated - use node launch.js (or npm run launch). Delegating to node launch.js..." -ForegroundColor Yellow
+Write-Host "[WARN] launch.ps1 is deprecated - use node scripts/orchestrator.js (or npm run launch). Delegating to node scripts/orchestrator.js..." -ForegroundColor Yellow
 Write-Host "[INFO] Root: $Root" -ForegroundColor Cyan
 
-# Build argument list for node launch.js, preserving backward-compat switches
+# Build argument list for node scripts/orchestrator.js, preserving backward-compat switches
 $nodeArgs = @()
 if ($NoStart)   { $nodeArgs += "--no-start" }
 if ($SkipBuild) { $nodeArgs += "--skip-build" }
@@ -41,9 +41,13 @@ try {
     exit 1
 }
 
-$launchJs = Join-Path $Root "launch.js"
+$launchJs = Join-Path $Root "scripts/orchestrator.js"
 if (-not (Test-Path -LiteralPath $launchJs)) {
-    Write-Host "[FAIL] launch.js not found at $launchJs" -ForegroundColor Red
+    # Fallback to legacy root launch.js for backward compat
+    $launchJs = Join-Path $Root "launch.js"
+}
+if (-not (Test-Path -LiteralPath $launchJs)) {
+    Write-Host "[FAIL] orchestrator not found at $launchJs" -ForegroundColor Red
     exit 1
 }
 
