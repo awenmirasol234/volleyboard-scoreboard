@@ -348,6 +348,15 @@ button:focus-visible, a:focus-visible {
   filter: none;
   box-shadow: inset 4px 0 var(--neon);
 }
+.team-option:disabled,
+.team-option:disabled:hover,
+.team-option:disabled:focus-visible {
+  border-color: var(--line);
+  background: var(--surface-soft);
+  box-shadow: none;
+  opacity: .45;
+  filter: saturate(.35);
+}
 
 
 

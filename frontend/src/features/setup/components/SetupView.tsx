@@ -4,9 +4,17 @@ import type { MatchConfig, MatchRecord, Team } from '@volley/shared';
 import { createMatch } from '../../match';
 import { TeamLogo } from '../../../components/brand';
 
-function TeamOption({ team, selected, onClick }: { team: Team; selected: boolean; onClick: () => void }) {
+function TeamOption({ team, selected, disabled, onClick }: { team: Team; selected: boolean; disabled?: boolean; onClick: () => void }) {
+  const isDisabled = Boolean(disabled && !selected);
   return (
-    <button className={selected ? 'team-option is-selected' : 'team-option'} onClick={onClick} type="button" aria-pressed={selected}>
+    <button
+      className={selected ? 'team-option is-selected' : 'team-option'}
+      onClick={isDisabled ? undefined : onClick}
+      type="button"
+      aria-pressed={selected}
+      disabled={isDisabled}
+      aria-disabled={isDisabled || undefined}
+    >
       <TeamLogo team={team} />
       <span>{team.name}</span>
       <span className="select-indicator" aria-hidden="true">{selected ? '✓' : '+'}</span>
@@ -111,6 +119,7 @@ export function SetupView({ teams, onCreated }: { teams: Team[]; onCreated: (mat
                   key={team.id}
                   team={team}
                   selected={teamAId === team.id}
+                  disabled={team.id === teamBId}
                   onClick={() => {
                     setTeamAId(team.id);
                   }}
@@ -126,6 +135,7 @@ export function SetupView({ teams, onCreated }: { teams: Team[]; onCreated: (mat
                   key={team.id}
                   team={team}
                   selected={teamBId === team.id}
+                  disabled={team.id === teamAId}
                   onClick={() => {
                     setTeamBId(team.id);
                   }}
