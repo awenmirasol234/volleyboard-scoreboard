@@ -16,7 +16,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
   });
   useEffect(() => {
     const sync = () => {
-      try { setMuted(localStorage.getItem('volley:sound-muted') === 'true'); } catch { /* ignore */ }
+      try { setMuted(localStorage.getItem('volley:sound-muted') === 'true'); } catch {  }
     };
     const onStorage = (e: StorageEvent) => { if (e.key === 'volley:sound-muted') sync(); };
     const onCustom = () => sync();
@@ -56,7 +56,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
   const currentScore = state.setScores.find((item) => item.set === state.currentSet) ?? { teamA: 0, teamB: 0 };
   const scoreFor = (id: string) => id === state.teamAId ? currentScore.teamA : currentScore.teamB;
   const setsFor = (id: string) => state.setsWon[id] ?? 0;
-  // Compact set trajectory: one entry per possible set (best of 5), derived purely from state.
+  
   const setTrajectory = [1, 2, 3, 4, 5].map((setNumber) => {
     const set = state.setScores.find((item) => item.set === setNumber);
     const completed = Boolean(set?.winnerId);
@@ -113,8 +113,8 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
                 const msg = e instanceof Error ? e.message : 'Action failed';
                 if (msg.includes('Match has not started')) {
                   try {
-                    // Fallback for setup: END_MATCH was rejected because match never started.
-                    // Use abort endpoint which forces completed regardless of status, or WIN_MATCH as secondary fallback.
+                    
+                    
                     try {
                       await abortMatch(match.id);
                     } catch {

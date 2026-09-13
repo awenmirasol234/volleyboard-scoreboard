@@ -34,7 +34,7 @@ export function ViewDisplay() {
   });
   useEffect(() => {
     const sync = () => {
-      try { setMuted(localStorage.getItem('volley:sound-muted') === 'true'); } catch { /* ignore */ }
+      try { setMuted(localStorage.getItem('volley:sound-muted') === 'true'); } catch {  }
     };
     const onStorage = (e: StorageEvent) => { if (e.key === 'volley:sound-muted') sync(); };
     const onCustom = () => sync();
@@ -54,10 +54,10 @@ export function ViewDisplay() {
   const team = (id: string) => teams.find((item) => item.id === id);
   const { isFullscreen, toggleFullscreen } = useFullscreen();
 
-  // Replay the curtain whenever a genuinely new match arrives. Keying on the
-  // non-null match id (and holding the previous key once the match clears)
-  // remounts CurtainIntro for null -> newId and oldId -> newId transitions,
-  // while POINT, TIMEOUT, NEXT_SET and other same-id updates leave it alone.
+  
+  
+  
+  
   const activeMatchId = match?.id ?? null;
   if (activeMatchId && activeMatchId !== curtainKey) setCurtainKey(activeMatchId);
 

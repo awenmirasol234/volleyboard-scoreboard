@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-/** Total time the curtain takes to open and clear out of the way. */
+
 const OPEN_DURATION_MS = 1500;
 
 const HOLD_DURATION_MS = 2000;
@@ -10,18 +10,18 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/**
- * Theatrical curtain reveal for the TV display.
- *
- * Plays on mount and replays whenever the parent remounts it with a new key.
- * ViewDisplay keys it on the active match id, so a newly created match replays
- * the reveal while score updates on the same match do not. The overlay is
- * purely decorative: aria-hidden and pointer-events: none so it can never
- * block the fullscreen button or other TV UI.
- *
- * Purely event branding: the emblem shows the DaugSaulog logo above the
- * DaugSaulog 2026 title. It intentionally carries no per-match team data.
- */
+
+
+
+
+
+
+
+
+
+
+
+
 export function CurtainIntro() {
   const [hidden, setHidden] = useState(prefersReducedMotion);
   const [open, setOpen] = useState(false);

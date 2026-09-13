@@ -54,7 +54,7 @@ export function useLiveMatch(
           const message = JSON.parse(event.data as string) as { type: string; match: MatchRecord };
           if (message.type === 'MATCH_STATE') onMatchRef.current?.(message.match);
         } catch {
-          // ignore malformed messages
+          
         }
       };
 
@@ -63,7 +63,7 @@ export function useLiveMatch(
         try {
           socket.close();
         } catch {
-          // ignore
+          
         }
       };
 
@@ -81,9 +81,9 @@ export function useLiveMatch(
       try {
         socketRef.current?.close();
       } catch {
-        // ignore
+        
       }
-      // onclose will schedule reconnect; also attempt immediate reconnect if socket already closed
+      
       if (!socketRef.current || socketRef.current.readyState === WebSocket.CLOSED) {
         connect();
       }
@@ -103,12 +103,12 @@ export function useLiveMatch(
           try {
             if (sock && sock.readyState !== WebSocket.CLOSED) sock.close();
           } catch {
-            // ignore
+            
           }
           if (!socketRef.current || socketRef.current.readyState === WebSocket.CLOSED) {
             connect();
           }
-          // if socket is CLOSING/CONNECTING, onclose will trigger scheduleReconnect with reset attempt ( ~1s delay )
+          
         }
       }
     };
@@ -126,7 +126,7 @@ export function useLiveMatch(
       try {
         socketRef.current?.close();
       } catch {
-        // ignore
+        
       }
     };
   }, [match?.id]);

@@ -1,6 +1,6 @@
-// Sound manager for volleyball scoreboard.
-// Template-ready: references /sounds/<filename> but never throws if files missing.
-// Handles autoplay unlock, mute persistence, debouncing, and graceful 404.
+
+
+
 
 export type SoundId =
   | 'point'
@@ -47,7 +47,7 @@ function safeReadStorage() {
       if (!Number.isNaN(n) && n >= 0 && n <= 1) volume = n;
     }
   } catch {
-    // ignore
+    
   }
 }
 
@@ -58,7 +58,7 @@ function dispatchMuteChange() {
   try {
     window.dispatchEvent(new CustomEvent('volley:sound-muted-change', { detail: { muted } }));
   } catch {
-    // ignore
+    
   }
 }
 
@@ -75,9 +75,9 @@ export function setMuted(next: boolean): void {
   try {
     localStorage.setItem(STORAGE_KEY, String(next));
   } catch {
-    // ignore
+    
   }
-  // keep audio elements in sync
+  
   audioMap.forEach((a) => {
     a.muted = next;
   });
@@ -99,7 +99,7 @@ export function setVolume(next: number): void {
   try {
     localStorage.setItem(VOLUME_KEY, String(clamped));
   } catch {
-    // ignore
+    
   }
   audioMap.forEach((a) => {
     a.volume = clamped;
@@ -119,13 +119,13 @@ function attachUnlockListeners(): void {
   unlockListenersAttached = true;
   const handler = () => {
     unlocked = true;
-    // one-shot: remove other listeners after first gesture
+    
     window.removeEventListener('click', handler);
     window.removeEventListener('keydown', handler);
     window.removeEventListener('touchstart', handler);
     document.removeEventListener('click', handler);
   };
-  // capture any first user gesture (START MATCH, any button, CurtainIntro click, fullscreen)
+  
   window.addEventListener('click', handler, { once: true } as AddEventListenerOptions);
   window.addEventListener('keydown', handler, { once: true } as AddEventListenerOptions);
   window.addEventListener('touchstart', handler, { once: true, passive: true } as AddEventListenerOptions);
@@ -143,16 +143,16 @@ function ensureAudio(id: SoundId): HTMLAudioElement | null {
     audio.preload = 'auto';
     audio.volume = volume;
     audio.muted = muted;
-    // Gracefully handle 404 / decode errors without throwing.
+    
     audio.addEventListener('error', () => {
       console.warn(`[sound] missing or failed to load: ${SOUND_FILES[id]}`);
     });
-    // Some browsers need explicit load() to trigger error quickly.
-    // Do not await; fire-and-forget.
+    
+    
     try {
       audio.load();
     } catch {
-      // ignore
+      
     }
     audioMap.set(id, audio);
     return audio;
@@ -169,21 +169,21 @@ export function preloadSounds(): void {
   });
 }
 
-// Prime preload lazily but not required for build to pass.
+
 if (typeof window !== 'undefined') {
-  // Defer to next tick to avoid blocking initial render.
+  
   setTimeout(() => {
     try {
       preloadSounds();
     } catch {
-      // ignore
+      
     }
   }, 0);
 }
 
 export function play(id: SoundId): void {
   if (muted) return;
-  // Debounce overlapping playback of same effect
+  
   const now = Date.now();
   const last = lastPlayed.get(id) ?? 0;
   if (now - last < DEBOUNCE_MS) return;
@@ -195,20 +195,20 @@ export function play(id: SoundId): void {
   try {
     audio.volume = volume;
     audio.muted = muted;
-    // Restart if already playing
+    
     try {
       audio.currentTime = 0;
     } catch {
-      // some missing files may not have duration
+      
     }
     const p = audio.play();
     if (p && typeof (p as Promise<void>).catch === 'function') {
       (p as Promise<void>).catch((err) => {
-        // Autoplay policy or missing file (404). Silent catch with warn at most.
-        // NotAllowedError is expected before first user gesture.
+        
+        
         const name = err && typeof err === 'object' && 'name' in err ? (err as { name: string }).name : '';
         if (name === 'NotAllowedError') {
-          // Will succeed after unlock; keep unlocked false until gesture
+          
           console.warn(`[sound] play blocked (autoplay policy) for ${id}: ${SOUND_FILES[id]}`);
         } else {
           console.warn(`[sound] play failed for ${id} (${SOUND_FILES[id]}):`, err);
@@ -220,7 +220,7 @@ export function play(id: SoundId): void {
   }
 }
 
-// Typed helpers per spec
+
 export function playPoint(): void { play('point'); }
 export function playTimeoutStart(): void { play('timeout-start'); }
 export function playTimeoutEnd(): void { play('timeout-end'); }
@@ -230,9 +230,9 @@ export function playMatchStart(): void { play('match-start'); }
 export function playNextSet(): void { play('next-set'); }
 export function playUndo(): void { play('undo'); }
 
-// For convenience in tests / console: attempt all sounds without throwing
+
 export function playAllTest(): void {
   (Object.keys(SOUND_FILES) as SoundId[]).forEach((id) => {
-    try { play(id); } catch { /* ignore */ }
+    try { play(id); } catch {  }
   });
 }
