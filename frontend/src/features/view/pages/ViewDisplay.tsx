@@ -89,7 +89,7 @@ export function ViewDisplay() {
         <main className="tv-main">
           {state.activeTimeoutTeamId && <div key={animation?.type === 'timeout-start' ? animation.key : 'timeout'} className={'tv-state-line ' + (animation?.type === 'timeout-start' ? 'is-timeout-starting' : animation?.type === 'timeout-end' ? 'is-timeout-ending' : '')}><span>TIMEOUT IN PROGRESS</span><span>{team(state.activeTimeoutTeamId)?.name}</span></div>}
           <div className="tv-score-grid">
-            <TvTeam team={left} score={scoreFor(left.id)} hideScore={isSetup} animation={animation} />
+            <TvTeam team={left} score={scoreFor(left.id)} hideScore={isSetup} winner={state.status === 'completed' && state.winnerId === left.id} animation={animation} />
             <div className="tv-center">
               {isSetup && <div className="tv-vs" aria-label="Versus">VS.</div>}
               {!isSetup && <div className="tv-score-title">MATCH SCORE</div>}
@@ -109,7 +109,7 @@ export function ViewDisplay() {
                 </div>
               )}
             </div>
-            <TvTeam team={right} score={scoreFor(right.id)} hideScore={isSetup} animation={animation} />
+            <TvTeam team={right} score={scoreFor(right.id)} hideScore={isSetup} winner={state.status === 'completed' && state.winnerId === right.id} animation={animation} />
           </div>
           <div className="tv-footer">
             <div className="tv-footer-actions">

@@ -165,7 +165,7 @@ export function applyAction(state: MatchState, action: MatchAction): ActionResul
           state: {
             ...state,
             status: 'completed',
-            winnerId: state.teamAId,
+            winnerId: undefined,
             activeTimeoutTeamId: undefined,
             version: state.version + 1,
             lastAction: 'Match ended',
@@ -175,14 +175,12 @@ export function applyAction(state: MatchState, action: MatchAction): ActionResul
       }
       const setsA = state.setsWon[state.teamAId] ?? 0;
       const setsB = state.setsWon[state.teamBId] ?? 0;
-      let winnerId: string;
-      if (setsA !== setsB) {
-        winnerId = setsA > setsB ? state.teamAId : state.teamBId;
-      } else {
-        const score = currentScore(state);
-        if (score.teamA !== score.teamB) winnerId = score.teamA > score.teamB ? state.teamAId : state.teamBId;
-        else winnerId = state.teamAId;
-      }
+      const setsToWin = Math.ceil(resolveConfig(state).bestOf / 2);
+      const winnerId = setsA >= setsToWin
+        ? state.teamAId
+        : setsB >= setsToWin
+          ? state.teamBId
+          : undefined;
       return {
         state: {
           ...state,

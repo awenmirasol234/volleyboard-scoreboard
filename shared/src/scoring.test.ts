@@ -56,6 +56,22 @@ describe('volleyball scoring', () => {
     expect(state.activeTimeoutTeamId).toBeUndefined();
   });
 
+  it('END_MATCH does not declare a winner before a team wins enough sets', () => {
+    let state = live();
+    state = applyAction(state, { type: 'POINT', teamId: 'a' }).state;
+    state = applyAction(state, { type: 'END_MATCH' }).state;
+    expect(state.status).toBe('completed');
+    expect(state.winnerId).toBeUndefined();
+    expect(state.setsWon.a).toBe(0);
+    expect(state.setsWon.b).toBe(0);
+  });
+
+  it('END_MATCH does not declare a winner when the match is ended during setup', () => {
+    const state = applyAction(createInitialState('test', 'a', 'b'), { type: 'END_MATCH' }).state;
+    expect(state.status).toBe('completed');
+    expect(state.winnerId).toBeUndefined();
+  });
+
   it('WIN_MATCH rejects non-live status', () => {
     let state = live();
     expect(() => applyAction(state, { type: 'WIN_MATCH', teamId: 'a' })).not.toThrow();

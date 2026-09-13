@@ -228,6 +228,18 @@
 .tv-team.is-event-winner {
   z-index: 2;
 }
+.tv-team.is-match-winner {
+  z-index: 2;
+  padding: clamp(14px, 1.8vw, 28px) clamp(10px, 1.4vw, 22px);
+  border: 2px solid var(--accent-strong);
+  border-radius: 8px;
+  background: rgba(224, 184, 46, .1);
+  box-shadow: 0 0 0 5px rgba(224, 184, 46, .1), 0 0 34px rgba(224, 184, 46, .18);
+}
+.tv-team.is-match-winner .tv-team-heading h2,
+.tv-team.is-match-winner .tv-score {
+  color: var(--accent-strong);
+}
 
 .tv-state-line.is-timeout-starting {
   animation: scoreboard-timeout-enter 500ms var(--motion-emphasis) both;

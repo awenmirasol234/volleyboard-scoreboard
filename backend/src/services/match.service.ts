@@ -57,7 +57,7 @@ export class MatchService {
     const next: MatchState = {
       ...state,
       status: 'completed',
-      winnerId: state.teamAId,
+      winnerId: undefined,
       activeTimeoutTeamId: undefined,
       version: state.version + 1,
       lastAction: 'Match aborted',
