@@ -114,7 +114,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
               onClick={openSetsHistory}
             >
               <span className="config-trigger__label">SETS HISTORY</span>
-              <span className="config-trigger__action">VIEW HISTORY</span>
+              <span className="config-trigger__action">VIEW</span>
             </button>
           </div>
           <div className="toolbar-actions">
