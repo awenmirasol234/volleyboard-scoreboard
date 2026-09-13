@@ -13,6 +13,43 @@ export interface SetScore {
   winnerId?: string;
 }
 
+export interface MatchConfig {
+  bestOf: 1 | 3 | 5;
+  pointsToWin: number;
+  finalSetPoints: number;
+  winBy: number;
+  timeoutsPerSet: number;
+}
+
+export const DEFAULT_MATCH_CONFIG: MatchConfig = {
+  bestOf: 5,
+  pointsToWin: 25,
+  finalSetPoints: 15,
+  winBy: 2,
+  timeoutsPerSet: 2,
+};
+
+export function normalizeMatchConfig(input?: Partial<MatchConfig> | null): MatchConfig {
+  if (!input) return { ...DEFAULT_MATCH_CONFIG };
+  return {
+    bestOf: input.bestOf ?? DEFAULT_MATCH_CONFIG.bestOf,
+    pointsToWin: input.pointsToWin ?? DEFAULT_MATCH_CONFIG.pointsToWin,
+    finalSetPoints: input.finalSetPoints ?? DEFAULT_MATCH_CONFIG.finalSetPoints,
+    winBy: input.winBy ?? DEFAULT_MATCH_CONFIG.winBy,
+    timeoutsPerSet: input.timeoutsPerSet ?? DEFAULT_MATCH_CONFIG.timeoutsPerSet,
+  };
+}
+
+export function validateMatchConfig(input?: Partial<MatchConfig> | null): MatchConfig {
+  const cfg = normalizeMatchConfig(input);
+  if (![1, 3, 5].includes(cfg.bestOf as number)) throw new Error('bestOf must be 1, 3, or 5');
+  if (!Number.isInteger(cfg.pointsToWin) || cfg.pointsToWin < 1 || cfg.pointsToWin > 99) throw new Error('pointsToWin must be an integer between 1 and 99');
+  if (!Number.isInteger(cfg.finalSetPoints) || cfg.finalSetPoints < 1 || cfg.finalSetPoints > 99) throw new Error('finalSetPoints must be an integer between 1 and 99');
+  if (!Number.isInteger(cfg.winBy) || cfg.winBy < 1 || cfg.winBy > 10) throw new Error('winBy must be an integer between 1 and 10');
+  if (!Number.isInteger(cfg.timeoutsPerSet) || cfg.timeoutsPerSet < 0 || cfg.timeoutsPerSet > 10) throw new Error('timeoutsPerSet must be an integer between 0 and 10');
+  return cfg;
+}
+
 export interface MatchState {
   matchId: string;
   teamAId: string;
@@ -28,6 +65,7 @@ export interface MatchState {
   winnerId?: string;
   version: number;
   lastAction?: string;
+  config: MatchConfig;
 }
 
 export type MatchAction =

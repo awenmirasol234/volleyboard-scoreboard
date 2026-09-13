@@ -1,5 +1,7 @@
-import type { MatchAction, MatchRecord, Team } from '@volley/shared';
+import type { MatchAction, MatchConfig, MatchRecord, Team } from '@volley/shared';
 import { api } from '../../../services/api.client';
+
+export type { MatchConfig } from '@volley/shared';
 
 export const fetchTeams = () => api<Team[]>('/api/teams');
 
@@ -10,10 +12,10 @@ export const loadInitialData = () => Promise.all([
   fetchActiveMatch(),
 ]);
 
-export const createMatch = (teamAId: string, teamBId: string) =>
+export const createMatch = (teamAId: string, teamBId: string, config?: Partial<MatchConfig>) =>
   api<MatchRecord>('/api/matches', {
     method: 'POST',
-    body: JSON.stringify({ teamAId, teamBId }),
+    body: JSON.stringify({ teamAId, teamBId, config }),
   });
 
 export const sendAction = (matchId: string, action: MatchAction) =>

@@ -10,6 +10,7 @@ export function ScorePanel({
   onRemove,
   disabled,
   timeoutRemaining,
+  timeoutsPerSet,
   onTimeout,
   timeoutDisabled,
   onWin,
@@ -23,6 +24,7 @@ export function ScorePanel({
   onRemove: () => void;
   disabled: boolean;
   timeoutRemaining: number;
+  timeoutsPerSet: number;
   onTimeout: () => void;
   timeoutDisabled: boolean;
   onWin?: () => void;
@@ -102,7 +104,7 @@ export function ScorePanel({
       <section className="team-timeout" aria-label={team.name + ' timeouts'}>
         <div className="team-timeout-head">
           <span className="team-timeout-label">TIMEOUTS</span>
-          <strong className="team-timeout-count">{timeoutRemaining}/2</strong>
+          <strong className="team-timeout-count">{timeoutRemaining}/{timeoutsPerSet}</strong>
         </div>
         <button className="team-timeout-button" onClick={onTimeout} disabled={timeoutDisabled} type="button">
           CALL TIMEOUT

@@ -1,7 +1,5 @@
-import type { ActionResult, MatchAction, MatchState, SetScore } from '../contracts/types.js';
-
-const MAX_SETS = 5;
-const TIMEOUTS_PER_SET = 2;
+import type { ActionResult, MatchAction, MatchConfig, MatchState, SetScore } from '../contracts/types.js';
+import { DEFAULT_MATCH_CONFIG, normalizeMatchConfig } from '../contracts/types.js';
 
 const currentScore = (state: MatchState): SetScore => {
   const score = state.setScores.find((item) => item.set === state.currentSet);
@@ -11,7 +9,12 @@ const currentScore = (state: MatchState): SetScore => {
 
 const teamExists = (state: MatchState, teamId: string) => teamId === state.teamAId || teamId === state.teamBId;
 
-export function createInitialState(matchId: string, teamAId: string, teamBId: string): MatchState {
+function resolveConfig(state: MatchState): MatchConfig {
+  return state.config ? normalizeMatchConfig(state.config) : { ...DEFAULT_MATCH_CONFIG };
+}
+
+export function createInitialState(matchId: string, teamAId: string, teamBId: string, configInput?: Partial<MatchConfig>): MatchState {
+  const config = normalizeMatchConfig(configInput);
   return {
     matchId,
     teamAId,
@@ -22,8 +25,9 @@ export function createInitialState(matchId: string, teamAId: string, teamBId: st
     setsWon: { [teamAId]: 0, [teamBId]: 0 },
     leftTeamId: teamAId,
     rightTeamId: teamBId,
-    timeoutsRemaining: { [teamAId]: TIMEOUTS_PER_SET, [teamBId]: TIMEOUTS_PER_SET },
+    timeoutsRemaining: { [teamAId]: config.timeoutsPerSet, [teamBId]: config.timeoutsPerSet },
     version: 0,
+    config,
   };
 }
 
@@ -44,14 +48,20 @@ function withScore(state: MatchState, teamId: string, delta: 1 | -1): MatchState
 }
 
 function maybeCompleteSet(state: MatchState, teamId: string): MatchState {
+  const config = resolveConfig(state);
   const score = currentScore(state);
   const teamScore = teamId === state.teamAId ? score.teamA : score.teamB;
   const otherScore = teamId === state.teamAId ? score.teamB : score.teamA;
-  const target = state.currentSet === MAX_SETS ? 15 : 25;
-  if (teamScore < target || teamScore - otherScore < 2) return state;
+  const isFinalSet = state.currentSet === config.bestOf;
+  const target = isFinalSet ? config.finalSetPoints : config.pointsToWin;
+  if (teamScore < target || teamScore - otherScore < config.winBy) return state;
 
   const setsWon = { ...state.setsWon, [teamId]: (state.setsWon[teamId] ?? 0) + 1 };
   const setScores = state.setScores.map((item) => item.set === state.currentSet ? { ...item, winnerId: teamId } : item);
+  const setsToWin = Math.ceil(config.bestOf / 2);
+  if (setsWon[teamId] >= setsToWin) {
+    return { ...state, setScores, setsWon, status: 'completed', winnerId: teamId, activeTimeoutTeamId: undefined };
+  }
   return { ...state, setScores, setsWon, status: 'set-break', activeTimeoutTeamId: undefined };
 }
 
@@ -101,7 +111,8 @@ export function applyAction(state: MatchState, action: MatchAction): ActionResul
       return { state: { ...state, leftTeamId: state.rightTeamId, rightTeamId: state.leftTeamId, version: state.version + 1, lastAction: 'Sides swapped' }, label: 'Sides swapped' };
     case 'NEXT_SET': {
       if (state.status !== 'set-break') throw new Error('There is no set break to continue');
-      if (state.currentSet >= MAX_SETS) throw new Error('No next set is available');
+      const config = resolveConfig(state);
+      if (state.currentSet >= config.bestOf) throw new Error('No next set is available');
       const nextSet = state.currentSet + 1;
       return {
         state: {
@@ -109,17 +120,20 @@ export function applyAction(state: MatchState, action: MatchAction): ActionResul
           status: 'live',
           currentSet: nextSet,
           setScores: [...state.setScores, { set: nextSet, teamA: 0, teamB: 0 }],
-          timeoutsRemaining: { [state.teamAId]: TIMEOUTS_PER_SET, [state.teamBId]: TIMEOUTS_PER_SET },
+          timeoutsRemaining: { [state.teamAId]: config.timeoutsPerSet, [state.teamBId]: config.timeoutsPerSet },
           version: state.version + 1,
           lastAction: `Set ${nextSet} started`,
         },
         label: `Set ${nextSet} started`,
       };
     }
-    case 'RESET_MATCH':
-      return { state: createInitialState(state.matchId, state.teamAId, state.teamBId), label: 'Match reset' };
+    case 'RESET_MATCH': {
+      const cfg = resolveConfig(state);
+      return { state: createInitialState(state.matchId, state.teamAId, state.teamBId, cfg), label: 'Match reset' };
+    }
     case 'REMATCH': {
-      const next = createInitialState(state.matchId, state.teamAId, state.teamBId);
+      const cfg = resolveConfig(state);
+      const next = createInitialState(state.matchId, state.teamAId, state.teamBId, cfg);
       return { state: { ...next, status: 'live', version: state.version + 1, lastAction: 'Rematch started' }, label: 'Rematch started' };
     }
     case 'WIN_MATCH': {

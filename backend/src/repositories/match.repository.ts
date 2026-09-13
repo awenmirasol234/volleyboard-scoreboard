@@ -1,5 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite';
-import type { MatchRecord, MatchState } from '@volley/shared';
+import { normalizeMatchConfig, type MatchRecord, type MatchState } from '@volley/shared';
 
 export interface MatchRow {
   id: string;
@@ -11,11 +11,43 @@ export interface MatchRow {
   completed_at: string | null;
 }
 
+function hydrateState(raw: MatchState): MatchState {
+  const cfg = (raw as unknown as { config?: unknown }).config as Partial<import('@volley/shared').MatchConfig> | undefined;
+  if (!cfg) return { ...raw, config: normalizeMatchConfig(null) } as MatchState;
+  return { ...raw, config: normalizeMatchConfig(cfg) } as MatchState;
+}
+
+function hydrateUndoJson(undoJson: string): string {
+  try {
+    const arr = JSON.parse(undoJson) as MatchState[];
+    if (!Array.isArray(arr)) return undoJson;
+    const hydrated = arr.map((s) => hydrateState(s));
+    return JSON.stringify(hydrated);
+  } catch {
+    return undoJson;
+  }
+}
+
 export class MatchRepository {
   constructor(private readonly db: DatabaseSync) {}
 
   mapRow(row: MatchRow): MatchRecord {
-    const state = JSON.parse(row.state_json) as MatchState;
+    const raw = JSON.parse(row.state_json) as MatchState;
+    const state = hydrateState(raw);
+    let undoHydrated: MatchState[] | null = null;
+    try {
+      const arr = JSON.parse(row.undo_json) as MatchState[];
+      if (Array.isArray(arr)) undoHydrated = arr.map(hydrateState);
+    } catch {
+      undoHydrated = null;
+    }
+    if (undoHydrated) {
+      const currentHydratedJson = JSON.stringify(state);
+      const undoHydratedJson = JSON.stringify(undoHydrated);
+      if (currentHydratedJson !== row.state_json || undoHydratedJson !== row.undo_json) {
+        this.db.prepare('UPDATE matches SET state_json = ?, undo_json = ? WHERE id = ?').run(currentHydratedJson, undoHydratedJson, row.id);
+      }
+    }
     return {
       id: row.id,
       teamAId: row.team_a_id,
@@ -45,11 +77,23 @@ export class MatchRepository {
   }
 
   updateState(id: string, stateJson: string, undoJson: string, completedAt: string | null): void {
-    this.db.prepare('UPDATE matches SET state_json = ?, undo_json = ?, completed_at = COALESCE(?, completed_at) WHERE id = ?').run(stateJson, undoJson, completedAt, id);
+    const hydratedUndo = hydrateUndoJson(undoJson);
+    let hydratedStateJson = stateJson;
+    try {
+      const raw = JSON.parse(stateJson) as MatchState;
+      hydratedStateJson = JSON.stringify(hydrateState(raw));
+    } catch {}
+    this.db.prepare('UPDATE matches SET state_json = ?, undo_json = ?, completed_at = COALESCE(?, completed_at) WHERE id = ?').run(hydratedStateJson, hydratedUndo, completedAt, id);
   }
 
   updateStateWithResetCompletedAt(id: string, stateJson: string, undoJson: string): void {
-    this.db.prepare('UPDATE matches SET state_json = ?, undo_json = ?, completed_at = NULL WHERE id = ?').run(stateJson, undoJson, id);
+    const hydratedUndo = hydrateUndoJson(undoJson);
+    let hydratedStateJson = stateJson;
+    try {
+      const raw = JSON.parse(stateJson) as MatchState;
+      hydratedStateJson = JSON.stringify(hydrateState(raw));
+    } catch {}
+    this.db.prepare('UPDATE matches SET state_json = ?, undo_json = ?, completed_at = NULL WHERE id = ?').run(hydratedStateJson, hydratedUndo, id);
   }
 
   insertEvent(matchId: string, actionType: string, payloadJson: string, createdAt: string): void {

@@ -242,7 +242,7 @@ button:focus-visible, a:focus-visible {
   min-height: calc(100vh - 76px);
   display: grid;
   grid-template-columns: minmax(260px, .72fr) minmax(0, 1.28fr);
-  align-items: center;
+  align-items: safe center;
   gap: clamp(38px, 7vw, 108px);
   margin: 0 auto;
   padding: clamp(44px, 8vh, 96px) 0;
@@ -435,6 +435,73 @@ button:focus-visible, a:focus-visible {
   font-weight: 900;
 }
 .preview-vs { color: var(--accent-strong); font-family: var(--font-display); font-size: 22px; }
+.config-panel {
+  margin-top: 22px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+}
+.config-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.config-hint {
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+.config-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+}
+.config-field:last-child { grid-column: 1 / -1; }
+.config-field label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .12em;
+}
+.config-options { display: flex; gap: 8px; }
+.config-options button {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 10px 8px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  transition: border-color .15s ease, background .15s ease, color .15s ease;
+}
+.config-options button:hover {
+  border-color: var(--neon);
+  color: var(--neon-bright);
+}
+.config-options button.is-active {
+  border-color: var(--neon);
+  background: var(--neon);
+  color: #fff;
+}
+.config-summary {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--accent-strong);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .1em;
+}
 .primary-action {
   min-height: 60px;
   width: 100%;
@@ -1218,6 +1285,15 @@ button:focus-visible, a:focus-visible {
 }
 .tv-table-row.current { color: var(--arena-text); background: rgba(21, 128, 61, .08); }
 .tv-table-row.winner span:first-child, .tv-table-row.winner span:last-child { color: var(--neon); }
+.tv-rules {
+  width: min(100%, 600px);
+  margin: 12px auto 0;
+  color: var(--arena-muted);
+  font-family: var(--font-body);
+  font-size: clamp(10px, 1.1vw, 14px);
+  font-weight: 800;
+  letter-spacing: .14em;
+}
 .tv-match-status {
   width: min(100%, 620px);
   margin: 16px auto 0;
@@ -2164,7 +2240,7 @@ button:focus-visible, a:focus-visible {
   .setup-shell {
     flex: 1;
     min-height: 0;
-    overflow: hidden;
+    overflow-y: auto;
     padding-block: clamp(14px, 3vh, 46px);
     gap: clamp(24px, 4.5vw, 84px);
   }
@@ -2486,6 +2562,14 @@ button:focus-visible, a:focus-visible {
   color: var(--text-muted);
   font-size: clamp(9px, 1.3vh, 11px);
   letter-spacing: .14em;
+}
+.mc-config {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: clamp(8px, 1.15vh, 10px);
+  font-weight: 800;
+  letter-spacing: .1em;
+  line-height: 1.4;
 }
 .mc-series {
   text-align: center;

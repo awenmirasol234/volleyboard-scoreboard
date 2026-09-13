@@ -1,4 +1,4 @@
-import { applyAction, type MatchAction, type MatchRecord } from '@volley/shared';
+import { applyAction, type MatchAction, type MatchConfig, type MatchRecord } from '@volley/shared';
 import type { ScoreboardDb } from '../db.js';
 import { broadcast } from '../ws/broadcast.js';
 import { publicMatch } from '../utils/mappers.js';
@@ -22,8 +22,8 @@ export function registerMatchRoutes(app: any, db: ScoreboardDb) {
 
   app.post('/api/matches', async (request: any, reply: any) => {
     try {
-      const body = request.body as { teamAId?: string; teamBId?: string };
-      const match = db.createMatch(body.teamAId ?? '', body.teamBId ?? '');
+      const body = request.body as { teamAId?: string; teamBId?: string; config?: Partial<MatchConfig> };
+      const match = db.createMatch(body.teamAId ?? '', body.teamBId ?? '', body.config);
       const payload = publicMatch(match);
       broadcast(match);
       return reply.code(201).send(payload);

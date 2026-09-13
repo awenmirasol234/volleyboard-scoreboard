@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import type { MatchRecord, Team } from '@volley/shared';
+import { DEFAULT_MATCH_CONFIG, normalizeMatchConfig, validateMatchConfig } from '@volley/shared';
+import type { MatchConfig, MatchRecord, Team } from '@volley/shared';
 import { createMatch } from '../../match';
 import { TeamLogo } from '../../../components/brand';
 
@@ -13,19 +14,49 @@ function TeamOption({ team, selected, onClick }: { team: Team; selected: boolean
   );
 }
 
+function ConfigChoice({ label, value, options, onChange }: { label: string; value: number; options: number[]; onChange: (value: number) => void }) {
+  return (
+    <div className="config-field">
+      <label>{label}</label>
+      <div className="config-options">
+        {options.map((option) => (
+          <button
+            key={option}
+            className={value === option ? 'is-active' : ''}
+            type="button"
+            aria-pressed={value === option}
+            onClick={() => onChange(option)}
+          >
+            {option}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function SetupView({ teams, onCreated }: { teams: Team[]; onCreated: (match: MatchRecord) => void }) {
   const [teamAId, setTeamAId] = useState(teams[0]?.id ?? '');
   const [teamBId, setTeamBId] = useState(teams[1]?.id ?? '');
+  const [config, setConfig] = useState<MatchConfig>(DEFAULT_MATCH_CONFIG);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const teamA = teams.find((team) => team.id === teamAId);
   const teamB = teams.find((team) => team.id === teamBId);
+  const sameTeams = Boolean(teamAId && teamBId && teamAId === teamBId);
+  let configError = '';
+  try {
+    validateMatchConfig(config);
+  } catch (e) {
+    configError = e instanceof Error ? e.message : 'Invalid match rules';
+  }
+  const updateConfig = (patch: Partial<MatchConfig>) => setConfig((prev) => normalizeMatchConfig({ ...prev, ...patch }));
 
   const create = async () => {
     setBusy(true);
     setError('');
     try {
-      onCreated(await createMatch(teamAId, teamBId));
+      onCreated(await createMatch(teamAId, teamBId, config));
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Unable to start match');
     } finally {
@@ -38,7 +69,7 @@ export function SetupView({ teams, onCreated }: { teams: Team[]; onCreated: (mat
       <section className="setup-intro">
         <span className="eyebrow">MATCH CONTROL</span>
         <h1>Set the court.</h1>
-        <p>Choose the two squads and send a clean live feed to the screen.</p>
+        <p>Choose the two squads, tune the rules, and send a clean live feed to the screen.</p>
         <div className="venue-note"><span className="court-line" />LAN COURT NETWORK <span className="note-separator">•</span> NO INTERNET REQUIRED</div>
       </section>
 
@@ -80,6 +111,20 @@ export function SetupView({ teams, onCreated }: { teams: Team[]; onCreated: (mat
           </div>
         </div>
 
+        <section className="config-panel" aria-label="Match rules">
+          <div className="config-heading">
+            <span className="eyebrow">MATCH RULES</span>
+            <span className="config-hint">Applies to this match only</span>
+          </div>
+          <div className="config-grid">
+            <ConfigChoice label="BEST OF" value={config.bestOf} options={[1, 3, 5]} onChange={(value) => updateConfig({ bestOf: value as MatchConfig['bestOf'] })} />
+            <ConfigChoice label="POINTS TO WIN" value={config.pointsToWin} options={[15, 21, 25]} onChange={(value) => updateConfig({ pointsToWin: value })} />
+            <ConfigChoice label="FINAL SET" value={config.finalSetPoints} options={[11, 15, 25]} onChange={(value) => updateConfig({ finalSetPoints: value })} />
+            <ConfigChoice label="WIN BY" value={config.winBy} options={[1, 2]} onChange={(value) => updateConfig({ winBy: value })} />
+            <ConfigChoice label="TIMEOUTS / SET" value={config.timeoutsPerSet} options={[0, 1, 2, 3]} onChange={(value) => updateConfig({ timeoutsPerSet: value })} />
+          </div>
+        </section>
+
         <div className="match-preview" aria-label="Match preview">
           <span className="eyebrow">MATCH PREVIEW</span>
           <div className="preview-teams">
@@ -93,10 +138,14 @@ export function SetupView({ teams, onCreated }: { teams: Team[]; onCreated: (mat
               <strong>{teamB?.name ?? 'TEAM B'}</strong>
             </div>
           </div>
+          <div className="config-summary">
+            FIRST TO {config.pointsToWin} <span aria-hidden="true">•</span> FINAL SET {config.finalSetPoints} <span aria-hidden="true">•</span> BEST OF {config.bestOf} <span aria-hidden="true">•</span> WIN BY {config.winBy} <span aria-hidden="true">•</span> {config.timeoutsPerSet} TIMEOUTS
+          </div>
         </div>
 
-        {error && <div className="error-banner" role="alert">{error}</div>}
-        <button className="primary-action" type="button" disabled={busy || !teamA || !teamB || teamAId === teamBId} onClick={create}>
+        {(error || configError) && <div className="error-banner" role="alert">{error || configError}</div>}
+        {sameTeams && <div className="error-banner" role="alert">Choose two different teams</div>}
+        <button className="primary-action" type="button" disabled={busy || !teamA || !teamB || sameTeams || Boolean(configError)} onClick={create}>
           {busy ? 'OPENING COURT…' : 'OPEN MATCH  →'}
         </button>
       </section>
