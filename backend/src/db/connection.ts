@@ -25,6 +25,15 @@ export function createDatabase(filePath: string): DatabaseSync {
         payload_json TEXT NOT NULL,
         created_at TEXT NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS sound_effects (
+        id TEXT PRIMARY KEY,
+        filename TEXT,
+        original_name TEXT,
+        mime_type TEXT,
+        size INTEGER,
+        enabled INTEGER NOT NULL DEFAULT 1,
+        updated_at TEXT NOT NULL
+      );
     `);
   const upsert = db.prepare('INSERT INTO teams (id, name, logo) VALUES (@id, @name, @logo) ON CONFLICT(id) DO UPDATE SET name = excluded.name, logo = excluded.logo');
   TEAM_SEED.forEach((team) => upsert.run({ id: team.id, name: team.name, logo: team.logo }));

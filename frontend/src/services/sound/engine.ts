@@ -1,11 +1,14 @@
 import { SOUND_FILES } from './types';
-import type { SoundId } from './types';
+import type { SoundEffectConfig, SoundId } from './types';
 import { getMuted, getVolume, _registerAudioMap } from './storage';
 import { isUnlocked } from './unlock';
 
 export const audioMap = new Map<SoundId, HTMLAudioElement>();
 export const lastPlayed = new Map<SoundId, number>();
 export const DEBOUNCE_MS = 120;
+let configuredFiles: Record<SoundId, string> = { ...SOUND_FILES };
+let enabledSounds: Record<SoundId, boolean> = Object.fromEntries(Object.keys(SOUND_FILES).map((id) => [id, true])) as Record<SoundId, boolean>;
+let configRequest: Promise<void> | null = null;
 
 _registerAudioMap(audioMap as unknown as Map<string, HTMLAudioElement>);
 
@@ -16,12 +19,12 @@ export function ensureAudio(id: SoundId): HTMLAudioElement | null {
   let audio = audioMap.get(id);
   if (audio) return audio;
   try {
-    audio = new Audio(SOUND_FILES[id]);
+    audio = new Audio(configuredFiles[id]);
     audio.preload = 'auto';
     audio.volume = getVolume();
     audio.muted = getMuted();
     audio.addEventListener('error', () => {
-      console.warn(`[sound] missing or failed to load: ${SOUND_FILES[id]}`);
+      console.warn(`[sound] missing or failed to load: ${configuredFiles[id]}`);
     });
     try {
       audio.load();
@@ -41,6 +44,28 @@ export function preloadSounds(): void {
   });
 }
 
+export function configureSounds(configs: SoundEffectConfig[]): void {
+  configs.forEach((config) => {
+    const previousUrl = configuredFiles[config.id];
+    configuredFiles[config.id] = config.url || config.defaultUrl;
+    enabledSounds[config.id] = config.enabled;
+    if (previousUrl !== configuredFiles[config.id]) {
+      audioMap.get(config.id)?.pause();
+      audioMap.delete(config.id);
+    }
+  });
+}
+
+export function loadSoundConfig(force = false): Promise<void> {
+  if (configRequest && !force) return configRequest;
+  configRequest = fetch('/api/sounds')
+    .then((response) => response.ok ? response.json() as Promise<SoundEffectConfig[]> : Promise.reject(new Error('Sound configuration unavailable')))
+    .then(configureSounds)
+    .catch(() => undefined)
+    .finally(() => { configRequest = null; });
+  return configRequest;
+}
+
 if (typeof window !== 'undefined') {
   setTimeout(() => {
     try {
@@ -50,7 +75,7 @@ if (typeof window !== 'undefined') {
 }
 
 export function play(id: SoundId): void {
-  if (getMuted()) return;
+  if (getMuted() || !enabledSounds[id]) return;
   const now = Date.now();
   const last = lastPlayed.get(id) ?? 0;
   if (now - last < DEBOUNCE_MS) return;
@@ -70,7 +95,7 @@ export function play(id: SoundId): void {
         if (name === 'NotAllowedError') {
           console.warn(`[sound] play blocked (autoplay policy) for ${id}: ${SOUND_FILES[id]}`);
         } else {
-          console.warn(`[sound] play failed for ${id} (${SOUND_FILES[id]}):`, err);
+          console.warn(`[sound] play failed for ${id} (${configuredFiles[id]}):`, err);
         }
       });
     }

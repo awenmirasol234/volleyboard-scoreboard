@@ -95,3 +95,28 @@ export interface ActionResult {
   state: MatchState;
   label: string;
 }
+
+export type SoundId =
+  | 'point'
+  | 'timeout-start'
+  | 'timeout-end'
+  | 'set-win'
+  | 'match-win'
+  | 'match-start'
+  | 'next-set'
+  | 'undo';
+
+export const SOUND_EVENT_IDS: SoundId[] = [
+  'point', 'timeout-start', 'timeout-end', 'set-win',
+  'match-win', 'match-start', 'next-set', 'undo',
+];
+
+export interface SoundEffectConfig {
+  id: SoundId;
+  defaultUrl: string;
+  url: string;
+  enabled: boolean;
+  originalName?: string;
+  mimeType?: string;
+  size?: number;
+}

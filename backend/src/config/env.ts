@@ -7,3 +7,4 @@ export const repoRoot = existsSync(path.resolve(process.cwd(), 'frontend')) ? pr
 export const frontendRoot = path.resolve(repoRoot, 'frontend', 'dist');
 export const logosRoot = path.resolve(repoRoot, 'logos');
 export const databasePath = process.env.DATABASE_PATH ?? path.resolve(repoRoot, 'database', 'scoreboard.db');
+export const soundsRoot = path.resolve(path.dirname(databasePath), 'sounds');

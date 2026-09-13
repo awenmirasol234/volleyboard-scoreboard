@@ -32,3 +32,28 @@ test('aborting a completed match clears its winner for the waiting display', () 
   assert.equal(cleared.state.winnerId, undefined);
   db.close();
 });
+
+test('persists custom sound metadata and restores the default on reset', () => {
+  const db = createScoreboardDb(':memory:');
+  const uploaded = db.uploadSound('point', 'crowd.mp3', 'audio/mpeg', Buffer.from('audio'));
+  const point = uploaded.find((sound) => sound.id === 'point')!;
+  assert.equal(point.originalName, 'crowd.mp3');
+  assert.match(point.url, /\/sounds\/custom\//);
+
+  const disabled = db.setSoundEnabled('point', false).find((sound) => sound.id === 'point')!;
+  assert.equal(disabled.enabled, false);
+
+  const reset = db.resetSound('point').find((sound) => sound.id === 'point')!;
+  assert.equal(reset.enabled, true);
+  assert.equal(reset.url, '/sounds/point.mp3');
+  assert.equal(reset.originalName, undefined);
+  db.close();
+});
+
+test('rejects unsupported sound uploads', () => {
+  const db = createScoreboardDb(':memory:');
+  assert.throws(() => db.uploadSound('point', 'alert.txt', 'text/plain', Buffer.from('not audio')), /Only MP3, WAV, and OGG/);
+  assert.throws(() => db.uploadSound('unknown', 'alert.mp3', 'audio/mpeg', Buffer.from('audio')), /Unknown sound event/);
+  assert.throws(() => db.uploadSound('point', 'alert.mp3', 'audio/mpeg', Buffer.alloc(5 * 1024 * 1024 + 1)), /between 1 byte and 5 MB/);
+  db.close();
+});

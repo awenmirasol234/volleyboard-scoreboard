@@ -1,12 +1,7 @@
-export type SoundId =
-  | 'point'
-  | 'timeout-start'
-  | 'timeout-end'
-  | 'set-win'
-  | 'match-win'
-  | 'match-start'
-  | 'next-set'
-  | 'undo';
+import type { SoundEffectConfig } from '@volley/shared';
+export type { SoundEffectConfig } from '@volley/shared';
+export type { SoundId } from '@volley/shared';
+import type { SoundId } from '@volley/shared';
 
 export const SOUND_FILES: Record<SoundId, string> = {
   'point': '/sounds/point.mp3',

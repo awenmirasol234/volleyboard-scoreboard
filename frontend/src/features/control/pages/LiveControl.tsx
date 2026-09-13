@@ -6,6 +6,7 @@ import { unlockSounds } from '../../../services/sound';
 import { useSoundMuted } from '../../audio';
 import { Header } from '../../../components/brand';
 import { ScorePanel } from '../components/ScorePanel';
+import { SoundSettingsDialog } from '../components/SoundSettingsDialog';
 import { useControlKeyboard } from '../hooks/useControlKeyboard';
 
 export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: MatchRecord; teams: Team[]; onMatch: (match: MatchRecord) => void; onNewMatch?: () => void }) {
@@ -97,6 +98,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
 
   const [moreOpen, setMoreOpen] = useState(false);
   const [setsHistoryOpen, setSetsHistoryOpen] = useState(false);
+  const [soundSettingsOpen, setSoundSettingsOpen] = useState(false);
   const dismissError = useCallback(() => setError(''), []);
 
   useEffect(() => {
@@ -140,6 +142,10 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
   const openSetsHistory = () => {
     closeMore();
     setSetsHistoryOpen(true);
+  };
+  const openSoundSettings = () => {
+    closeMore();
+    setSoundSettingsOpen(true);
   };
   const closeSetsHistory = () => {
     const dialog = setsHistoryDialogRef.current;
@@ -254,6 +260,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
             <p className="config-dialog__hint">Less-used match controls</p>
             <div className="more-actions">
               <button type="button" className="more-action" onClick={openSetsHistory}>SETS HISTORY</button>
+              <button type="button" className="more-action" onClick={openSoundSettings}>SOUND SETTINGS</button>
               <button type="button" className="more-action" aria-pressed={muted} onClick={() => { unlockSounds(); toggleMuted(); }}>
                 {muted ? 'SOUND: OFF' : 'SOUND: ON'}
               </button>
@@ -267,6 +274,8 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
             </div>
           </div>
         </dialog>
+
+        <SoundSettingsDialog open={soundSettingsOpen} onClose={() => setSoundSettingsOpen(false)} onClosed={() => setSoundSettingsOpen(false)} />
 
         <dialog
           ref={setsHistoryDialogRef}

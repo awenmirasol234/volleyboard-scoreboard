@@ -3,8 +3,10 @@ import type { MatchAction, MatchConfig, MatchRecord, MatchState, Team } from '@v
 import type { TeamRepository } from './repositories/team.repository.js';
 import type { MatchRepository } from './repositories/match.repository.js';
 import type { MatchService } from './services/match.service.js';
+import type { SoundService } from './services/sound.service.js';
+import type { SoundEffectConfig } from '@volley/shared';
 export class ScoreboardDb {
-  constructor(private readonly db: DatabaseSync, private readonly teamRepo: TeamRepository, private readonly matchRepo: MatchRepository, private readonly matchService: MatchService) {}
+  constructor(private readonly db: DatabaseSync, private readonly teamRepo: TeamRepository, private readonly matchRepo: MatchRepository, private readonly matchService: MatchService, private readonly soundService: SoundService) {}
   close(): void { this.db.close(); }
   listTeams(): Team[] { return this.teamRepo.listTeams(); }
   getMatch(id: string): MatchRecord | undefined { return this.matchRepo.getMatch(id); }
@@ -13,4 +15,8 @@ export class ScoreboardDb {
   saveAction(id: string, action: MatchAction, state: MatchState, previousState: MatchState, canUndo = true): MatchRecord { return this.matchService.saveAction(id, action, state, previousState, canUndo); }
   undo(id: string): MatchRecord { return this.matchService.undo(id); }
   abortMatch(id: string): MatchRecord { return this.matchService.abortMatch(id); }
+  listSounds(): SoundEffectConfig[] { return this.soundService.list(); }
+  uploadSound(id: string, originalName: string, mimeType: string, data: Buffer): SoundEffectConfig[] { return this.soundService.upload(id, originalName, mimeType, data); }
+  resetSound(id: string): SoundEffectConfig[] { return this.soundService.reset(id); }
+  setSoundEnabled(id: string, enabled: boolean): SoundEffectConfig[] { return this.soundService.setEnabled(id, enabled); }
 }
