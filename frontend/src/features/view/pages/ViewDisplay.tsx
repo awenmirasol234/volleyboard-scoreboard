@@ -85,6 +85,7 @@ export function ViewDisplay() {
           <div className="tv-score-grid">
             <TvTeam team={left} score={scoreFor(left.id)} hideScore={isSetup} animation={animation} />
             <div className="tv-center">
+              {isSetup && <div className="tv-vs" aria-label="Versus">VS.</div>}
               {!isSetup && <div className="tv-score-title">MATCH SCORE</div>}
               {!isSetup && (
                 <div className="tv-series-score">

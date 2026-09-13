@@ -1333,6 +1333,18 @@ button:focus-visible, a:focus-visible {
   text-shadow: 0 8px 0 rgba(0, 0, 0, .18);
 }
 .tv-center { min-width: 0; text-align: center; }
+.tv-vs {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-style: italic;
+  font-size: clamp(48px, 10vw, 120px);
+  color: var(--accent-strong);
+  letter-spacing: .06em;
+  line-height: .9;
+  text-align: center;
+  text-shadow: 0 4px 0 rgba(0, 0, 0, .22), 0 0 22px rgba(224, 184, 46, .35);
+  margin: 10px auto;
+}
 .tv-score-title {
   width: min(100%, 600px);
   margin: 0 auto 10px;
