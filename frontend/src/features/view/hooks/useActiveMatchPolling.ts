@@ -24,7 +24,8 @@ export function useActiveMatchPolling(
         if (!active) {
           // Keep the completed match visible so the TV can show its winner.
           // A later active match will replace it when the next match starts.
-          if (match && match.state.status !== 'completed') setMatch(null);
+          const hasWinner = Boolean(match?.state.status === 'completed' && match.state.winnerId);
+          if (match && !hasWinner) setMatch(null);
           return;
         }
         if (

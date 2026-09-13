@@ -33,8 +33,13 @@ export function ViewDisplay() {
   
   const activeMatchId = match?.id ?? null;
   if (activeMatchId && activeMatchId !== curtainKey) setCurtainKey(activeMatchId);
+  const hasCompletedWinner = Boolean(
+    match?.state.status === 'completed' &&
+    match.state.winnerId &&
+    teams.some((item) => item.id === match.state.winnerId),
+  );
 
-  if (!match || teams.length < 2) {
+  if (!match || teams.length < 2 || (match.state.status === 'completed' && !hasCompletedWinner)) {
     return (
       <>
         <CurtainIntro key={curtainKey} />
