@@ -2,10 +2,56 @@
 
 const path = require('path');
 const readline = require('readline');
+const net = require('net');
 const { spawn, spawnSync } = require('child_process');
-const { writePass, writeFail, writeInfo, cyan, writeSection, GREEN, RESET } = require('../utils/colors');
+const { writePass, writeFail, writeWarn, writeInfo, cyan, writeSection, GREEN, RESET } = require('../utils/colors');
 const { networkAddress } = require('../utils/network');
 const { killPortSync } = require('../utils/kill');
+
+function waitForPort(port, isStopping, timeoutMs = 10000) {
+  return new Promise((resolve) => {
+    const startedAt = Date.now();
+    const check = () => {
+      if (isStopping() || Date.now() - startedAt >= timeoutMs) {
+        resolve(false);
+        return;
+      }
+      const socket = net.createConnection({ host: '127.0.0.1', port });
+      socket.once('connect', () => {
+        socket.destroy();
+        resolve(true);
+      });
+      socket.once('error', () => {
+        socket.destroy();
+        setTimeout(check, 100);
+      });
+    };
+    check();
+  });
+}
+
+function openDefaultBrowser(url) {
+  let command;
+  let args;
+  if (process.platform === 'win32') {
+    command = 'cmd.exe';
+    args = ['/d', '/c', 'start', '', url];
+  } else if (process.platform === 'darwin') {
+    command = 'open';
+    args = [url];
+  } else {
+    command = 'xdg-open';
+    args = [url];
+  }
+
+  try {
+    const browser = spawn(command, args, { detached: true, stdio: 'ignore', windowsHide: true });
+    browser.once('error', () => writeWarn('The controller could not be opened automatically.'));
+    browser.unref();
+  } catch (_) {
+    writeWarn('The controller could not be opened automatically.');
+  }
+}
 
 function runStart(noStart) {
   if (noStart) {
@@ -117,6 +163,13 @@ function runStart(noStart) {
   input = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: Boolean(process.stdin.isTTY) });
   input.on('line', (line) => {
     if (line.trim().toLowerCase() === 'stop') shutdown('stop');
+  });
+
+  const localPort = Number(port) || 3000;
+  void waitForPort(localPort, () => shutdownStarted).then((ready) => {
+    if (!ready || shutdownStarted) return;
+    writeInfo('Opening the controller in your default browser.');
+    openDefaultBrowser(`http://localhost:${port}/control`);
   });
 
   process.on('SIGINT', () => shutdown('ctrl+c'));
