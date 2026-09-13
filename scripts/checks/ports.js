@@ -26,7 +26,7 @@ async function checkPorts() {
     const free = await isPortFree(p);
     if (!free) {
       if (p === 3000) {
-        writeWarn(`Port ${p} in use (production port) - suggestion: PORT=4000 node scripts/orchestrator.js or free the port`);
+        writeWarn(`Port ${p} in use (production port) - run npm run kill or npm run kill:3000 to free it, or use PORT=4000 node scripts/orchestrator.js`);
       } else {
         writeWarn(`Port ${p} in use (Vite dev port 5173) - dev server may conflict, prod uses 3000`);
       }

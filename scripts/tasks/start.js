@@ -1,8 +1,9 @@
 'use strict';
 
-const { spawn } = require('child_process');
+const { spawn, spawnSync } = require('child_process');
 const { writePass, writeFail, writeWarn, writeInfo, cyan, GREEN, YELLOW, DARK_GRAY, RESET } = require('../utils/colors');
 const { networkAddress } = require('../utils/network');
+const { killPortSync } = require('../utils/kill');
 
 function runStart(noStart) {
   if (noStart) {
@@ -53,12 +54,43 @@ function runStart(noStart) {
   const child = spawn('npm start', { stdio: 'inherit', shell: true, env: process.env });
 
   let startFailed = false;
+  let portFreed = false;
+
+  function freePort() {
+    if (portFreed) return false;
+    portFreed = true;
+    try {
+      const n = Number(port) || 3000;
+      return killPortSync(n);
+    } catch (_) {
+      return false;
+    }
+  }
 
   const shutdown = (signal) => {
     try {
-      if (child && !child.killed) {
-        try { child.kill(signal); } catch (_) {}
-        setTimeout(() => { try { child.kill('SIGTERM'); } catch (_) {} }, 500);
+      if (child && !child.killed && child.pid) {
+        if (process.platform === 'win32') {
+          try { spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true }); } catch (_) {
+            try { child.kill(signal); } catch (_) {}
+          }
+        } else {
+          try { child.kill(signal); } catch (_) {}
+        }
+        setTimeout(() => {
+          try {
+            if (child && !child.killed && child.pid) {
+              if (process.platform === 'win32') {
+                try { spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true }); } catch (_) {}
+              } else {
+                try { child.kill('SIGTERM'); } catch (_) {}
+              }
+            }
+          } catch (_) {}
+          setTimeout(() => { try { freePort(); } catch (_) {} }, 200);
+        }, 500);
+      } else {
+        try { freePort(); } catch (_) {}
       }
     } catch (_) {}
   };
@@ -70,6 +102,7 @@ function runStart(noStart) {
   process.on('SIGTERM', () => shutdown('SIGTERM'));
 
   child.on('exit', (code, sig) => {
+    try { freePort(); } catch (_) {}
     if (sig) {
       writeWarn(`Server stopped via ${sig}`);
       console.log('');
@@ -90,6 +123,7 @@ function runStart(noStart) {
   });
 
   child.on('error', (err) => {
+    try { freePort(); } catch (_) {}
     writeFail(`Server error: ${err.message || err}`);
     process.exit(1);
   });

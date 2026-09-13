@@ -12,7 +12,9 @@
     "start": "npm run start --workspace backend",
     "test": "npm run test --workspace shared && npm run test --workspace backend",
     "launch": "node scripts/orchestrator.js",
-    "preflight": "node scripts/orchestrator.js --no-start --skip-build"
+    "preflight": "node scripts/orchestrator.js --no-start --skip-build",
+    "kill": "node scripts/tasks/kill.js",
+    "kill:3000": "node scripts/tasks/kill.js 3000"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

@@ -13,7 +13,14 @@ const { runBuild } = require('./tasks/build');
 const { runStart } = require('./tasks/start');
 
 const rawArgs = process.argv.slice(2);
-const { noStart, skipBuild, showHelpFlag } = parseArgs(rawArgs);
+const { noStart, skipBuild, showHelpFlag, killFlag, killPort } = parseArgs(rawArgs);
+
+if (killFlag) {
+  const { killPortSync } = require('./utils/kill');
+  const port = Number(killPort) || 3000;
+  killPortSync(port);
+  process.exit(0);
+}
 
 if (showHelpFlag) {
   showHelp();
