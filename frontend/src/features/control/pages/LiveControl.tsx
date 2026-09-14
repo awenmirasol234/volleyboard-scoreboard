@@ -86,16 +86,12 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
     }
   }, [match.id, onNewMatch, state.status, state.teamAId]);
 
+  const onStatus = useCallback((status: boolean) => setConnected(status), []);
   useLiveMatch(match, (next) => {
-    setConnected(true);
     onMatch(next);
-  });
+  }, onStatus);
   const animation = useMatchAnimation(match, connected);
   useControlKeyboard(left.id, right.id, send);
-  useEffect(() => {
-    const timer = window.setTimeout(() => setConnected(false), 5000);
-    return () => window.clearTimeout(timer);
-  }, [match.state.version]);
 
   const [moreOpen, setMoreOpen] = useState(false);
   const [setsHistoryOpen, setSetsHistoryOpen] = useState(false);
