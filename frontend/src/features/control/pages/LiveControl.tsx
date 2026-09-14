@@ -190,6 +190,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
       <main className="control-shell">
         <div className="control-toolbar">
           <div className="toolbar-actions">
+            <ThemeToggle />
             <button
               ref={moreTriggerRef}
               type="button"
@@ -200,7 +201,6 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
             >
               <span>MORE</span>
             </button>
-            <ThemeToggle />
           </div>
         </div>
 
