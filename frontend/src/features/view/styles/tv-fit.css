@@ -593,7 +593,7 @@
   }
   .tv-page { height: auto; min-height: 100dvh; overflow-y: auto; }
   .tv-page .tv-main { height: auto; min-height: calc(100dvh - var(--tv-header-height)); overflow: visible; }
-  .tv-page .tv-score-grid { flex: 0 0 auto; }
+  .tv-page .tv-score-grid { flex: 0 0 auto; margin: auto 0; }
 }
 
 
