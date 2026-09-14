@@ -1,57 +1,34 @@
-# Dependencies — root + workspaces (shared, backend, frontend)
+# Dependencies
 node_modules/
 
-# Build — Workspaces: shared / backend / frontend
-# dist/ covers backend/dist, frontend/dist, shared/dist (Vite + tsc output)
-# Explicit workspace dist patterns for clarity (redundant with dist/ but documents structure)
+# Build outputs
 dist/
-backend/dist/
-frontend/dist/
-shared/dist/
 *.tgz
-
-# Cache — Vite (frontend), Turbo, Parcel
-.vite/
-.turbo/
-.parcel-cache/
-
-# TypeScript — Incremental build info (e.g., frontend/tsconfig.tsbuildinfo)
 *.tsbuildinfo
 
-# Database (SQLite) — runtime DB ignored, folder structure tracked
-**/database/*.db
-**/database/*.db-shm
-**/database/*.db-wal
-!database/.gitkeep
-!database/README.md
+# Cache
+.vite/
+
+# Database runtime files
+database/*.db*
+database/sounds/*
 
 # Logs
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
 
-# Environment — local overrides ignored, example tracked
+# Environment
 .env
 .env.*
 !.env.example
 
-# Testing / Coverage
+# Coverage
 coverage/
-.nyc_output/
 
-# OS artifacts
+# OS
 .DS_Store
 Thumbs.db
-ehthumbs.db
-desktop.ini
-.Trashes
 
-# Editor / IDE
+# Editor
 .vscode/
 .idea/
 *.swp
-*.swo
-*~
