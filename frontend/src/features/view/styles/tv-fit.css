@@ -1,6 +1,6 @@
 @media (min-width: 701px) {
   .tv-page {
-    --tv-header-height: clamp(66px, 9vh, 104px);
+    --tv-header-height: clamp(88px, 13.5vh, 148px);
     height: 100dvh;
     min-height: 100dvh;
     overflow: hidden;
@@ -8,61 +8,112 @@
   .tv-header {
     height: var(--tv-header-height);
     min-height: 0;
-    padding-block: clamp(8px, 1.2vh, 13px);
+    padding-block: clamp(6px, 1vh, 10px);
+  }
+  .tv-event-brand--with-logos {
+    gap: clamp(14px, 2vw, 28px);
+  }
+  .tv-header .tv-header-logo {
+    height: clamp(72px, 11vh, 128px);
+    max-width: clamp(140px, 18vw, 280px);
+  }
+  .tv-header .tv-event-brand-copy > div {
+    font-size: clamp(30px, 4.6vh, 64px);
+  }
+  .tv-event-brand-sport {
+    font-size: clamp(13px, 2vh, 24px);
   }
   .tv-main {
     height: calc(100dvh - var(--tv-header-height));
     min-height: 0;
     overflow: hidden;
-    padding-block: clamp(10px, 2vh, 28px) clamp(8px, 1.5vh, 20px);
+    padding-block: clamp(8px, 1.4vh, 20px) clamp(6px, 1vh, 14px);
   }
   .tv-state-line {
     min-height: 0;
     line-height: 1;
+    font-size: clamp(12px, 1.9vh, 17px);
   }
   .tv-score-grid {
     min-height: 0;
     gap: clamp(14px, 3vw, 72px);
-    padding-block: clamp(8px, 1.8vh, 25px) clamp(10px, 2vh, 35px);
+    padding-block: clamp(6px, 1.2vh, 16px) clamp(6px, 1.2vh, 20px);
   }
   .tv-team-heading {
-    gap: clamp(8px, 1.5vh, 17px);
+    gap: clamp(6px, 1.2vh, 14px);
+  }
+  .tv-team-heading span {
+    font-size: clamp(12px, 1.8vh, 18px);
+  }
+  .tv-team-heading h2 {
+    font-size: clamp(36px, 5.6vh, 88px);
+    line-height: .92;
   }
   .tv-team-heading .team-logo-large {
-    width: clamp(135px, 28vh, 360px);
-    height: clamp(135px, 28vh, 360px);
+    width: clamp(170px, 32vh, 420px);
+    height: clamp(170px, 32vh, 420px);
   }
   .tv-score {
-    margin-block: clamp(18px, 4vh, 52px) clamp(14px, 2.5vh, 28px);
-    font-size: clamp(120px, 24vh, 320px);
+    margin-block: clamp(10px, 2.2vh, 30px) clamp(8px, 1.6vh, 22px);
+    font-size: clamp(150px, 30vh, 420px);
+  }
+  .tv-vs {
+    font-size: clamp(40px, 6vh, 88px);
   }
   .tv-score-title {
     margin-bottom: clamp(6px, 1vh, 10px);
     padding-block: clamp(7px, 1.1vh, 11px);
+    font-size: clamp(22px, 3vh, 42px);
   }
   .tv-series-score {
     margin-bottom: clamp(8px, 1.5vh, 15px);
   }
   .tv-series-score span {
-    min-height: clamp(92px, 16vh, 170px);
+    min-height: clamp(96px, 18vh, 200px);
     padding-block: clamp(8px, 1.3vh, 13px);
-    font-size: clamp(66px, 14vh, 145px);
+    font-size: clamp(84px, 17vh, 180px);
+  }
+  .tv-series-score b {
+    font-size: clamp(38px, 5.5vh, 64px);
+  }
+  .tv-table-head {
+    font-size: clamp(15px, 2.4vh, 24px);
   }
   .tv-table-head span, .tv-table-row span {
     padding-block: clamp(4px, 1vh, 9px);
   }
   .tv-table-row {
-    font-size: clamp(14px, 2vh, 20px);
+    font-size: clamp(18px, 3vh, 30px);
     line-height: 1;
   }
   .tv-match-status {
     margin-top: clamp(8px, 1.5vh, 16px);
     padding-block: clamp(6px, 1vh, 9px);
-    font-size: clamp(15px, 2.2vh, 20px);
+    font-size: clamp(19px, 3vh, 30px);
+  }
+  .tv-match-winner span {
+    font-size: clamp(14px, 2.2vh, 18px);
+  }
+  .tv-match-winner strong {
+    font-size: clamp(30px, 4.2vh, 60px);
+  }
+  .tv-waiting-body h1 {
+    font-size: clamp(54px, 9vh, 100px);
+  }
+  .tv-curtain__logo-main {
+    width: clamp(150px, 24vh, 320px);
+    height: clamp(150px, 24vh, 320px);
+  }
+  .tv-curtain__title {
+    font-size: clamp(40px, 6vh, 88px);
   }
   .tv-footer {
     flex: 0 0 auto;
     padding-top: clamp(8px, 1.5vh, 16px);
+    font-size: 13px;
+  }
+  .tv-footer button {
+    font-size: 13px;
   }
 }
 
