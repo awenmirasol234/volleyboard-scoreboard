@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SoundEffectConfig, SoundId } from '@volley/shared';
 import { fetchSoundConfig, play, resetSound, setSoundEnabled, SOUND_LABELS, unlockSounds, uploadSound } from '../../audio';
+import { AppIcon } from '../../../components/ui/AppIcon';
 
 export function SoundSettingsDialog({ open, onClose, onClosed }: { open: boolean; onClose: () => void; onClosed: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -51,12 +52,12 @@ export function SoundSettingsDialog({ open, onClose, onClosed }: { open: boolean
             const busy = busyId === sound.id;
             return (
               <div className="sound-setting-row" key={sound.id}>
-                <div className="sound-setting-copy"><strong>{SOUND_LABELS[sound.id]}</strong><span>{sound.originalName ?? 'Default sound'}</span></div>
+                <div className="sound-setting-copy"><div className="sound-setting-title"><span className="sound-setting-status" aria-hidden="true"><AppIcon name={sound.enabled ? 'volume_down' : 'no_sound'} size={18} /></span><strong>{SOUND_LABELS[sound.id]}</strong></div><span>{sound.originalName ?? 'Default sound'}</span></div>
                 <div className="sound-setting-actions">
-                  <button type="button" className="sound-setting-button" onClick={() => { unlockSounds(); play(sound.id); }} disabled={busy || !sound.enabled}>PREVIEW</button>
-                  <label className="sound-setting-button sound-setting-upload">{busy ? 'SAVING…' : 'UPLOAD'}<input type="file" accept="audio/mpeg,audio/wav,audio/ogg" disabled={busy} onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; if (file) void run(sound.id, () => uploadSound(sound.id, file)); }} /></label>
+                  <button type="button" className="sound-setting-button" onClick={() => { unlockSounds(); play(sound.id); }} disabled={busy || !sound.enabled}><AppIcon name="play_arrow" size={16} /><span>PREVIEW</span></button>
+                  <label className="sound-setting-button sound-setting-upload"><AppIcon name="add" size={16} /><span>{busy ? 'SAVING…' : 'UPLOAD'}</span><input type="file" accept="audio/mpeg,audio/wav,audio/ogg" disabled={busy} onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; if (file) void run(sound.id, () => uploadSound(sound.id, file)); }} /></label>
                   {sound.originalName && <button type="button" className="sound-setting-button sound-setting-button--danger" onClick={() => void run(sound.id, () => resetSound(sound.id))} disabled={busy}>RESET</button>}
-                  <button type="button" className={'sound-setting-toggle ' + (sound.enabled ? 'is-enabled' : '')} aria-pressed={sound.enabled} onClick={() => void run(sound.id, () => setSoundEnabled(sound.id, !sound.enabled))} disabled={busy}>{sound.enabled ? 'ON' : 'OFF'}</button>
+                  <button type="button" className={'sound-setting-toggle ' + (sound.enabled ? 'is-enabled' : '')} aria-pressed={sound.enabled} onClick={() => void run(sound.id, () => setSoundEnabled(sound.id, !sound.enabled))} disabled={busy}><AppIcon name={sound.enabled ? 'volume_up' : 'volume_off'} size={16} /><span>{sound.enabled ? 'ON' : 'OFF'}</span></button>
                 </div>
               </div>
             );

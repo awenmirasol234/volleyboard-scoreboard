@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Team } from '@volley/shared';
 import { TeamLogo } from '../../../components/brand';
+import { AppIcon } from '../../../components/ui/AppIcon';
 import type { MatchAnimationEvent } from '../../match';
 import { TeamActionsDialog } from './TeamActionsDialog';
 
@@ -98,7 +99,7 @@ export function ScorePanel({
           type="button"
           aria-label={'Add point for ' + team.name}
         >
-          <span className="team-action-icon" aria-hidden="true">+</span>
+          <span className="team-action-icon" aria-hidden="true"><AppIcon name="add" size={22} /></span>
           <span>ADD POINT</span>
         </button>
         <button
@@ -110,6 +111,7 @@ export function ScorePanel({
           aria-expanded={teamActionsOpen}
           aria-label={'Open actions for ' + team.name}
         >
+          <AppIcon name="more_vert" size={20} />
           <span>TEAM ACTIONS</span>
         </button>
       </div>

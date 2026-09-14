@@ -3,6 +3,7 @@ import type { MatchRecord, Team } from '@volley/shared';
 import { unlockSounds } from '../../audio';
 import type { MatchAnimationEvent } from '../../match';
 import { EventBrand } from '../../../components/brand';
+import { AppIcon } from '../../../components/ui/AppIcon';
 import { ThemeToggle } from '../../theme';
 import { TvSetTable } from './TvSetTable';
 import { TvTeam } from './TvTeam';
@@ -50,7 +51,7 @@ export function TvMatchDisplay({
         <EventBrand sportLabel="VOLLEYBALL" />
       </header>
       <main className="tv-main">
-        {state.activeTimeoutTeamId && <div key={animation?.type === 'timeout-start' ? animation.key : 'timeout'} className={'tv-state-line ' + (animation?.type === 'timeout-start' ? 'is-timeout-starting' : animation?.type === 'timeout-end' ? 'is-timeout-ending' : '')}><span>TIMEOUT IN PROGRESS</span><span>{team(state.activeTimeoutTeamId)?.name}</span></div>}
+        {state.activeTimeoutTeamId && <div key={animation?.type === 'timeout-start' ? animation.key : 'timeout'} className={'tv-state-line ' + (animation?.type === 'timeout-start' ? 'is-timeout-starting' : animation?.type === 'timeout-end' ? 'is-timeout-ending' : '')}><span className="tv-state-line__label"><AppIcon name="timer" size={20} /><span>TIMEOUT IN PROGRESS</span></span><span>{team(state.activeTimeoutTeamId)?.name}</span></div>}
         <div className="tv-score-grid">
           <TvTeam team={left} score={scoreFor(left.id)} hideScore={isSetup} winner={state.status === 'completed' && state.winnerId === left.id} animation={animation} />
           <div className="tv-center">
@@ -67,6 +68,7 @@ export function TvMatchDisplay({
             {matchStatus && <div className={'tv-match-status ' + (animation?.type === 'match-complete' ? 'is-match-complete' : '')} aria-live="polite">{matchStatus}</div>}
             {state.status === 'completed' && winner && (
               <div className={'tv-match-winner ' + (animation?.type === 'match-complete' ? 'is-match-complete' : '')} aria-live="polite">
+                <AppIcon name="trophy" size={30} />
                 <span>WINNER</span>
                 <strong>{winner.name}</strong>
               </div>
@@ -87,7 +89,8 @@ export function TvMatchDisplay({
                 toggleMuted();
               }}
             >
-              {muted ? '🔇 MUTED' : '🔊 SOUND'}
+              <AppIcon name={muted ? 'volume_off' : 'volume_up'} size={18} />
+              <span>{muted ? 'MUTED' : 'SOUND'}</span>
             </button>
             <button
               type="button"
@@ -97,7 +100,8 @@ export function TvMatchDisplay({
                 toggleFullscreen();
               }}
             >
-              {isFullscreen ? 'EXIT FULL SCREEN ⛶' : 'FULL SCREEN ⛶'}
+              <AppIcon name={isFullscreen ? 'fullscreen_exit' : 'fullscreen'} size={18} />
+              <span>{isFullscreen ? 'EXIT FULL SCREEN' : 'FULL SCREEN'}</span>
             </button>
           </div>
         </div>

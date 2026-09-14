@@ -1,5 +1,6 @@
 import type { RefObject } from 'react';
 import type { Team } from '@volley/shared';
+import { AppIcon } from '../../../components/ui/AppIcon';
 
 export function TeamActionsDialog({
   dialogRef,
@@ -50,9 +51,9 @@ export function TeamActionsDialog({
         </div>
         <p className="config-dialog__hint">Score corrections and match controls</p>
         <div className="team-actions-menu">
-          <button type="button" className="team-actions-menu__button" onClick={() => { onRemove(); onClose(); }} disabled={disabled || score === 0}>REMOVE POINT</button>
-          <button type="button" className="team-actions-menu__button" onClick={() => { onTimeout(); onClose(); }} disabled={timeoutDisabled}>CALL TIMEOUT</button>
-          {showWin && onWin && <button type="button" className="team-actions-menu__button team-actions-menu__button--warning" onClick={() => { onWin(); onClose(); }} disabled={winDisabled}>WIN MATCH</button>}
+          <button type="button" className="team-actions-menu__button" onClick={() => { onRemove(); onClose(); }} disabled={disabled || score === 0}><AppIcon name="remove" size={18} /><span>REMOVE POINT</span></button>
+          <button type="button" className="team-actions-menu__button" onClick={() => { onTimeout(); onClose(); }} disabled={timeoutDisabled}><AppIcon name="timer" size={18} /><span>CALL TIMEOUT</span></button>
+          {showWin && onWin && <button type="button" className="team-actions-menu__button team-actions-menu__button--warning" onClick={() => { onWin(); onClose(); }} disabled={winDisabled}><AppIcon name="trophy" size={18} /><span>WIN MATCH</span></button>}
         </div>
       </div>
     </dialog>

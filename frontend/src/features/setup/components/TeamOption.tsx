@@ -1,5 +1,6 @@
 import type { Team } from '@volley/shared';
 import { TeamLogo } from '../../../components/brand';
+import { AppIcon } from '../../../components/ui/AppIcon';
 
 export function TeamOption({ team, selected, disabled, onClick }: { team: Team; selected: boolean; disabled?: boolean; onClick: () => void }) {
   const isDisabled = Boolean(disabled && !selected);
@@ -14,7 +15,7 @@ export function TeamOption({ team, selected, disabled, onClick }: { team: Team; 
     >
       <TeamLogo team={team} />
       <span>{team.name}</span>
-      <span className="select-indicator" aria-hidden="true">{selected ? '✓' : '+'}</span>
+      <span className="select-indicator" aria-hidden="true"><AppIcon name="add" size={20} /></span>
     </button>
   );
 }

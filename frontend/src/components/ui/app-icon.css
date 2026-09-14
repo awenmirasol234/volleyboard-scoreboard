@@ -1,0 +1,83 @@
+.app-icon {
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+.team-actions-menu__button,
+.more-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.mc-status-primary,
+.mc-end-timeout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.sound-setting-button,
+.sound-setting-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.sound-setting-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.sound-setting-status {
+  display: inline-flex;
+  flex: none;
+  color: var(--text-muted);
+}
+.tv-footer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.primary-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.config-trigger__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.control-footer .keys-hint,
+.control-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.select-indicator {
+  display: inline-flex;
+  align-items: center;
+}
+.select-indicator .app-icon {
+  display: block;
+}
+.team-action-icon {
+  display: inline-flex;
+  align-items: center;
+}
+.team-action-icon .app-icon {
+  display: block;
+}
+.tv-state-line__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.tv-match-winner .app-icon {
+  margin: 0 auto;
+  color: var(--accent-strong);
+}

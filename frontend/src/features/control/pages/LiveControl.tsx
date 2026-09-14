@@ -5,6 +5,7 @@ import { abortMatch, deleteMatch, endMatch, sendAction, useLiveMatch, useMatchAn
 import { startHorn, stopHorn, unlockSounds } from '../../audio';
 import { useSoundMuted } from '../../audio';
 import { Header } from '../../../components/brand';
+import { AppIcon } from '../../../components/ui/AppIcon';
 import { ThemeToggle } from '../../theme';
 import { ScorePanel } from '../components/ScorePanel';
 import { SoundSettingsDialog } from '../components/SoundSettingsDialog';
@@ -68,7 +69,7 @@ function HornButton() {
         event.preventDefault();
       }}
     >
-      <span aria-hidden="true">📯</span>
+      <AppIcon name="campaign" size={20} />
       <span>HORN</span>
     </button>
   );
@@ -268,7 +269,8 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
               aria-label={isFullscreen ? 'Exit full screen' : 'Enter full screen'}
               onClick={toggleFullscreen}
             >
-              <span>{isFullscreen ? 'EXIT FULL SCREEN ⛶' : 'FULL SCREEN ⛶'}</span>
+              <AppIcon name={isFullscreen ? 'fullscreen_exit' : 'fullscreen'} size={16} className="utility-button-icon" />
+              <span>{isFullscreen ? 'EXIT FULL SCREEN' : 'FULL SCREEN'}</span>
             </button>
             <ThemeToggle />
             <button
@@ -279,6 +281,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
               aria-expanded={moreOpen}
               onClick={() => setMoreOpen(true)}
             >
+              <AppIcon name="more_vert" size={16} className="utility-button-icon" />
               <span>MORE</span>
             </button>
           </div>
@@ -323,17 +326,17 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
             </div>
             {state.status === 'setup' && (
               <div className="mc-status">
-                <button className="mc-status-primary" onClick={() => void send({ type: 'START_MATCH' })} type="button">START MATCH</button>
+                <button className="mc-status-primary" onClick={() => void send({ type: 'START_MATCH' })} type="button"><AppIcon name="play_arrow" size={20} /><span>START MATCH</span></button>
               </div>
             )}
 
             {state.status === 'set-break' && (
               <div className="mc-status">
-                <button className="mc-status-primary" onClick={() => void send({ type: 'NEXT_SET' })} type="button">START SET {state.currentSet + 1}</button>
+                <button className="mc-status-primary" onClick={() => void send({ type: 'NEXT_SET' })} type="button"><AppIcon name="play_arrow" size={20} /><span>START SET {state.currentSet + 1}</span></button>
               </div>
             )}
 
-            {state.activeTimeoutTeamId && <button className="mc-end-timeout" aria-label="End current timeout" type="button" onClick={() => void send({ type: 'END_TIMEOUT' })}>END TIMEOUT</button>}
+            {state.activeTimeoutTeamId && <button className="mc-end-timeout" aria-label="End current timeout" type="button" onClick={() => void send({ type: 'END_TIMEOUT' })}><AppIcon name="timer_off" size={18} /><span>END TIMEOUT</span></button>}
 
           </section>
 
@@ -361,18 +364,18 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
             </div>
             <p className="config-dialog__hint">Less-used match controls</p>
             <div className="more-actions">
-              <button type="button" className="more-action" onClick={openSetsHistory}>SETS HISTORY</button>
-              <button type="button" className="more-action" onClick={openSoundSettings}>SOUND SETTINGS</button>
+              <button type="button" className="more-action" onClick={openSetsHistory}><AppIcon name="history" size={18} /><span>SETS HISTORY</span></button>
+              <button type="button" className="more-action" onClick={openSoundSettings}><AppIcon name="tune" size={18} /><span>SOUND SETTINGS</span></button>
               <button type="button" className="more-action" aria-pressed={muted} onClick={() => { unlockSounds(); toggleMuted(); }}>
-                {muted ? 'SOUND: OFF' : 'SOUND: ON'}
+                <AppIcon name={muted ? 'volume_off' : 'volume_up'} size={18} /><span>{muted ? 'SOUND: OFF' : 'SOUND: ON'}</span>
               </button>
-              <button type="button" className="more-action" onClick={() => { closeMore(); void send({ type: 'SWAP_SIDES' }); }}>SWAP SIDES</button>
-              <button type="button" className="more-action" onClick={() => { closeMore(); void send({ type: 'UNDO' }); }}>UNDO</button>
-              <button type="button" className="more-action" onClick={() => { closeMore(); void send({ type: 'RESET_MATCH' }, 'Reset the match scores to 0? This cannot be undone.'); }}>RESET MATCH</button>
+              <button type="button" className="more-action" onClick={() => { closeMore(); void send({ type: 'SWAP_SIDES' }); }}><AppIcon name="swap_horiz" size={18} /><span>SWAP SIDES</span></button>
+              <button type="button" className="more-action" onClick={() => { closeMore(); void send({ type: 'UNDO' }); }}><AppIcon name="undo" size={18} /><span>UNDO</span></button>
+              <button type="button" className="more-action" onClick={() => { closeMore(); void send({ type: 'RESET_MATCH' }, 'Reset the match scores to 0? This cannot be undone.'); }}><AppIcon name="restart_alt" size={18} /><span>RESET MATCH</span></button>
               {state.status !== 'completed' && state.status !== 'setup' && (
-                <button type="button" className="more-action more-action--danger" onClick={() => void handleEndMatch()}>END MATCH</button>
+                <button type="button" className="more-action more-action--danger" onClick={() => void handleEndMatch()}><AppIcon name="flag" size={18} /><span>END MATCH</span></button>
               )}
-              <button type="button" className="more-action more-action--danger" onClick={() => void handleExit()}>EXIT TO SETUP</button>
+              <button type="button" className="more-action more-action--danger" onClick={() => void handleExit()}><AppIcon name="exit_to_app" size={18} /><span>EXIT TO SETUP</span></button>
             </div>
           </div>
         </dialog>
@@ -426,8 +429,8 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
         </dialog>
 
         <div className="control-footer">
-          <span>KEYS <b>A</b> LEFT <b>L</b> RIGHT <b>SHIFT</b> REMOVE <b>Z</b> UNDO</span>
-          <a href={displayUrl} target="_blank" rel="noreferrer">OPEN TV DISPLAY →</a>
+          <span className="keys-hint"><AppIcon name="action_key" size={14} /><span>KEYS <b>A</b> LEFT <b>L</b> RIGHT <b>SHIFT</b> REMOVE <b>Z</b> UNDO</span></span>
+          <a href={displayUrl} target="_blank" rel="noreferrer"><span>OPEN TV DISPLAY</span><AppIcon name="exit_to_app" size={14} /></a>
         </div>
         {error && (
           <div className="control-toast" role="alert">

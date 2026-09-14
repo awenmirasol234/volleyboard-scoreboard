@@ -3,6 +3,7 @@ import { DEFAULT_MATCH_CONFIG, normalizeMatchConfig, validateMatchConfig } from 
 import type { MatchConfig, MatchRecord, Team } from '@volley/shared';
 import { createMatch } from '../../match';
 import { TeamLogo } from '../../../components/brand';
+import { AppIcon } from '../../../components/ui/AppIcon';
 import { TeamOption } from './TeamOption';
 import { MatchRulesDialog } from './MatchRulesDialog';
 
@@ -90,7 +91,7 @@ export function SetupView({ teams, onCreated }: { teams: Team[]; onCreated: (mat
         </div>
 
         <button ref={configTriggerRef} type="button" className="config-trigger" aria-haspopup="dialog" onClick={openConfig}>
-          <span className="config-trigger__label">MATCH RULES</span>
+          <span className="config-trigger__label"><AppIcon name="tune" size={16} /><span>MATCH RULES</span></span>
           <span className="config-trigger__action">CONFIGURE RULES</span>
         </button>
 
@@ -112,7 +113,7 @@ export function SetupView({ teams, onCreated }: { teams: Team[]; onCreated: (mat
         {(error || configError) && <div className="error-banner" role="alert">{error || configError}</div>}
         {sameTeams && <div className="error-banner" role="alert">Choose two different teams</div>}
         <button className="primary-action" type="button" disabled={busy || !teamA || !teamB || sameTeams || Boolean(configError)} onClick={create}>
-          {busy ? 'OPENING COURT…' : 'OPEN MATCH  →'}
+          {busy ? 'OPENING COURT…' : (<><AppIcon name="play_arrow" size={20} /><span>OPEN MATCH</span></>)}
         </button>
 
         <MatchRulesDialog
