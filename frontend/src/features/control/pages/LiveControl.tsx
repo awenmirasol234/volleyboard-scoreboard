@@ -167,6 +167,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
     const counted = set ?? (live ? { teamA: currentScore.teamA, teamB: currentScore.teamB } : undefined);
     const leftScore = counted ? (state.leftTeamId === state.teamAId ? counted.teamA : counted.teamB) : 0;
     const rightScore = counted ? (state.leftTeamId === state.teamAId ? counted.teamB : counted.teamA) : 0;
+    const winnerId = set?.winnerId;
     return {
       setNumber,
       leftScore,
@@ -174,8 +175,17 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
       status: completed ? 'Complete' : live ? 'Live' : 'Upcoming',
       className: completed ? 'is-won' : live ? 'is-current' : 'is-pending',
       hasScore: completed || live,
+      completed,
+      live,
+      winnerId,
+      leftWon: completed && winnerId === left.id,
+      rightWon: completed && winnerId === right.id,
     };
   });
+  const currentEntry = setTrajectory.find((item) => item.setNumber === state.currentSet) ?? setTrajectory[0];
+  const completedHistory = setTrajectory.filter((item) => item.completed && item.setNumber !== currentEntry.setNumber);
+  const consoleStatus = state.status === 'completed' ? 'FINAL' : state.status === 'setup' ? 'READY' : state.status === 'set-break' ? 'SET BREAK' : 'LIVE';
+  const consoleStatusClass = state.status === 'completed' ? 'is-final' : state.status === 'setup' ? 'is-ready' : state.status === 'set-break' ? 'is-break' : 'is-live';
   const displayUrl = window.location.origin + '/view';
   const locked = state.status === 'completed' || state.status === 'set-break' || state.status === 'setup';
   const winnable = state.status === 'live';
@@ -211,11 +221,34 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
                   <span className="mc-set-current">{state.currentSet}</span>
                   <span className="mc-set-total">/ {config.bestOf}</span>
                 </span>
+                <span className={'mc-live-pill ' + consoleStatusClass}>{consoleStatus}</span>
+              </div>
+              <div className="mc-live-score" aria-label={`Current set score ${currentEntry.leftScore} to ${currentEntry.rightScore}`}>
+                <span className="mc-live-score-number">{currentEntry.leftScore} – {currentEntry.rightScore}</span>
               </div>
               <div className="mc-series-score" aria-label={`Sets won ${leftSetsWon} to ${rightSetsWon}`}>
                 <span className="mc-series-label">SETS</span>
                 <span className="mc-series-number">{leftSetsWon} – {rightSetsWon}</span>
               </div>
+            </div>
+            <div className="mc-history-wrap" aria-label="Completed sets">
+              <span className="mc-history-title">SET HISTORY</span>
+              {completedHistory.length === 0 ? (
+                <p className="mc-history-empty">No completed sets yet</p>
+              ) : (
+                <ul className="mc-history">
+                  {completedHistory.map((row) => (
+                    <li key={row.setNumber} className="mc-history-row">
+                      <span className="mc-history-set">S{row.setNumber}</span>
+                      <span className="mc-history-score">
+                        <span className={row.leftWon ? 'is-winner' : undefined}>{row.leftScore}</span>
+                        <span aria-hidden="true">–</span>
+                        <span className={row.rightWon ? 'is-winner' : undefined}>{row.rightScore}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
             {state.status === 'setup' && (
               <div className="mc-status">
