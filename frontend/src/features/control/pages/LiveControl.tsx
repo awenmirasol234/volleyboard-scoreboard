@@ -9,6 +9,7 @@ import { ThemeToggle } from '../../theme';
 import { ScorePanel } from '../components/ScorePanel';
 import { SoundSettingsDialog } from '../components/SoundSettingsDialog';
 import { useControlKeyboard } from '../hooks/useControlKeyboard';
+import { useFullscreen } from '../../view/hooks/useFullscreen';
 
 export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: MatchRecord; teams: Team[]; onMatch: (match: MatchRecord) => void; onNewMatch?: () => void }) {
   const [connected, setConnected] = useState(true);
@@ -94,6 +95,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
   useControlKeyboard(left.id, right.id, send);
 
   const [moreOpen, setMoreOpen] = useState(false);
+  const { isFullscreen, toggleFullscreen } = useFullscreen();
   const [setsHistoryOpen, setSetsHistoryOpen] = useState(false);
   const [soundSettingsOpen, setSoundSettingsOpen] = useState(false);
   const dismissError = useCallback(() => setError(''), []);
@@ -196,6 +198,14 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
       <main className="control-shell">
         <div className="control-toolbar">
           <div className="toolbar-actions">
+            <button
+              type="button"
+              className="utility-button"
+              aria-label={isFullscreen ? 'Exit full screen' : 'Enter full screen'}
+              onClick={toggleFullscreen}
+            >
+              <span>{isFullscreen ? 'EXIT FULL SCREEN ⛶' : 'FULL SCREEN ⛶'}</span>
+            </button>
             <ThemeToggle />
             <button
               ref={moreTriggerRef}
