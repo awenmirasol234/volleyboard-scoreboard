@@ -341,23 +341,6 @@
   background: transparent;
   color: var(--text-muted);
 }
-.mc-live-score {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: clamp(4px, .8vh, 8px) 0;
-  border-top: 1px solid var(--line);
-}
-.mc-live-score-number {
-  color: var(--text);
-  font-family: var(--font-display);
-  font-size: clamp(30px, 5vh, 52px);
-  font-variant-numeric: tabular-nums;
-  font-weight: 900;
-  letter-spacing: .02em;
-  line-height: 1;
-  white-space: nowrap;
-}
 .mc-history-wrap {
   flex: 0 1 auto;
   display: grid;

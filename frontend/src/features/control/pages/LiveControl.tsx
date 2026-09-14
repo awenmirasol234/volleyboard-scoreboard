@@ -223,9 +223,6 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
                 </span>
                 <span className={'mc-live-pill ' + consoleStatusClass}>{consoleStatus}</span>
               </div>
-              <div className="mc-live-score" aria-label={`Current set score ${currentEntry.leftScore} to ${currentEntry.rightScore}`}>
-                <span className="mc-live-score-number">{currentEntry.leftScore} – {currentEntry.rightScore}</span>
-              </div>
               <div className="mc-series-score" aria-label={`Sets won ${leftSetsWon} to ${rightSetsWon}`}>
                 <span className="mc-series-label">SETS</span>
                 <span className="mc-series-number">{leftSetsWon} – {rightSetsWon}</span>
