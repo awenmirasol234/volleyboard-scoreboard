@@ -406,6 +406,35 @@
   letter-spacing: .12em;
 }
 .primary-action:hover:not(:disabled) { background: var(--neon-bright); }
+.setup-page .app-header {
+  min-height: clamp(88px, 12vh, 120px);
+  padding-block: clamp(8px, 1.2vh, 14px);
+  justify-content: center;
+  gap: clamp(12px, 1.6vw, 22px);
+}
+.setup-page .app-header .tv-event-brand--with-logos {
+  gap: clamp(12px, 1.6vw, 24px);
+}
+.setup-page .app-header .tv-header-logo {
+  height: clamp(56px, 9vh, 84px);
+  max-width: clamp(120px, 16vw, 220px);
+}
+.setup-page .app-header .tv-event-brand-copy > div {
+  font-size: clamp(26px, 3.8vh, 44px);
+}
+@media (max-width: 700px) {
+  .setup-page .app-header {
+    min-height: 76px;
+    padding-block: 8px;
+  }
+  .setup-page .app-header .tv-header-logo {
+    height: clamp(44px, 7vh, 64px);
+    max-width: clamp(110px, 30vw, 180px);
+  }
+  .setup-page .app-header .tv-event-brand-copy > div {
+    font-size: clamp(22px, 4.5vw, 30px);
+  }
+}
 .error-banner {
   margin-top: 18px;
   border: 1px solid var(--danger);

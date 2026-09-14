@@ -715,8 +715,8 @@
     overflow: hidden;
   }
   .control-page .control-shell {
-    width: min(1680px, calc(100% - 48px), calc((100dvh - 64px) * 16 / 9));
-    height: calc(100dvh - 64px);
+    width: min(1680px, calc(100% - 48px), calc((100dvh - clamp(88px, 12vh, 120px)) * 16 / 9));
+    height: calc(100dvh - clamp(88px, 12vh, 120px));
     min-height: 0;
     padding-top: clamp(10px, 1.5vh, 18px);
     padding-bottom: clamp(8px, 1.2vh, 14px);
