@@ -5,6 +5,7 @@ import { abortMatch, deleteMatch, endMatch, sendAction, useLiveMatch, useMatchAn
 import { unlockSounds } from '../../audio';
 import { useSoundMuted } from '../../audio';
 import { Header } from '../../../components/brand';
+import { ThemeToggle } from '../../theme';
 import { ScorePanel } from '../components/ScorePanel';
 import { SoundSettingsDialog } from '../components/SoundSettingsDialog';
 import { useControlKeyboard } from '../hooks/useControlKeyboard';
@@ -199,6 +200,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
             >
               <span>MORE</span>
             </button>
+            <ThemeToggle />
           </div>
         </div>
 

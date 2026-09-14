@@ -8,7 +8,7 @@ export function Header({ mode, match, connected = true, animation }: { mode: 'co
   const isConnectionAnimation = animation?.type === 'connection-restored' || animation?.type === 'connection-lost';
   return (
     <header className={'app-header ' + (connected ? 'is-connected' : 'is-reconnecting')}>
-      <ThemeToggle />
+      {!(mode === 'control' && match) && <ThemeToggle />}
       <EventBrand />
       {mode === 'control' && match && <span key={isConnectionAnimation ? animation.key : 'connection'} className={'header-connection-status ' + (animation?.type === 'connection-restored' ? 'is-connection-restored' : animation?.type === 'connection-lost' ? 'is-connection-lost' : '')}><StatusPill tone={connected ? 'live' : 'warning'}>{connected ? 'Live' : 'Reconnecting'}</StatusPill></span>}
     </header>

@@ -79,6 +79,10 @@
   color: var(--accent-strong);
   flex: 0 0 auto;
 }
+.toolbar-actions .theme-toggle {
+  flex: 0 0 auto;
+  min-height: 48px;
+}
 .utility-button {
   min-height: 48px;
   display: inline-flex;
