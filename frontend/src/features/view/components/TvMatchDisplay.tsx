@@ -47,7 +47,6 @@ export function TvMatchDisplay({
   return (
     <div className={'tv-page ' + (isSetup ? 'tv-page--setup ' : '') + (animation ? 'tv-page--' + animation.type : '')}>
       <header className="tv-header">
-        <ThemeToggle />
         <EventBrand sportLabel="VOLLEYBALL" />
       </header>
       <main className="tv-main">
@@ -77,6 +76,7 @@ export function TvMatchDisplay({
         </div>
         <div className="tv-footer">
           <div className="tv-footer-actions">
+            <ThemeToggle />
             <button
               type="button"
               aria-pressed={muted}

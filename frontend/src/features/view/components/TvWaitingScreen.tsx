@@ -6,7 +6,6 @@ export function TvWaitingScreen({ connected, animation }: { connected: boolean; 
   return (
     <div className="tv-waiting">
       <header className="tv-header">
-        <ThemeToggle />
         <EventBrand sportLabel="VOLLEYBALL" />
       </header>
       <div className="tv-waiting-body">
@@ -17,6 +16,11 @@ export function TvWaitingScreen({ connected, animation }: { connected: boolean; 
           <StatusPill tone={connected ? 'live' : 'warning'}>{connected ? 'Connected' : 'Connecting to controller'}</StatusPill>
         </span>
       </div>
+      <footer className="tv-footer">
+        <div className="tv-footer-actions">
+          <ThemeToggle />
+        </div>
+      </footer>
     </div>
   );
 }

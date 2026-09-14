@@ -112,6 +112,11 @@
   width: 100%;
   flex: 0 0 auto;
 }
+.tv-waiting .tv-footer {
+  width: min(1800px, calc(100% - 76px));
+  margin: 0 auto 22px;
+  flex: 0 0 auto;
+}
 .tv-waiting-body {
   flex: 1;
   display: grid;
@@ -565,7 +570,8 @@
   letter-spacing: .1em;
   justify-content: end;
 }
-.tv-footer-actions { display: flex; align-items: center; gap: 9px; justify-content: flex-end; justify-self: end; margin-left: auto; }
+.tv-footer-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; justify-content: flex-end; justify-self: end; margin-left: auto; }
+.tv-footer .theme-toggle { position: static; transform: none; }
 .tv-footer button {
   min-height: 44px;
   border: 1px solid var(--arena-line);

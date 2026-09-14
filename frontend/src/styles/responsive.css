@@ -101,6 +101,7 @@
   .tv-match-status { font-size: 19px; }
   .tv-footer { display: block; font-size: 12px; }
   .tv-footer-actions { justify-content: flex-end; margin-top: 13px; margin-left: auto; }
+  .tv-waiting .tv-footer { width: calc(100% - 28px); margin-bottom: 18px; }
   .tv-footer button { min-height: 46px; }
 }
 
