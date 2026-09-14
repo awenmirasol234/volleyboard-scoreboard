@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { DEFAULT_MATCH_CONFIG } from '@volley/shared';
 import type { MatchAction, MatchRecord, Team } from '@volley/shared';
 import { abortMatch, deleteMatch, endMatch, sendAction, useLiveMatch, useMatchAnimation, useMatchSounds } from '../../match';
-import { unlockSounds } from '../../audio';
+import { startHorn, stopHorn, unlockSounds } from '../../audio';
 import { useSoundMuted } from '../../audio';
 import { Header } from '../../../components/brand';
 import { ThemeToggle } from '../../theme';
@@ -10,6 +10,69 @@ import { ScorePanel } from '../components/ScorePanel';
 import { SoundSettingsDialog } from '../components/SoundSettingsDialog';
 import { useControlKeyboard } from '../hooks/useControlKeyboard';
 import { useFullscreen } from '../../view/hooks/useFullscreen';
+
+function HornButton() {
+  const [holding, setHolding] = useState(false);
+  const holdingRef = useRef(false);
+  const start = useCallback(() => {
+    unlockSounds();
+    if (holdingRef.current) return;
+    holdingRef.current = true;
+    setHolding(true);
+    startHorn();
+  }, []);
+  const stop = useCallback(() => {
+    if (!holdingRef.current) return;
+    holdingRef.current = false;
+    setHolding(false);
+    stopHorn();
+  }, []);
+  useEffect(() => {
+    if (!holding) return;
+    window.addEventListener('pointerup', stop);
+    window.addEventListener('pointercancel', stop);
+    return () => {
+      window.removeEventListener('pointerup', stop);
+      window.removeEventListener('pointercancel', stop);
+    };
+  }, [holding, stop]);
+  useEffect(() => () => {
+    stopHorn();
+  }, []);
+  return (
+    <button
+      type="button"
+      className={holding ? 'utility-button horn-button is-active' : 'utility-button horn-button'}
+      aria-label="Hold for horn"
+      aria-pressed={holding}
+      onPointerDown={start}
+      onPointerUp={stop}
+      onPointerLeave={stop}
+      onPointerCancel={stop}
+      onLostPointerCapture={stop}
+      onTouchEnd={stop}
+      onBlur={stop}
+      onKeyDown={(event) => {
+        if ((event.key === ' ' || event.key === 'Enter') && !event.repeat) {
+          event.preventDefault();
+          start();
+        }
+      }}
+      onKeyUp={(event) => {
+        if (event.key === ' ' || event.key === 'Enter') {
+          event.preventDefault();
+          stop();
+        }
+      }}
+      onContextMenu={(event) => {
+        event.preventDefault();
+      }}
+    >
+      <span aria-hidden="true">📯</span>
+      <span>HORN</span>
+    </button>
+  );
+}
 
 export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: MatchRecord; teams: Team[]; onMatch: (match: MatchRecord) => void; onNewMatch?: () => void }) {
   const [connected, setConnected] = useState(true);
@@ -197,6 +260,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
       <Header mode="control" match={match} connected={connected} animation={animation} />
       <main className="control-shell">
         <div className="control-toolbar">
+          <HornButton />
           <div className="toolbar-actions">
             <button
               type="button"
