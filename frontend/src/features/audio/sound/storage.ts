@@ -5,7 +5,7 @@ export const TV_STORAGE_KEY = 'volley:sound-muted:tv';
 export const VOLUME_KEY = 'volley:sound-volume';
 
 let activeScope: SoundScope = 'controller';
-const mutedByScope: Record<SoundScope, boolean> = { controller: false, tv: false };
+const mutedByScope: Record<SoundScope, boolean> = { controller: false, tv: true };
 let volume = 0.9;
 let audioMapRef: Map<string, HTMLAudioElement> | null = null;
 

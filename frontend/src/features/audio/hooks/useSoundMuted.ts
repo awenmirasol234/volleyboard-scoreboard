@@ -7,11 +7,11 @@ type HookReturn = HookTuple & { muted: boolean; setMuted: (next: boolean) => voi
 export function useSoundMuted(scope: SoundScope): HookReturn {
   setActiveSoundScope(scope);
   const [muted, setMutedState] = useState(() => {
-    if (typeof window === 'undefined') return false;
+    if (typeof window === 'undefined') return scope === 'tv';
     try {
       return getMuted(scope);
     } catch {
-      return false;
+      return scope === 'tv';
     }
   });
 
