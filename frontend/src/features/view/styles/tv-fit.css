@@ -70,6 +70,8 @@
   }
   .tv-series-score span {
     min-height: clamp(96px, 18vh, 200px);
+    align-content: center;
+    justify-content: center;
     padding-block: clamp(8px, 1.3vh, 13px);
     font-size: clamp(84px, 17vh, 180px);
   }

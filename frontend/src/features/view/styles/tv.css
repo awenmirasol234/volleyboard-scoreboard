@@ -490,6 +490,8 @@
 .tv-series-score span {
   display: grid;
   place-items: center;
+  align-content: center;
+  justify-content: center;
   min-height: 172px;
   border: 2px solid var(--neon);
   background: rgba(1, 17, 10, .75);
@@ -501,7 +503,7 @@
   line-height: .75;
   text-align: center;
 }
-.tv-series-score b { color: var(--arena-text); font-family: var(--font-display); font-size: 60px; }
+.tv-series-score b { display: grid; place-items: center; align-self: center; justify-self: center; color: var(--arena-text); font-family: var(--font-display); font-size: 60px; line-height: 1; text-align: center; }
 .tv-set-table {
   width: min(100%, 640px);
   margin: 0 auto;
