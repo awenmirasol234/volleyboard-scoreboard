@@ -24,12 +24,12 @@ A production-grade volleyball scoring system for local gyms, school tournaments,
 
 | Layer | Technology | Notes |
 | :--- | :--- | :--- |
-| **Frontend** | **React 19**, **Vite 6**, **Tailwind CSS 3**, **TypeScript 5.7** | SPA with `frontend/src/app/App` router (`/control` → `LiveControl`, `/view` → `ViewDisplay`, else `SetupView`). Proxied dev server. |
+| **Frontend** | **React 19**, **Vite 6**, **Tailwind CSS 3**, **TypeScript 5.7** | SPA with `frontend/src/app/App` router (`/control` → `LiveControl`, `/view` → `ViewDisplay`, else `SetupView`). Built to `frontend/dist` and served from the single origin on port 3000. |
 | **Backend** | **Fastify 5.2.1**, **@fastify/websocket 11.0.2**, **@fastify/static 8.0.3**, **TypeScript 5.7**, **tsx 4.19** | `ScoreboardDb` + `buildApp()` in `app.ts`; `server.ts` starts Fastify and logs LAN URL. |
 | **Shared** | **`@volley/shared` 1.0.0** | Contracts (`contracts/types.ts`) + domain scoring (`domain/scoring.ts` → re-exported via `scoring.ts`) + team seed (`data/teams.ts`). Consumed by both frontend and backend as a workspace. |
 | **Persistence** | **SQLite via `node:sqlite` (`DatabaseSync`)** | Accessed through `backend/src/db.ts` → `ScoreboardDb`; WAL mode; seeded `teams` table; `matches` + `match_events` tables. File at `database/scoreboard.db`. |
 | **Infra** | **Docker `node:24-bookworm`**, **docker-compose** | Multi-workspace `npm ci` → `npm run build` → `npm start`; volume-persisted DB. |
-| **Tooling** | `concurrently 9.1.2`, `vitest 2.1.8` (shared), `tsx --test` (backend) | Root `npm run dev` fans out to `shared build` + `backend dev` + `frontend dev`. |
+| **Tooling** | `vitest 2.1.8` (shared), `tsx --test` (backend) | Root `npm run dev` builds `shared` + `frontend`, then serves everything from the backend on port 3000. |
 
 ---
 
@@ -38,7 +38,7 @@ A production-grade volleyball scoring system for local gyms, school tournaments,
 ```text
 volleyball_scoreboard/
 ├── package.json                 # root workspaces: shared/backend/frontend
-│                               # scripts: dev, build, start, test (concurrently 9.1.2)
+│                               # scripts: dev (build+serve on 3000), build, start, test
 ├── database/
 │   └── scoreboard.db           # SQLite file (WAL) — persisted, volume-mounted in Docker
 ├── Dockerfile                  # FROM node:24-bookworm, npm ci, npm run build, EXPOSE 3000, CMD npm start
@@ -79,7 +79,7 @@ volleyball_scoreboard/
 │
 └── frontend/
     ├── package.json            # React 19, Vite 6, Tailwind 3
-    ├── vite.config.ts          # proxy: /api -> http://localhost:3000, /ws -> ws://localhost:3000, /logos -> http://localhost:3000
+    ├── vite.config.ts          # build-only Vite config, no dev server or proxy; single origin on 3000
     └── src/
         ├── app/App.tsx         # top-level router: isViewRoute() ? ViewDisplay : Setup/LiveControl
         ├── app/router.ts       # isViewRoute() — pathname.startsWith('/view')
@@ -111,7 +111,7 @@ npm install
 npm run dev
 ```
 
-Open the controller at **http://localhost:5173/control** — pick two teams and open the match. The TV URL is shown in the controller footer (`OPEN TV DISPLAY →` links to `/view`).
+Open the controller at **http://localhost:3000/control** — pick two teams and open the match. The TV URL is shown in the controller footer (`OPEN TV DISPLAY →` links to `/view`).
 
 Backend logs on boot:
 
@@ -139,9 +139,9 @@ For a TV or projector, use `/view` in fullscreen. For a tablet or phone used as 
 
 ## Run Modes
 
-### 1) Development — Vite + Fastify (two ports, proxied)
+### 1) Development — Single-Port Build + Serve (port 3000)
 
-Hot-reload for frontend, `tsx watch` for backend. Root `dev` builds shared first, then runs both workspaces concurrently.
+Dev is build+serve on port 3000: root `dev` builds `shared` and `frontend`, then runs the backend (`tsx watch`) which serves `frontend/dist`, `/logos`, `/api/*`, and `/ws` from that single port.
 
 ```powershell
 npm install
@@ -150,21 +150,11 @@ npm run dev
 
 | Endpoint | URL |
 | :--- | :--- |
-| Controller | `http://localhost:5173/control` |
-| TV Display | `http://localhost:5173/view` |
-| API (proxied) | `http://localhost:5173/api/*` → `http://localhost:3000` |
-| WebSocket (proxied) | `ws://localhost:5173/ws` → `ws://localhost:3000/ws` |
-| Logos (proxied) | `http://localhost:5173/logos/*` → `http://localhost:3000` |
-
-Vite proxy (`frontend/vite.config.ts`):
-
-```ts
-proxy: {
-  '/api': 'http://localhost:3000',
-  '/ws': { target: 'ws://localhost:3000', ws: true },
-  '/logos': 'http://localhost:3000',
-}
-```
+| Controller | `http://localhost:3000/control` |
+| TV Display | `http://localhost:3000/view` |
+| API | `http://localhost:3000/api/*` |
+| WebSocket | `ws://localhost:3000/ws` |
+| Logos | `http://localhost:3000/logos/*` |
 
 ### 2) Production — Single-Port Build (backend serves frontend)
 
@@ -321,7 +311,7 @@ Laptop (Operator)                         TV / Projector / Phone (Audience)
 │  LiveControl            │  HTTP + WS    │  (no match)              │
 │   • ScorePanel (×2)     │◄─────────────►│  ──────────────────────  │
 │   • rail: SET / SETS    │  :3000 or     │  TvTeam ×2 + center      │
-│   • TIMEOUT / SWAP /    │  :5173 (dev)  │  MATCH SCORE / SET TABLE │
+│   • TIMEOUT / SWAP /    │  :3000  │  MATCH SCORE / SET TABLE │
 │     UNDO / RESET / WIN  │               │  TIMEOUT banner          │
 │  Footer: OPEN TV        │               │  Fullscreen ⛶            │
 │  DISPLAY → /view        │               └──────────────────────────┘
@@ -340,7 +330,7 @@ Laptop (Operator)                         TV / Projector / Phone (Audience)
 - **TV** (`frontend/src/features/view/pages/ViewDisplay.tsx`) is stateless/read-only: connects with `useLiveMatch(null, onMatch, onStatus)` and falls back to `useActiveMatchPolling` + `fetchTeams`. No mutation UI; optional fullscreen.
 - **Responsive CSS** (`frontend/src/styles/views/`) owns layout reflow for controller, setup, match console, dialogs, and TV screens. The final tablet rules are loaded with the match-console stylesheet so theme styles do not restore clipped desktop layouts.
 - **Sound scopes** — controller and TV mute preferences are stored independently in local storage; sound-effect configuration and uploaded files remain shared on the server.
-- **Dev proxy / Prod static** — in dev, Vite (`vite.config.ts`) forwards `/api`, `/ws` (websocket), and `/logos` to `localhost:3000`. In production, `backend/src/plugins/static.ts` serves `frontend/dist` at `/` and `logos` at `/logos/`, with an SPA fallback that preserves `/api` and `/ws`.
+- **Single origin** — `backend/src/plugins/static.ts` serves `frontend/dist` at `/` and `logos` at `/logos/`, with an SPA fallback that preserves `/api` and `/ws`. Dev builds the frontend first, then serves the same single origin on port 3000.
 
 ### WebSocket Live Sync
 
@@ -352,7 +342,7 @@ Laptop (Operator)                         TV / Projector / Phone (Audience)
 
 ## API Reference
 
-Base URL: `http://localhost:3000` (prod/Docker) or `http://localhost:5173` (dev, proxied). Responses are JSON except sound uploads, which use `multipart/form-data`.
+Base URL: `http://localhost:3000`. Responses are JSON except sound uploads, which use `multipart/form-data`.
 
 ### Teams
 
@@ -494,13 +484,13 @@ CREATE TABLE sound_effects(id TEXT PRIMARY KEY, filename TEXT, original_name TEX
 
 | Command | Scope | What it does |
 | :--- | :--- | :--- |
-| `npm run dev` | root | `npm run build --workspace shared` then `concurrently -k "backend dev" "frontend dev"` |
+| `npm run dev` | root | `shared build` + `frontend build`, then `backend dev` (`tsx watch`) serving everything on port 3000 |
 | `npm run build` | root | `shared build` → `backend build` (`tsc`) → `frontend build` (`tsc -b && vite build`) |
 | `npm start` | root | `npm run start --workspace backend` → `node dist/server.js` (serves `frontend/dist`) |
 | `npm test` | root | `shared test` (`vitest run`) + `backend test` (`tsx --test src/db.test.ts`) |
 | `npm run dev` | backend | `tsx watch src/server.ts` |
 | `npm run build` | backend | `tsc -p tsconfig.json` |
-| `npm run dev` | frontend | `vite` on `0.0.0.0:5173` |
+| `npm run dev` | frontend | `vite build --watch` (rebuilds `frontend/dist`, served by the backend on port 3000; starts no HTTP server) |
 | `npm run build` | frontend | `tsc -b && vite build` |
 | `npm run build` | shared | `tsc -p tsconfig.json` |
 
@@ -527,11 +517,11 @@ npm run test --workspace backend
 ## Deployment / LAN Tips
 
 1. **Bind to LAN** — ensure `HOST=0.0.0.0` (default) and `PORT=3000`. Verify boot log shows `LAN address: http://<LAN_IP>:3000`.
-2. **Firewall** — allow inbound `TCP 3000` (and `5173` if using dev mode) on the host OS / Windows Defender Firewall.
+2. **Firewall** — allow inbound `TCP 3000` on the host OS / Windows Defender Firewall.
 3. **Same network** — controller laptop and TV/phone must join the **same Wi-Fi or wired LAN**. No internet needed; `0.0.0.0` serves over the local interface.
 4. **TV setup** — open `http://<LAN_IP>:3000/view` on the TV browser; press **FULL SCREEN ⛶** for kiosk mode. Keep the controller on `http://<LAN_IP>:3000/control` (not `localhost`) if the TV and laptop are different machines.
 5. **Docker is simplest for events** — `docker compose up --build` guarantees the built frontend, correct `DATABASE_PATH`, and restart policy. Copy the `database/` folder between events to carry history.
-6. **Logos** — team PNGs live in `logos/teams/` (e.g., `logos/teams/palagsing.png`) and event PNGs in `logos/events/` (e.g., `logos/events/ctu.png`, `logos/events/daugsaulog.png`); they are served at `/logos/*` in both dev (proxied) and prod (static).
+6. **Logos** — team PNGs live in `logos/teams/` (e.g., `logos/teams/palagsing.png`) and event PNGs in `logos/events/` (e.g., `logos/events/ctu.png`, `logos/events/daugsaulog.png`); they are served at `/logos/*` from the single origin on port 3000.
 
 ---
 
@@ -546,7 +536,7 @@ npm run test --workspace backend
 | **`No timeouts remaining`** | Team already used 2 timeouts in this set. Resets on next set. |
 | **`There is no set break to continue`** | `NEXT_SET` only during `set-break`. |
 | **`Match has already started` / `Match is not accepting points`** | Duplicate `START_MATCH` or scoring in wrong status. |
-| **Port in use (`EADDRINUSE`)** | Another process on `3000`/`5173`. `Get-NetTCPConnection -LocalPort 3000` then stop it, or set `$env:PORT="4000"`. |
+| **Port in use (`EADDRINUSE`)** | Another process on `3000`. `Get-NetTCPConnection -LocalPort 3000` then stop it, or set `$env:PORT="4000"`. |
 | **Docker DB empty after rebuild** | Missing volume mount. Confirm `volumes: ["./database:/app/database"]` in `docker-compose.yml` and that `database/scoreboard.db` exists on host. |
 | **Frontend not updating after build** | Stale `frontend/dist`. Re-run `npm run build` at root before `npm start`; Docker does this automatically. |
 

@@ -7,7 +7,7 @@
     "frontend"
   ],
   "scripts": {
-    "dev": "npm run build --workspace shared && concurrently -k \"npm run dev --workspace backend\" \"npm run dev --workspace frontend\"",
+    "dev": "npm run build --workspace shared && npm run build --workspace frontend && npm run dev --workspace backend",
     "build": "npm run build --workspace shared && npm run build --workspace backend && npm run build --workspace frontend",
     "start": "npm run start --workspace backend",
     "test": "npm run test --workspace shared && npm run test --workspace backend",

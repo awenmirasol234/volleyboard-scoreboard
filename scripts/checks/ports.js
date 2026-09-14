@@ -24,30 +24,17 @@ function isPortFree(port) {
 
 async function checkPorts() {
   const targetPort = Number(process.env.PORT) || 3000;
-  const ports = [3000, 5173];
-  if (!ports.includes(targetPort)) ports.unshift(targetPort);
-  for (const p of ports) {
-    const free = await isPortFree(p);
-    if (!free) {
-      const isProd = p === targetPort;
-      if (isProd) {
-        try { killPortSync(p); } catch (_) {}
-        const freeAfter = await isPortFree(p);
-        if (freeAfter) {
-          writePass(`Port ${p} was in use - freed automatically`);
-        } else {
-          writeWarn(`Port ${p} in use (production port) - auto-kill attempted but port still in use; run npm run kill or use PORT=4000 node scripts/orchestrator.js`);
-        }
-      } else {
-        if (p === 5173) {
-          writeWarn(`Port ${p} in use (Vite dev port 5173) - dev server may conflict, prod uses ${targetPort}`);
-        } else {
-          writeWarn(`Port ${p} in use - dev/extra port may conflict, prod uses ${targetPort}`);
-        }
-      }
+  const free = await isPortFree(targetPort);
+  if (!free) {
+    try { killPortSync(targetPort); } catch (_) {}
+    const freeAfter = await isPortFree(targetPort);
+    if (freeAfter) {
+      writePass(`Port ${targetPort} was in use - freed automatically`);
     } else {
-      writePass(`Port ${p} free`);
+      writeWarn(`Port ${targetPort} in use (production port) - auto-kill attempted but port still in use; run npm run kill or use PORT=4000 node scripts/orchestrator.js`);
     }
+  } else {
+    writePass(`Port ${targetPort} free`);
   }
 }
 
