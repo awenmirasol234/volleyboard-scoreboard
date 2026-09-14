@@ -50,7 +50,7 @@ export function MatchRulesDialog({
         <div className="config-grid">
           <ConfigChoice label="BEST OF" value={config.bestOf} options={[1, 3, 5]} onChange={(value) => onChange({ bestOf: value as MatchConfig['bestOf'] })} />
           <ConfigChoice label="POINTS TO WIN" value={config.pointsToWin} options={[15, 21, 25]} onChange={(value) => onChange({ pointsToWin: value })} />
-          <ConfigChoice label="FINAL SET" value={config.finalSetPoints} options={[11, 15, 25]} onChange={(value) => onChange({ finalSetPoints: value })} />
+          <ConfigChoice label="FINAL SET" value={config.finalSetPoints} options={[15, 25]} onChange={(value) => onChange({ finalSetPoints: value })} />
           <ConfigChoice label="WIN BY" value={config.winBy} options={[1, 2]} onChange={(value) => onChange({ winBy: value })} />
           <ConfigChoice label="TIMEOUTS / SET" value={config.timeoutsPerSet} options={[0, 1, 2, 3]} onChange={(value) => onChange({ timeoutsPerSet: value })} />
         </div>
