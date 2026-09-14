@@ -650,7 +650,10 @@
   left: 50%;
   display: grid;
   justify-items: center;
-  gap: 14px;
+  gap: 20px;
+  width: min(92vw, 1200px);
+  max-height: 100dvh;
+  padding: 12px;
   color: var(--arena-text);
   font-family: var(--font-display);
   text-align: center;
@@ -662,27 +665,30 @@
   transform: translate(-50%, -50%) scale(1.08);
 }
 .tv-curtain__logo-main {
-  width: clamp(150px, 20vw, 300px);
-  height: clamp(150px, 20vw, 300px);
+  width: clamp(230px, 26vw, 460px);
+  height: clamp(230px, 26vw, 460px);
   object-fit: contain;
   filter: drop-shadow(0 10px 26px rgba(0, 0, 0, .55));
 }
 .tv-curtain__title {
   display: flex;
   align-items: baseline;
-  gap: 13px;
-  font-size: clamp(42px, 5.2vw, 84px);
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  max-width: 100%;
+  font-size: clamp(64px, 8vw, 134px);
   font-style: italic;
   font-weight: 900;
   letter-spacing: .02em;
-  line-height: .86;
+  line-height: .9;
   text-transform: uppercase;
 }
 .tv-curtain__title strong { color: var(--arena-text); }
 .tv-curtain__title em { color: var(--accent-strong); }
 .tv-curtain__rule {
-  width: clamp(120px, 22vw, 320px);
-  height: 2px;
+  width: clamp(180px, 30vw, 480px);
+  height: 3px;
   background: linear-gradient(90deg, transparent, var(--neon), transparent);
 }
 @media (prefers-reduced-motion: reduce) {
