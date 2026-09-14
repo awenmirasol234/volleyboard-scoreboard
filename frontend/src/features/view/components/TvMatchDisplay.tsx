@@ -3,6 +3,7 @@ import type { MatchRecord, Team } from '@volley/shared';
 import { unlockSounds } from '../../audio';
 import type { MatchAnimationEvent } from '../../match';
 import { EventBrand } from '../../../components/brand';
+import { ThemeToggle } from '../../theme';
 import { TvSetTable } from './TvSetTable';
 import { TvTeam } from './TvTeam';
 
@@ -46,6 +47,7 @@ export function TvMatchDisplay({
   return (
     <div className={'tv-page ' + (isSetup ? 'tv-page--setup ' : '') + (animation ? 'tv-page--' + animation.type : '')}>
       <header className="tv-header">
+        <ThemeToggle />
         <EventBrand sportLabel="VOLLEYBALL" />
       </header>
       <main className="tv-main">

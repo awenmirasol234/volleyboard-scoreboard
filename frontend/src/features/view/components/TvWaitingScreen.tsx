@@ -1,10 +1,12 @@
 import type { MatchAnimationEvent } from '../../match';
 import { EventBrand, StatusPill } from '../../../components/brand';
+import { ThemeToggle } from '../../theme';
 
 export function TvWaitingScreen({ connected, animation }: { connected: boolean; animation: MatchAnimationEvent | null }) {
   return (
     <div className="tv-waiting">
       <header className="tv-header">
+        <ThemeToggle />
         <EventBrand sportLabel="VOLLEYBALL" />
       </header>
       <div className="tv-waiting-body">
