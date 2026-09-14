@@ -1,7 +1,12 @@
 import { getMuted, getVolume } from './storage';
 
+const HORN_SRC = '/sounds/buzzer_sound.mp3';
+
+let hornAudio: HTMLAudioElement | null = null;
+let hornPlaying = false;
+let hornLoadFailed = false;
 let context: AudioContext | null = null;
-let active: { oscillators: OscillatorNode[]; gain: GainNode } | null = null;
+let fallback: { oscillators: OscillatorNode[]; gain: GainNode } | null = null;
 
 function getContext(): AudioContext | null {
   try {
@@ -15,14 +20,8 @@ function getContext(): AudioContext | null {
   }
 }
 
-export function isHornPlaying(): boolean {
-  return active !== null;
-}
-
-export function startHorn(): void {
-  if (typeof window === 'undefined') return;
-  if (active) return;
-  if (getMuted()) return;
+function startFallbackTone(): void {
+  if (fallback) return;
   const audio = getContext();
   if (!audio) return;
   try {
@@ -38,16 +37,16 @@ export function startHorn(): void {
       oscillator.start();
       return oscillator;
     });
-    active = { oscillators, gain };
+    fallback = { oscillators, gain };
   } catch {
-    stopHorn();
+    stopFallbackTone();
   }
 }
 
-export function stopHorn(): void {
-  if (!active) return;
-  const current = active;
-  active = null;
+function stopFallbackTone(): void {
+  if (!fallback) return;
+  const current = fallback;
+  fallback = null;
   current.oscillators.forEach((oscillator) => {
     try {
       oscillator.stop();
@@ -61,9 +60,95 @@ export function stopHorn(): void {
   } catch {}
 }
 
+function ensureHornAudio(): HTMLAudioElement | null {
+  if (typeof window === 'undefined' || typeof Audio === 'undefined') return null;
+  if (hornAudio) return hornAudio;
+  try {
+    const element = new Audio(HORN_SRC);
+    element.preload = 'auto';
+    element.loop = true;
+    element.volume = Math.max(0, Math.min(1, getVolume()));
+    element.muted = getMuted();
+    element.addEventListener('error', () => {
+      hornLoadFailed = true;
+      if (hornPlaying && !fallback) startFallbackTone();
+    });
+    try {
+      element.load();
+    } catch {}
+    hornAudio = element;
+    return element;
+  } catch {
+    hornLoadFailed = true;
+    return null;
+  }
+}
+
+export function isHornPlaying(): boolean {
+  return hornPlaying;
+}
+
+export function startHorn(): void {
+  if (typeof window === 'undefined') return;
+  if (hornPlaying) return;
+  if (getMuted()) return;
+  if (!hornLoadFailed) {
+    const element = ensureHornAudio();
+    if (element) {
+      try {
+        hornPlaying = true;
+        element.volume = Math.max(0, Math.min(1, getVolume()));
+        element.muted = getMuted();
+        try {
+          element.currentTime = 0;
+        } catch {}
+        const result = element.play();
+        if (result && typeof result.catch === 'function') {
+          result.catch(() => {
+            if (!hornPlaying) return;
+            try {
+              element.pause();
+            } catch {}
+            hornLoadFailed = true;
+            startFallbackTone();
+          });
+        }
+        return;
+      } catch {
+        try {
+          element.pause();
+        } catch {}
+        hornLoadFailed = true;
+      }
+    }
+  }
+  hornPlaying = true;
+  startFallbackTone();
+  if (!fallback) hornPlaying = false;
+}
+
+export function stopHorn(): void {
+  if (!hornPlaying && !fallback) return;
+  hornPlaying = false;
+  if (hornAudio) {
+    try {
+      hornAudio.pause();
+    } catch {}
+    try {
+      hornAudio.currentTime = 0;
+    } catch {}
+  }
+  stopFallbackTone();
+}
+
 if (typeof window !== 'undefined') {
   window.addEventListener('volley:sound-muted-change', (event) => {
     const detail = (event as CustomEvent).detail as { muted?: boolean } | undefined;
     if (detail?.muted) stopHorn();
   });
+  setTimeout(() => {
+    try {
+      ensureHornAudio();
+    } catch {}
+  }, 0);
 }
