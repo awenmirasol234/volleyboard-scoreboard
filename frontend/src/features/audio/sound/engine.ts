@@ -1,6 +1,7 @@
 import { SOUND_FILES } from './types';
 import type { SoundEffectConfig, SoundId } from './types';
 import { getMuted, getVolume, _registerAudioMap } from './storage';
+import { configureHorn } from './horn';
 import { isUnlocked } from './unlock';
 
 export const audioMap = new Map<SoundId, HTMLAudioElement>();
@@ -45,6 +46,7 @@ export function preloadSounds(): void {
 }
 
 export function configureSounds(configs: SoundEffectConfig[]): void {
+  configureHorn(configs);
   configs.forEach((config) => {
     const previousUrl = configuredFiles[config.id];
     configuredFiles[config.id] = config.url || config.defaultUrl;

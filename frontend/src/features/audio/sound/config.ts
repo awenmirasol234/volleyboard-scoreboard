@@ -12,6 +12,7 @@ export const SOUND_LABELS: Record<SoundId, string> = {
   undo: 'Undo / remove point',
   'curtain-open': 'Curtain opens',
   'curtain-close': 'Curtain closes',
+  horn: 'Horn',
 };
 
 export const fetchSoundConfig = async (): Promise<SoundEffectConfig[]> => {

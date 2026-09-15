@@ -13,7 +13,7 @@ const MIME_EXTENSIONS: Record<string, string> = {
   'audio/ogg': '.ogg',
 };
 
-const defaultUrl = (id: SoundId) => `/sounds/${id}.mp3`;
+const defaultUrl = (id: SoundId) => id === 'horn' ? '/sounds/buzzer_sound.mp3' : `/sounds/${id}.mp3`;
 const isSoundId = (id: string): id is SoundId => SOUND_EVENT_IDS.includes(id as SoundId);
 
 export class SoundService {

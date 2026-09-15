@@ -14,4 +14,5 @@ export const SOUND_FILES: Record<SoundId, string> = {
   'undo': '/sounds/undo.mp3',
   'curtain-open': '/sounds/curtain-open.mp3',
   'curtain-close': '/sounds/curtain-close.mp3',
+  'horn': '/sounds/buzzer_sound.mp3',
 };

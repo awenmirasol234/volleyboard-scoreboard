@@ -1,6 +1,9 @@
 import { getMuted, getVolume } from './storage';
+import type { SoundEffectConfig } from './types';
 
-const HORN_SRC = '/sounds/buzzer_sound.mp3';
+export const HORN_DEFAULT_SRC = '/sounds/buzzer_sound.mp3';
+
+let hornSrc = HORN_DEFAULT_SRC;
 
 let hornAudio: HTMLAudioElement | null = null;
 let hornPlaying = false;
@@ -60,11 +63,25 @@ function stopFallbackTone(): void {
   } catch {}
 }
 
+export function configureHorn(configs: SoundEffectConfig[]): void {
+  const horn = configs.find((config) => config.id === 'horn');
+  if (!horn) return;
+  const next = horn.url || horn.defaultUrl;
+  if (next !== hornSrc) {
+    hornSrc = next;
+    try {
+      hornAudio?.pause();
+    } catch {}
+    hornAudio = null;
+    hornLoadFailed = false;
+  }
+}
+
 function ensureHornAudio(): HTMLAudioElement | null {
   if (typeof window === 'undefined' || typeof Audio === 'undefined') return null;
   if (hornAudio) return hornAudio;
   try {
-    const element = new Audio(HORN_SRC);
+    const element = new Audio(hornSrc);
     element.preload = 'auto';
     element.loop = true;
     element.volume = Math.max(0, Math.min(1, getVolume()));

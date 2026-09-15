@@ -106,11 +106,13 @@ export type SoundId =
   | 'next-set'
   | 'undo'
   | 'curtain-open'
-  | 'curtain-close';
+  | 'curtain-close'
+  | 'horn';
 
 export const SOUND_EVENT_IDS: SoundId[] = [
   'point', 'timeout-start', 'timeout-end', 'set-win',
   'match-win', 'match-start', 'next-set', 'undo', 'curtain-open', 'curtain-close',
+  'horn',
 ];
 
 export interface SoundEffectConfig {
