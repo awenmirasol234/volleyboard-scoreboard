@@ -37,6 +37,7 @@ export function TvMatchDisplay({
   const rightSets = setsFor(right.id);
   const winner = state.winnerId ? team(state.winnerId) : undefined;
   const isSetup = state.status === 'setup';
+  const displaySet = Number.isFinite(state.currentSet) && state.currentSet > 0 ? state.currentSet : 1;
   const matchStatus = state.status === 'completed'
     ? 'MATCH COMPLETE'
     : state.status === 'set-break'
@@ -56,6 +57,7 @@ export function TvMatchDisplay({
           <TvTeam team={left} score={scoreFor(left.id)} hideScore={isSetup} winner={state.status === 'completed' && state.winnerId === left.id} animation={animation} />
           <div className="tv-center">
             {isSetup && <div className="tv-vs" aria-label="Versus">VS.</div>}
+            {!isSetup && <div className="tv-set-label" aria-live="polite">SET {displaySet}</div>}
             {!isSetup && <div className="tv-score-title">MATCH SCORE</div>}
             {!isSetup && (
               <div className="tv-series-score">
