@@ -263,6 +263,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
         <div className="control-toolbar">
           <HornButton />
           <div className="toolbar-actions">
+            <ThemeToggle />
             <button
               type="button"
               className="utility-button"
@@ -272,7 +273,6 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
               <AppIcon name={isFullscreen ? 'fullscreen_exit' : 'fullscreen'} size={16} className="utility-button-icon" />
               <span>{isFullscreen ? 'EXIT FULL SCREEN' : 'FULL SCREEN'}</span>
             </button>
-            <ThemeToggle />
             <button
               ref={moreTriggerRef}
               type="button"
