@@ -126,30 +126,18 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
       await endMatch(match.id);
       if (onNewMatch) onNewMatch(); else window.location.reload();
     } catch (e) {
-      const msg = e instanceof Error ? e.message : 'Action failed';
-      if (msg.includes('Match has not started')) {
+      try {
         try {
-          try {
-            await abortMatch(match.id);
-          } catch {
-            await deleteMatch(match.id);
-          }
-          if (onNewMatch) onNewMatch(); else window.location.reload();
-          return;
-        } catch (e2) {
-          try {
-            await sendAction(match.id, { type: 'WIN_MATCH', teamId: state.teamAId });
-            if (onNewMatch) onNewMatch(); else window.location.reload();
-            return;
-          } catch {
-            setError(e2 instanceof Error ? e2.message : 'Action failed');
-            return;
-          }
+          await abortMatch(match.id);
+        } catch {
+          await deleteMatch(match.id);
         }
+        if (onNewMatch) onNewMatch(); else window.location.reload();
+      } catch (e2) {
+        setError(e2 instanceof Error ? e2.message : 'Action failed');
       }
-      setError(msg);
     }
-  }, [match.id, onNewMatch, state.status, state.teamAId]);
+  }, [match.id, onNewMatch, state.status]);
 
   const onStatus = useCallback((status: boolean) => setConnected(status), []);
   useLiveMatch(match, (next) => {

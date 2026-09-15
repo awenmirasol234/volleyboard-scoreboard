@@ -11,7 +11,7 @@ A production-grade volleyball scoring system for local gyms, school tournaments,
 - **LAN-only architecture** — runs entirely on a local network; host laptop serves both controller and TV from a single origin.
 - **Controller vs. TV separation** — `/control` is the operator surface (setup, scoring, timeouts); `/view` is a read-only, big-type TV display with fullscreen support.
 - **Real-time sync** — `useLiveMatch` hook + Fastify WebSocket (`/ws`) pushes every `MatchState` change instantly; auto-reconnect with exponential backoff, jitter, and visibility/online handlers.
-- **Full scoring engine** — best-of-5, rally-point logic, win-by-2, set-break flow, and timeout tracking in `@volley/shared`.
+- **Full scoring engine** — best-of-3 by default (configurable 1/3/5), rally-point logic, win-by-2, set-break flow, and timeout tracking in `@volley/shared`.
 - **Keyboard-first operation** — point/remove/undo/swap without taking hands off the keyboard.
 - **Persistent matches** — SQLite via `ScoreboardDb`; survives refresh, restart, and container volume mounts.
 - **Configurable sound effects** — upload, preview, enable, reset, and persist sounds for match events and the TV curtain intro.
@@ -49,7 +49,7 @@ volleyball_scoreboard/
 │   ├── package.json
 │   └── src/
 │       ├── contracts/types.ts  # MatchStatus, Team, SetScore, MatchState, MatchAction, MatchRecord, ActionResult
-│       ├── domain/scoring.ts   # createInitialState, applyAction, MAX_SETS=5, TIMEOUTS_PER_SET=2, 25/15 logic
+ │       ├── domain/scoring.ts   # createInitialState, applyAction, bestOf 3 / 25 / 25 defaults, win-by-2 logic
 │       ├── data/teams.ts       # TEAM_SEED (PALAGSING, SAKOL, TUMPI, KUGAY)
 │       ├── index.ts            # re-exports contracts + data + domain
 │       └── scoring.test.ts
@@ -263,10 +263,10 @@ All actions are sent via `POST /api/matches/:id/actions` (`features/match/servic
 | **TIMEOUT** (per team, shows `2`→`1`→`0`) | `START_TIMEOUT` | `status === "live"`, no active timeout, `timeoutsRemaining[team] > 0` |
 | **END TIMEOUT** | `END_TIMEOUT` | Only while `activeTimeoutTeamId` is set |
 | **SWAP SIDES** (`S`) | `SWAP_SIDES` | Always (swaps `leftTeamId` ↔ `rightTeamId`) |
-| **NEXT SET** / `START SET N` | `NEXT_SET` | `status === "set-break"` and `currentSet < 5`; creates next `SetScore` and resets timeouts |
+| **NEXT SET** / `START SET N` | `NEXT_SET` | `status === "set-break"` and `currentSet < bestOf`; creates next `SetScore` and resets timeouts |
 | **RESET** | `RESET_MATCH` | Always (re-creates initial state for same teams; not undoable) |
 | **REMATCH** | `REMATCH` | `status === "completed"` (keeps teams, re-enters `live`) |
-| **WIN MATCH — <Team>** | `WIN_MATCH` | `status` is `live` or `set-break` (operator override) |
+| **WIN MATCH — <Team>** | `WIN_MATCH` | `status` is `live` (operator override) |
 | **END MATCH** | `END_MATCH` | `status` is `live` or `set-break`; picks leader by sets won → current-set points → `teamAId` tiebreak |
 | **EXIT ×** | `END_MATCH` → `abortMatch` → `DELETE /api/matches/:id` fallback | Closes controller match and returns to `SetupView`; TV returns to **Waiting for the court** |
 
@@ -274,12 +274,12 @@ All actions are sent via `POST /api/matches/:id/actions` (`features/match/servic
 
 Implemented in `shared/src/domain/scoring.ts`:
 
-- **Best-of-5** — first to **3 sets wins**. `MAX_SETS = 5`.
-- **Points per set** — sets **1–4 to 25**, set **5 to 15**.
+- **Best-of-3 by default** — first to **2 sets wins** (configurable `bestOf: 1 | 3 | 5`).
+- **Points per set** — **25 / 25 by default** (`pointsToWin: 25`, `finalSetPoints: 25`); set `finalSetPoints: 15` for a 15-point decider.
 - **Win by 2** — a set completes only when `teamScore >= target && teamScore - otherScore >= 2`.
 - **Timeouts** — **2 per team per set** (`TIMEOUTS_PER_SET = 2`), stored in `timeoutsRemaining`; decremented on `START_TIMEOUT`, cleared on set completion, reset on `NEXT_SET`.
 - **Set-break flow** — when a set is won, `status` → `"set-break"` and `activeTimeoutTeamId` is cleared. Operator clicks **NEXT SET** to start the next set. On the TV this renders as `SET N COMPLETE`.
-- **Match completion** — set win that gives a team 3 sets sets `status` → `"set-break"` and ultimately `"completed"` via `WIN_MATCH`/`END_MATCH`/scoring.
+- **Match completion** — set win that gives a team enough sets (2 by default) sets `status` → `"completed"` via scoring or `WIN_MATCH`/`END_MATCH`.
 
 `MatchState` shape (`shared/src/contracts/types.ts`):
 

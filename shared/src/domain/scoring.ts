@@ -129,7 +129,8 @@ export function applyAction(state: MatchState, action: MatchAction): ActionResul
     }
     case 'RESET_MATCH': {
       const cfg = resolveConfig(state);
-      return { state: createInitialState(state.matchId, state.teamAId, state.teamBId, cfg), label: 'Match reset' };
+      const next = createInitialState(state.matchId, state.teamAId, state.teamBId, cfg);
+      return { state: { ...next, version: state.version + 1, lastAction: 'Match reset' }, label: 'Match reset' };
     }
     case 'REMATCH': {
       const cfg = resolveConfig(state);

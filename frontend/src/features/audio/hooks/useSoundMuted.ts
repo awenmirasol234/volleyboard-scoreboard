@@ -39,7 +39,7 @@ export function useSoundMuted(scope: SoundScope): HookReturn {
   const setMuted = useCallback((next: boolean) => {
     persistMuted(next, scope);
     setMutedState(next);
-  }, []);
+  }, [scope]);
 
   const toggleMuted = useCallback(() => {
     let next: boolean;
