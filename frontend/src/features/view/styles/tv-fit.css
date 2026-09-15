@@ -4,6 +4,8 @@
     height: 100dvh;
     min-height: 100dvh;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
   }
   .tv-header {
     height: var(--tv-header-height);
@@ -24,9 +26,11 @@
     font-size: clamp(13px, 2vh, 24px);
   }
   .tv-main {
+    flex: 1 1 auto;
     height: calc(100dvh - var(--tv-header-height));
     min-height: 0;
     overflow: hidden;
+    align-self: center;
     padding-block: clamp(8px, 1.4vh, 20px) clamp(6px, 1vh, 14px);
   }
   .tv-state-line {
@@ -36,6 +40,8 @@
   }
   .tv-score-grid {
     min-height: 0;
+    width: 100%;
+    margin-inline: auto;
     gap: clamp(14px, 3vw, 72px);
     padding-block: clamp(6px, 1.2vh, 16px) clamp(6px, 1.2vh, 20px);
   }
@@ -595,9 +601,13 @@
   .setup-page .setup-shell {
     overflow: visible;
   }
-  .tv-page { height: auto; min-height: 100dvh; overflow-y: auto; }
-  .tv-page .tv-main { height: auto; min-height: calc(100dvh - var(--tv-header-height)); overflow: visible; }
-  .tv-page .tv-score-grid { flex: 0 0 auto; margin: auto 0; }
+  .tv-page { height: 100dvh; min-height: 100dvh; overflow-y: auto; }
+  .tv-page .tv-main {
+    height: auto;
+    min-height: calc(100dvh - var(--tv-header-height));
+    overflow: visible;
+  }
+  .tv-page .tv-score-grid { flex: 1 1 auto; margin-block: 0; }
 }
 
 
