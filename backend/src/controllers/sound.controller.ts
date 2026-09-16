@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import type { ScoreboardDb } from '../db/scoreboard-db.js';
+import { sendControllerError } from '../utils/errors.js';
 
 type SoundParams = { soundId: string };
 type SoundEnabledBody = { enabled?: unknown };
@@ -14,7 +15,7 @@ export function registerSoundRoutes(app: FastifyInstance, db: ScoreboardDb) {
       const data = await file.toBuffer();
       return db.uploadSound(request.params.soundId, file.filename, file.mimetype, data);
     } catch (error) {
-      return reply.code(400).send({ error: error instanceof Error ? error.message : 'Unable to upload sound' });
+      return sendControllerError(reply, error, 'Unable to upload sound');
     }
   });
 
@@ -22,7 +23,7 @@ export function registerSoundRoutes(app: FastifyInstance, db: ScoreboardDb) {
     try {
       return db.resetSound(request.params.soundId);
     } catch (error) {
-      return reply.code(400).send({ error: error instanceof Error ? error.message : 'Unable to reset sound' });
+      return sendControllerError(reply, error, 'Unable to reset sound');
     }
   });
 
@@ -32,7 +33,7 @@ export function registerSoundRoutes(app: FastifyInstance, db: ScoreboardDb) {
       if (typeof body?.enabled !== 'boolean') return reply.code(400).send({ error: 'enabled must be a boolean' });
       return db.setSoundEnabled(request.params.soundId, body.enabled);
     } catch (error) {
-      return reply.code(400).send({ error: error instanceof Error ? error.message : 'Unable to update sound' });
+      return sendControllerError(reply, error, 'Unable to update sound');
     }
   });
 }

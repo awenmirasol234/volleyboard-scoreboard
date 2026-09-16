@@ -3,6 +3,7 @@ import type { FastifyInstance, FastifyReply } from 'fastify';
 import type { ScoreboardDb } from '../db/scoreboard-db.js';
 import { broadcast } from '../ws/broadcast.js';
 import { publicMatch } from '../utils/mappers.js';
+import { sendControllerError } from '../utils/errors.js';
 
 function actionFromBody(body: unknown): MatchAction {
   if (!body || typeof body !== 'object' || !('action' in body)) throw new Error('Request must include an action');
@@ -33,7 +34,7 @@ export function registerMatchRoutes(app: FastifyInstance, db: ScoreboardDb) {
       broadcast(match);
       return reply.code(201).send(payload);
     } catch (error) {
-      return reply.code(400).send({ error: error instanceof Error ? error.message : 'Unable to create match' });
+      return sendControllerError(reply, error, 'Unable to create match');
     }
   });
 
@@ -50,7 +51,7 @@ export function registerMatchRoutes(app: FastifyInstance, db: ScoreboardDb) {
       broadcast(updated);
       return publicMatch(updated);
     } catch (error) {
-      return reply.code(400).send({ error: error instanceof Error ? error.message : 'Unable to apply action' });
+      return sendControllerError(reply, error, 'Unable to apply action');
     }
   });
 
@@ -62,7 +63,7 @@ export function registerMatchRoutes(app: FastifyInstance, db: ScoreboardDb) {
       broadcast(updated);
       return publicMatch(updated);
     } catch (error) {
-      return reply.code(400).send({ error: error instanceof Error ? error.message : 'Unable to abort match' });
+      return sendControllerError(reply, error, 'Unable to abort match');
     }
   };
 
