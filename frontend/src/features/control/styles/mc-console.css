@@ -148,6 +148,9 @@
   color: var(--accent-strong);
   font-weight: 900;
 }
+.mc-set-current {
+  font-size: .58em;
+}
 .mc-set-total {
   color: var(--text-muted);
   font-size: .58em;
