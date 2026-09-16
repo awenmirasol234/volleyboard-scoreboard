@@ -1,0 +1,28 @@
+@media (max-width: 700px) {
+  .control-page {
+    height: auto;
+    min-height: 100vh;
+    overflow: auto;
+    overflow-x: hidden;
+    display: block;
+  }
+  .control-shell {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    display: block;
+  }
+  .control-layout {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+  .score-panel,
+  .match-rail {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+}
+
+

@@ -1,0 +1,6 @@
+.control-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(275px, .52fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}

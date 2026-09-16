@@ -1,0 +1,128 @@
+.sets-history-trigger {
+  margin-top: 2px;
+}
+.control-toolbar .sets-history-trigger {
+  width: auto;
+  min-height: 48px;
+  margin-top: 10px;
+  padding: 9px 14px;
+  gap: 10px;
+}
+.more-dialog {
+  width: min(520px, calc(100vw - 32px));
+}
+.sound-dialog {
+  width: min(760px, calc(100vw - 32px));
+}
+.sound-settings-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 18px;
+}
+.sound-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.sound-setting-copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.sound-setting-copy strong {
+  color: var(--text);
+  font-size: 12px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.sound-setting-copy span {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sound-setting-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+}
+.sound-setting-button,
+.sound-setting-toggle {
+  min-height: 34px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 7px 9px;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+.sound-setting-button:hover:not(:disabled),
+.sound-setting-toggle:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+.sound-setting-button--danger { color: var(--danger); }
+.sound-setting-upload { cursor: pointer; }
+.sound-setting-upload input { display: none; }
+.sound-setting-toggle {
+  min-width: 42px;
+  border-color: var(--line);
+}
+.sound-setting-toggle.is-enabled {
+  border-color: var(--neon);
+  color: var(--neon-bright);
+}
+.sound-settings-message {
+  margin: 12px 0 0;
+  color: var(--neon-bright);
+  font-size: 12px;
+  font-weight: 700;
+}
+.sound-settings-message.is-error { color: var(--danger); }
+.more-actions {
+  margin-top: 20px;
+}
+.config-dialog .mc-trajectory {
+  margin-top: 10px;
+}
+.mc-sets-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.mc-sets-table th,
+.mc-sets-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  text-align: center;
+}
+.mc-sets-table thead th {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.mc-sets-table tbody th {
+  font-weight: 900;
+}
+.mc-sets-row.is-won td,
+.mc-sets-row.is-won th {
+  color: var(--text);
+}
+.mc-sets-row.is-current {
+  background: rgba(30, 138, 73, .12);
+}
+.mc-sets-row.is-pending {
+  opacity: .55;
+}
+

@@ -1,0 +1,144 @@
+.control-page {
+  position: relative;
+  min-height: 100vh;
+  background:
+    linear-gradient(180deg, rgba(3, 19, 11, .95), rgba(5, 35, 21, .97) 56%, rgba(3, 18, 11, .99)),
+    var(--arena);
+  color: var(--text);
+}
+.control-page::before {
+  position: absolute;
+  inset: 64px 0 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 49.8%, rgba(224, 184, 46, .28) 50%, transparent 50.2%),
+    linear-gradient(180deg, transparent 57%, rgba(21, 128, 61, .2) 57.2%, transparent 57.5%),
+    repeating-linear-gradient(90deg, transparent 0 118px, rgba(196, 234, 195, .055) 119px, transparent 120px);
+  content: "";
+  opacity: .8;
+}
+.control-page::after {
+  position: absolute;
+  right: -10%;
+  bottom: -25%;
+  left: -10%;
+  height: 55%;
+  pointer-events: none;
+  border-top: 1px solid rgba(224, 184, 46, .28);
+  background: linear-gradient(180deg, rgba(21, 128, 61, .08), transparent 28%);
+  content: "";
+  transform: perspective(500px) rotateX(55deg);
+  transform-origin: bottom;
+}
+.control-page .app-header {
+  position: relative;
+  z-index: 1;
+  min-height: clamp(88px, 12vh, 120px);
+  padding-block: clamp(8px, 1.2vh, 14px);
+  justify-content: center;
+  gap: clamp(12px, 1.6vw, 22px);
+}
+.control-page .app-header .tv-event-brand--with-logos {
+  gap: clamp(12px, 1.6vw, 24px);
+}
+.control-page .app-header .tv-header-logo {
+  height: clamp(56px, 9vh, 84px);
+  max-width: clamp(120px, 16vw, 220px);
+}
+.control-page .app-header .tv-event-brand-copy > div {
+  font-size: clamp(26px, 3.8vh, 44px);
+}
+.control-page .control-shell {
+  position: relative;
+  z-index: 1;
+}
+.control-shell {
+  width: min(1500px, calc(100% - 40px));
+  padding: 28px 0 24px;
+}
+.control-toolbar {
+  align-items: center;
+  margin-bottom: 18px;
+  padding-bottom: 18px;
+}
+.control-toolbar h1 {
+  margin: 8px 0 0;
+  font-size: clamp(31px, 3.5vw, 50px);
+  line-height: .92;
+}
+.toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 7px;
+  margin-left: auto;
+}
+.toolbar-actions .more-trigger {
+  min-width: 112px;
+  border-color: var(--accent);
+  color: var(--accent-strong);
+  flex: 0 0 auto;
+}
+.toolbar-actions .theme-toggle {
+  flex: 0 0 auto;
+  min-height: 48px;
+}
+.utility-button {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 12px;
+  background: transparent;
+}
+.utility-button-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  display: block;
+  fill: currentColor;
+}
+.utility-button--exit {
+  border-color: var(--line-strong);
+}
+.utility-button--exit:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.utility-button--exit:focus-visible {
+  outline-color: var(--danger);
+}
+@media (max-width: 800px) {
+  .utility-button-icon {
+    width: 14px;
+    height: 14px;
+  }
+  .utility-button {
+    gap: 5px;
+  }
+}
+.control-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(250px, .43fr) minmax(0, 1fr);
+  gap: 14px;
+}
+.score-panel {
+  min-height: 540px;
+  border-top: 3px solid var(--accent);
+  box-shadow: none;
+}
+.score-panel::before, .score-panel::after { display: none; }
+.score-panel-top { gap: 14px; }
+.score-panel-top .team-logo-large {
+  width: 70px;
+  height: 70px;
+}
+.team-copy h2 { font-size: clamp(29px, 3vw, 45px); }
+.score-button {
+  min-height: 170px;
+  margin-top: 0;
+  padding: 20px;
+}
+.score-number { font-size: clamp(142px, 14vw, 220px); }
+.score-cta { margin-top: 18px; font-size: 12px; }
+.remove-button { min-height: 48px; padding-top: 10px; }

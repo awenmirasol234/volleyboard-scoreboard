@@ -1,0 +1,19 @@
+.control-shell {
+  width: min(1620px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 40px 0 30px;
+}
+.control-toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 25px;
+}
+.control-toolbar h1 { margin-bottom: 0; font-size: clamp(36px, 4vw, 60px); }
+.toolbar-actions { display: flex; gap: 9px; }
+.horn-group { display: flex; gap: 9px; align-items: center; }
+.utility-button { color: var(--text); }
+.horn-button { touch-action: none; user-select: none; -webkit-user-select: none; }
+.horn-button.is-active { border-color: var(--neon); background: var(--neon); color: #fff; }
+.utility-button kbd, .control-footer b { color: var(--accent-strong); font-size: 11px; margin-left: 5px; }

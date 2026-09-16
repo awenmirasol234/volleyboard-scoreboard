@@ -1,0 +1,255 @@
+.control-page .control-shell {
+  width: min(1680px, calc(100% - 40px));
+}
+.control-page .control-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(224px, 320px) minmax(0, 1fr);
+  gap: clamp(10px, 1.3vw, 20px);
+}
+
+
+.team-panel {
+  position: relative;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.6vh, 18px);
+  overflow: hidden;
+  padding: clamp(10px, 2vh, 24px);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--neon);
+  border-radius: 4px;
+  background:
+    linear-gradient(180deg, rgba(13, 53, 34, .5), rgba(8, 39, 26, .12) 45%),
+    var(--surface);
+  box-shadow: none;
+}
+.team-panel:focus, .team-panel:focus-visible, .team-panel:focus-within {
+  outline: none;
+  box-shadow: none;
+}
+.team-panel-head {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.4vw, 20px);
+  min-width: 0;
+}
+.team-panel-logo { flex: 0 0 auto; }
+.team-panel-head .team-logo-large {
+  width: clamp(56px, 10vh, 104px);
+  height: clamp(56px, 10vh, 104px);
+  border: 2px solid var(--line-strong);
+  background: #0b2d1c;
+}
+.team-panel-identity { min-width: 0; }
+.team-panel-name {
+  margin: clamp(2px, .5vh, 6px) 0 0;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(26px, 4.6vh, 52px);
+  font-weight: 900;
+  letter-spacing: .02em;
+  line-height: .95;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+
+.team-panel-win {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  margin-left: auto;
+  padding: clamp(4px, .7vh, 7px) clamp(7px, .7vw, 11px);
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: clamp(9px, 1.3vh, 11px);
+  font-weight: 900;
+  letter-spacing: .12em;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background .12s ease, border-color .12s ease, color .12s ease;
+}
+.team-panel-win:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: rgba(224, 184, 46, .1);
+  color: var(--accent-strong);
+}
+.team-panel-win:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+
+.team-score-face {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: clamp(6px, 1vh, 14px);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--arena-panel-2);
+}
+.team-score-number {
+  display: block;
+  color: var(--arena-text);
+  font-family: var(--font-display);
+  font-size: clamp(88px, min(21vh, 14vw), 236px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  letter-spacing: -.02em;
+  line-height: .82;
+  text-align: center;
+  text-shadow: 0 6px 0 rgba(0, 0, 0, .22);
+}
+
+
+.team-score-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(8px, 1.1vh, 14px);
+}
+.team-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, .6vw, 10px);
+  min-height: clamp(48px, 8.5vh, 78px);
+  padding: clamp(8px, 1.2vh, 16px) clamp(8px, .9vw, 16px);
+  border: 2px solid var(--line-strong);
+  border-radius: 3px;
+  background: var(--surface-soft);
+  color: var(--text);
+  font-size: clamp(11px, 1.8vh, 16px);
+  font-weight: 900;
+  letter-spacing: .06em;
+  line-height: 1.05;
+  text-align: center;
+  transition: background .12s ease, border-color .12s ease, color .12s ease;
+}
+.team-action-icon {
+  font-size: 1.35em;
+  font-weight: 700;
+  line-height: .6;
+}
+.team-action--plus {
+  border-color: var(--neon);
+  background: var(--neon);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(21, 128, 61, .22);
+}
+.team-action--plus:hover:not(:disabled) {
+  border-color: var(--neon-bright);
+  background: var(--neon-bright);
+}
+.team-action--minus {
+  color: var(--text-muted);
+}
+.team-action--minus:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--surface-raised);
+  color: var(--accent-strong);
+}
+.team-action--more {
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--text-muted);
+}
+.team-action--more:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--surface-raised);
+  color: var(--accent-strong);
+}
+.team-actions-dialog {
+  width: min(460px, calc(100vw - 32px));
+}
+.team-actions-menu,
+.more-actions {
+  display: grid;
+  gap: 10px;
+}
+.team-actions-menu__button,
+.more-action {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--surface-soft);
+  color: var(--text);
+  padding: 12px 14px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .1em;
+}
+.team-actions-menu__button:hover:not(:disabled),
+.more-action:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--surface-raised);
+  color: var(--accent-strong);
+}
+.team-actions-menu__button--warning,
+.more-action--danger {
+  border-color: rgba(255, 140, 114, .55);
+  color: var(--danger);
+}
+.team-actions-menu__button--warning:hover:not(:disabled),
+.more-action--danger:hover:not(:disabled) {
+  border-color: var(--danger);
+  background: rgba(255, 140, 114, .1);
+  color: var(--danger);
+}
+
+
+.team-timeout {
+  display: grid;
+  gap: clamp(8px, 1.1vh, 12px);
+  margin-top: clamp(2px, .4vh, 6px);
+  padding-top: clamp(10px, 1.8vh, 20px);
+  border-top: 1px solid var(--line);
+}
+.team-timeout-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.team-timeout-label {
+  color: var(--neon-bright);
+  font-size: clamp(11px, 1.6vh, 14px);
+  font-weight: 900;
+  letter-spacing: .14em;
+}
+.team-timeout-count {
+  color: var(--accent-strong);
+  font-family: var(--font-display);
+  font-size: clamp(11px, 1.6vh, 14px);
+  font-weight: 900;
+  letter-spacing: .14em;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.team-timeout-button {
+  width: 100%;
+  min-height: clamp(40px, 6.5vh, 60px);
+  padding: 10px 14px;
+  border: 2px solid var(--line-strong);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text);
+  font-size: clamp(11px, 1.7vh, 15px);
+  font-weight: 900;
+  letter-spacing: .1em;
+  transition: background .12s ease, border-color .12s ease, color .12s ease;
+}
+.team-timeout-button:hover:not(:disabled) {
+  border-color: var(--neon);
+  background: rgba(21, 128, 61, .12);
+  color: var(--neon-bright);
+}
+
+

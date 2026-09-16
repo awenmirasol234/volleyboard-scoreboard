@@ -43,6 +43,6 @@ export function getSetTrajectory(state: MatchState, config: MatchConfig, leftId:
 export function useSetTrajectory(state: MatchState, config: MatchConfig, leftId: string, rightId: string) {
   const setTrajectory = getSetTrajectory(state, config, leftId, rightId);
   const currentEntry = setTrajectory.find((item) => item.setNumber === state.currentSet) ?? setTrajectory[0];
-  const completedHistory = setTrajectory.filter((item) => item.completed && item.setNumber !== currentEntry.setNumber);
+  const completedHistory = setTrajectory.filter((item) => item.completed);
   return { setTrajectory, currentEntry, completedHistory };
 }
