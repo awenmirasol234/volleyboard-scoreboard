@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getMuted, getStorageKey, setActiveSoundScope, setMuted as persistMuted, type SoundScope } from '../sound/storage';
+import { getMuted, getStorageKey, setActiveSoundScope, setMuted as persistMuted, type SoundScope } from '../services/storage';
 
 type HookTuple = [boolean, (next: boolean) => void, () => boolean];
 type HookReturn = HookTuple & { muted: boolean; setMuted: (next: boolean) => void; toggleMuted: () => boolean };

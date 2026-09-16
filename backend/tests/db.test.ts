@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createScoreboardDb } from './db/composition.js';
+import { createScoreboardDb } from '../src/db/composition.js';
 import { beginMatch } from '@volley/shared';
 
 test('seeds teams and persists a match', () => {

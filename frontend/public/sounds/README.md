@@ -4,7 +4,7 @@ Default sound assets for the volleyball scoreboard. Place built-in files here us
 
 ## Expected files (10 total)
 
-The frontend maps each `SoundId` to `/sounds/<filename>` through `frontend/src/services/sound/types.ts`. No build-time audio import is required.
+The frontend maps each `SoundId` to `/sounds/<filename>` through `frontend/src/features/audio/services/types.ts`. No build-time audio import is required.
 
 ### P0 — Core game feedback (must-have)
 | File | Event | Trigger |
@@ -42,9 +42,9 @@ The frontend maps each `SoundId` to `/sounds/<filename>` through `frontend/src/s
 ## Usage example
 
 ```ts
-import { play, playPoint, isMuted, toggleMuted } from '@/services/sound';
+import { play, playPoint, isMuted, toggleMuted } from '/src/features/audio';
 import { useMatchSounds } from '@/features/match/hooks/useMatchSounds';
-import { resolveSound } from '@/services/sound/resolver';
+import { resolveSound } from '/src/features/audio/services/resolver';
 
 // Low-level: play any effect (no-ops if file 404, debounced, respects mute)
 play('point');           // -> /sounds/point.mp3
@@ -61,7 +61,7 @@ Manual verification:
 
 ```js
 // In browser console with missing files — must not throw:
-import { play } from '/src/services/sound.ts';
+import { play } from '/src/features/audio/services/engine.ts';
 play('point'); // console.warn at most, no exception
 localStorage.getItem('volley:sound-muted:controller'); // 'true' | 'false' | null
 localStorage.getItem('volley:sound-muted:tv');         // 'true' | 'false' | null

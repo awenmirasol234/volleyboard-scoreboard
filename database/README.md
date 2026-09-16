@@ -2,7 +2,7 @@
 
 This directory holds the runtime SQLite database and server-managed custom sound files.
 
-- **File:** `scoreboard.db` (plus `-shm`/`-wal` journal files) is created at runtime by `backend/src/db.ts` via `mkdirSync(..., { recursive: true })`.
+- **File:** `scoreboard.db` (plus `-shm`/`-wal` journal files) is created at runtime by `backend/src/db/connection.ts` via `mkdirSync(..., { recursive: true })`.
 - **Git ignored:** `**/database/*.db`, `**/database/*.db-shm`, `**/database/*.db-wal` are ignored per `.gitignore`. Do not commit database files.
 - **Tracked:** `.gitkeep` keeps the directory in git; `README.md` documents usage.
 - **Docker:** `docker-compose.yml` mounts `./database:/app/database` so the DB persists across container restarts. No change to compose volume is required.

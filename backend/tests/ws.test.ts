@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createInitialState } from '@volley/shared';
 import type { MatchRecord } from '@volley/shared';
-import { addViewer, broadcast, sendToViewer, viewers } from './ws/broadcast.js';
+import { addViewer, broadcast, sendToViewer, viewers } from '../src/ws/broadcast.js';
 
 class FakeSocket {
   readyState = 1;

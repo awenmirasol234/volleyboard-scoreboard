@@ -27,7 +27,7 @@ A production-grade volleyball scoring system for local gyms, school tournaments,
 | **Frontend** | **React 19**, **Vite 6**, **Tailwind CSS 3**, **TypeScript 5.7** | SPA with `frontend/src/app/App` router (`/control` → `LiveControl`, `/view` → `ViewDisplay`, else `SetupView`). Built to `frontend/dist` and served from the single origin on port 3000. |
 | **Backend** | **Fastify 5.2.1**, **@fastify/websocket 11.0.2**, **@fastify/static 8.0.3**, **TypeScript 5.7**, **tsx 4.19** | `ScoreboardDb` + `buildApp()` in `app.ts`; `server.ts` starts Fastify and logs LAN URL. |
 | **Shared** | **`@volley/shared` 1.0.0** | Contracts (`contracts/types.ts`) + domain scoring (`domain/scoring.ts` → re-exported via `scoring.ts`) + team seed (`data/teams.ts`). Consumed by both frontend and backend as a workspace. |
-| **Persistence** | **SQLite via `node:sqlite` (`DatabaseSync`)** | Accessed through `backend/src/db.ts` → `ScoreboardDb`; WAL mode; seeded `teams` table; `matches` + `match_events` tables. File at `database/scoreboard.db`. |
+| **Persistence** | **SQLite via `node:sqlite` (`DatabaseSync`)** | Accessed through `backend/src/db/scoreboard-db.ts` → `ScoreboardDb`; WAL mode; seeded `teams` table; `matches` + `match_events` tables. File at `database/scoreboard.db`. |
 | **Infra** | **Docker `node:24-bookworm`**, **docker-compose** | Multi-workspace `npm ci` → `npm run build` → `npm start`; volume-persisted DB. |
 | **Tooling** | `vitest 2.1.8` (shared), `tsx --test` (backend) | Root `npm run dev` builds `shared` + `frontend`, then serves everything from the backend on port 3000. |
 
@@ -47,20 +47,21 @@ volleyball_scoreboard/
 │
 ├── shared/
 │   ├── package.json
-│   └── src/
+│   ├── src/
 │       ├── contracts/types.ts  # MatchStatus, Team, SetScore, MatchState, MatchAction, MatchRecord, ActionResult
  │       ├── domain/scoring.ts   # createInitialState, applyAction, bestOf 3 / 25 / 25 defaults, win-by-2 logic
 │       ├── data/teams.ts       # TEAM_SEED (PALAGSING, SAKOL, TUMPI, KUGAY)
 │       ├── index.ts            # re-exports contracts + data + domain
+│   └── tests/
 │       └── scoring.test.ts
 │
 ├── backend/
 │   ├── package.json            # Fastify 5, @fastify/websocket, @fastify/static, tsx
-│   └── src/
+│   ├── src/
 │       ├── app.ts              # buildApp() — registers websocket, routes, static
 │       ├── server.ts           # listen({ port, host }), logs Controller + LAN address via networkAddress()
 │       ├── config/env.ts      # PORT, HOST, DATABASE_PATH, repoRoot, frontendRoot, logosRoot
-│       ├── db.ts               # ScoreboardDb façade over repositories + service
+│       ├── db/scoreboard-db.ts  # ScoreboardDb façade over repositories + service
 │       ├── db/connection.ts    # createDatabase() — WAL, schema, seed
 │       ├── repositories/match.repository.ts
 │       ├── repositories/team.repository.ts
@@ -76,6 +77,9 @@ volleyball_scoreboard/
 │       ├── ws/broadcast.ts     # viewers set + broadcast()
 │       ├── utils/network.ts    # networkAddress() — first non-internal IPv4
 │       └── utils/mappers.ts
+│   └── tests/
+│       ├── db.test.ts
+│       └── ws.test.ts
 │
 └── frontend/
     ├── package.json            # React 19, Vite 6, Tailwind 3
@@ -94,10 +98,12 @@ volleyball_scoreboard/
         │   ├── services/match.api.ts
         │   ├── hooks/useLiveMatch.ts / useMatchAnimation.ts / useMatchSounds.ts
         │   └── index.ts
-        ├── services/api.client.ts
-        ├── components/brand/                            # EventBrand, Header, StatusPill, TeamLogo
-        └── services/                                    # API transport and sound engine infrastructure
-            └── sound/                                   # audio config, playback, and mute scopes
+        ├── features/audio/                              # audio hooks and sound services
+        │   ├── hooks/
+        │   └── services/
+        ├── features/theme/                              # theme components, hooks, and storage service
+        ├── components/brand/                             # EventBrand, Header, StatusPill, TeamLogo
+        └── services/api.client.ts                         # shared API transport
 ```
 
 ---
@@ -328,7 +334,7 @@ Laptop (Operator)                         TV / Projector / Phone (Audience)
 
 - **Controller** (`frontend/src/features/control/pages/LiveControl.tsx`) is stateful: creates matches, sends every `MatchAction`, shows `connected`/`error`, and generates the TV URL (`window.location.origin + '/view'`).
 - **TV** (`frontend/src/features/view/pages/ViewDisplay.tsx`) is stateless/read-only: connects with `useLiveMatch(null, onMatch, onStatus)` and falls back to `useActiveMatchPolling` + `fetchTeams`. No mutation UI; optional fullscreen.
-- **Responsive CSS** (`frontend/src/styles/views/`) owns layout reflow for controller, setup, match console, dialogs, and TV screens. The final tablet rules are loaded with the match-console stylesheet so theme styles do not restore clipped desktop layouts.
+- **Responsive CSS** is organized by owner: global rules live in `frontend/src/styles/`, while setup, controller, and TV rules live in their feature `styles/` folders. The final tablet rules are loaded with the match-console stylesheet so theme styles do not restore clipped desktop layouts.
 - **Sound scopes** — controller and TV mute preferences are stored independently in local storage; sound-effect configuration and uploaded files remain shared on the server.
 - **Single origin** — `backend/src/plugins/static.ts` serves `frontend/dist` at `/` and `logos` at `/logos/`, with an SPA fallback that preserves `/api` and `/ws`. Dev builds the frontend first, then serves the same single origin on port 3000.
 
@@ -473,7 +479,7 @@ CREATE TABLE sound_effects(id TEXT PRIMARY KEY, filename TEXT, original_name TEX
 ```
 
 - **Seed** — `TEAM_SEED` from `@volley/shared` (`data/teams.ts`) inserted with `INSERT OR IGNORE`.
-- **Access** — `ScoreboardDb` façade (`backend/src/db.ts`) over `TeamRepository`, `MatchRepository`, `MatchService`; `saveAction` stores `state_json` + `undo_json`, `undo` restores `undo_json`.
+- **Access** — `ScoreboardDb` façade (`backend/src/db/scoreboard-db.ts`) over `TeamRepository`, `MatchRepository`, `MatchService`; `saveAction` stores `state_json` + `undo_json`, `undo` restores `undo_json`.
 - **Persistence notes** — no external DB; the SQLite file is the source of truth for teams, matches, and sound metadata. Uploaded audio files live beside it in `database/sounds/`, so back up both `database/scoreboard.db` and `database/sounds/` to preserve custom sounds. Deleting the DB resets match history and sound mappings; leftover sound files are not automatically restored.
 
 ---
@@ -487,7 +493,7 @@ CREATE TABLE sound_effects(id TEXT PRIMARY KEY, filename TEXT, original_name TEX
 | `npm run dev` | root | `shared build` + `frontend build`, then `backend dev` (`tsx watch`) serving everything on port 3000 |
 | `npm run build` | root | `shared build` → `backend build` (`tsc`) → `frontend build` (`tsc -b && vite build`) |
 | `npm start` | root | `npm run start --workspace backend` → `node dist/server.js` (serves `frontend/dist`) |
-| `npm test` | root | `shared test` (`vitest run`) + `backend test` (`tsx --test src/db.test.ts`) |
+| `npm test` | root | `shared test` (`vitest run tests`) + `backend test` (`tsx --test tests/db.test.ts tests/ws.test.ts`) |
 | `npm run dev` | backend | `tsx watch src/server.ts` |
 | `npm run build` | backend | `tsc -p tsconfig.json` |
 | `npm run dev` | frontend | `vite build --watch` (rebuilds `frontend/dist`, served by the backend on port 3000; starts no HTTP server) |
@@ -503,14 +509,14 @@ npm run test --workspace shared
 npm run test --workspace backend
 ```
 
-- **Shared** — `vitest run` against `shared/src/scoring.test.ts` (pure scoring logic).
-- **Backend** — `tsx --test src/db.test.ts` (SQLite + `ScoreboardDb` integration).
+- **Shared** — `vitest run tests` against `shared/tests/scoring.test.ts` (pure scoring logic).
+- **Backend** — `tsx --test tests/db.test.ts tests/ws.test.ts` (SQLite, `ScoreboardDb`, and WebSocket integration).
 
 ### Conventions
 
 - Workspace imports use `@volley/shared` (mapped via `package.json` workspaces).
 - ESM throughout (`"type": "module"`); backend imports use `.js` extensions after `tsc`.
-- Frontend path aliases: `features/*`, `hooks/*`, `services/*`, `app/*` under `frontend/src`.
+- Frontend code follows feature-local folders (`components`, `hooks`, `pages`, `services`, and `styles`); shared transport remains under `frontend/src/services`.
 
 ---
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { applyAction, beginMatch, createInitialState } from './domain/scoring.js';
-import { DEFAULT_MATCH_CONFIG, normalizeMatchConfig } from './contracts/types.js';
+import { applyAction, beginMatch, createInitialState } from '../src/domain/scoring.js';
+import { DEFAULT_MATCH_CONFIG, normalizeMatchConfig } from '../src/contracts/types.js';
 
 const live = () => beginMatch(createInitialState('test', 'a', 'b'));
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { SFX_MUTED_EVENT, SFX_MUTED_KEY, getSfxMuted, setSfxMuted as persistSfxMuted } from '../sound/storage';
+import { SFX_MUTED_EVENT, SFX_MUTED_KEY, getSfxMuted, setSfxMuted as persistSfxMuted } from '../services/storage';
 
 type HookTuple = [boolean, (next: boolean) => void, () => boolean];
 type HookReturn = HookTuple & { muted: boolean; setMuted: (next: boolean) => void; toggleMuted: () => boolean };

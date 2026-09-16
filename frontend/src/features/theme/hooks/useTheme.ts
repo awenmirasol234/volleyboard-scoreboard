@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { THEME_CHANGE_EVENT, THEME_STORAGE_KEY, getTheme, setTheme as persistTheme, toggleTheme as persistToggle, type Theme } from '../storage';
+import { THEME_CHANGE_EVENT, THEME_STORAGE_KEY, getTheme, setTheme as persistTheme, toggleTheme as persistToggle, type Theme } from '../services/storage';
 
 export function useTheme() {
   const [theme, setThemeState] = useState<Theme>(() => getTheme());

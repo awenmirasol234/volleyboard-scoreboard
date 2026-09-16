@@ -1,7 +1,7 @@
 @import './tokens.css';
 @import './base.css';
 @import './light-theme.css';
-@import '../features/setup/setup.css';
+@import '../features/setup/styles/setup.css';
 @import '../features/control/styles/control-shell.css';
 @import '../features/control/styles/control-layout.css';
 @import '../features/control/styles/control-score-panel.css';
