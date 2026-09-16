@@ -325,4 +325,11 @@
   }
 }
 
+@media (min-width: 1920px) {
+  .tv-set-label {
+    width: min(100%, 720px);
+    font-size: clamp(54px, 6vh, 88px);
+  }
+}
+
 

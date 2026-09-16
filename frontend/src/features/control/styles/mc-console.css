@@ -54,6 +54,9 @@
   font-weight: 900;
   line-height: 1;
 }
+.match-console > .mc-live-pill {
+  align-self: center;
+}
 .mc-live-pill {
   flex: 0 0 auto;
   padding: 4px 8px;

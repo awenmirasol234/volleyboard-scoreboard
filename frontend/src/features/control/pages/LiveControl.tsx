@@ -145,6 +145,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
           <ScorePanel team={left} score={scoreFor(left.id)} onPoint={() => void send({ type: 'POINT', teamId: left.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: left.id })} disabled={locked} timeoutRemaining={state.timeoutsRemaining[left.id] ?? 0} timeoutsPerSet={config.timeoutsPerSet} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: left.id })} timeoutDisabled={locked || Boolean(state.activeTimeoutTeamId)} onWin={() => void send({ type: 'WIN_MATCH', teamId: left.id }, `Declare ${left.name} as match winner?`)} showWin={winnable} animation={animation} />
 
           <section className="match-console" aria-label="Match controls">
+            <span className={'mc-live-pill ' + consoleStatusClass}>{consoleStatus}</span>
             <div className="mc-set" aria-label={`Current set ${state.currentSet} of ${config.bestOf}`}>
               <div className="mc-set-line">
                 <span className="mc-set-label">SET</span>
@@ -152,7 +153,6 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
                   <span className="mc-set-current">{state.currentSet}</span>
                   <span className="mc-set-total">/ {config.bestOf}</span>
                 </span>
-                <span className={'mc-live-pill ' + consoleStatusClass}>{consoleStatus}</span>
               </div>
               <div className="mc-series-score" aria-label={`Sets won ${leftSetsWon} to ${rightSetsWon}`}>
                 <span className="mc-series-label">SETS</span>
