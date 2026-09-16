@@ -3,7 +3,6 @@ import { DEFAULT_MATCH_CONFIG } from '@volley/shared';
 import type { MatchAction, MatchRecord, Team } from '@volley/shared';
 import { sendAction, useLiveMatch, useMatchAnimation, useMatchSounds } from '../../match';
 import { unlockSounds } from '../../audio';
-import { useSoundMuted } from '../../audio';
 import { Header } from '../../../components/brand';
 import { AppIcon } from '../../../components/ui/AppIcon';
 import { ThemeToggle } from '../../theme';
@@ -19,7 +18,6 @@ import { useFullscreen } from '../../view/hooks/useFullscreen';
 export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: MatchRecord; teams: Team[]; onMatch: (match: MatchRecord) => void; onNewMatch?: () => void }) {
   const [connected, setConnected] = useState(true);
   const [error, setError] = useState('');
-  const [muted, , toggleMuted] = useSoundMuted('controller');
   useMatchSounds(match);
   const state = match.state;
   const team = (id: string) => teams.find((item) => item.id === id)!;
@@ -221,9 +219,6 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
             <p className="config-dialog__hint">Less-used match controls</p>
             <div className="more-actions">
               <button type="button" className="more-action" onClick={openSoundSettings}><AppIcon name="tune" size={18} /><span>SOUND SETTINGS</span></button>
-              <button type="button" className="more-action" aria-pressed={muted} onClick={() => { unlockSounds(); toggleMuted(); }}>
-                <AppIcon name={muted ? 'volume_off' : 'volume_up'} size={18} /><span>{muted ? 'SOUND: OFF' : 'SOUND: ON'}</span>
-              </button>
               <button type="button" className="more-action" onClick={() => { closeMore(); void send({ type: 'SWAP_SIDES' }); }}><AppIcon name="swap_horiz" size={18} /><span>SWAP SIDES</span></button>
               <button type="button" className="more-action" onClick={() => { closeMore(); void send({ type: 'UNDO' }); }}><AppIcon name="undo" size={18} /><span>UNDO</span></button>
               <button type="button" className="more-action" onClick={() => { closeMore(); void send({ type: 'RESET_MATCH' }, 'Reset the match scores to 0? This cannot be undone.'); }}><AppIcon name="restart_alt" size={18} /><span>RESET MATCH</span></button>
