@@ -222,6 +222,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
               </div>
               <button type="button" className="config-dialog__close" aria-label="Close more controls" onClick={closeMore}>×</button>
             </div>
+            <p className="config-dialog__hint">Less-used match controls</p>
             <div className="more-actions">
               <button type="button" className="more-action" onClick={openSoundSettings}><AppIcon name="tune" size={18} /><span>SOUND SETTINGS</span></button>
               <button type="button" className="more-action" onClick={() => { closeMore(); void send({ type: 'SWAP_SIDES' }); }}><AppIcon name="swap_horiz" size={18} /><span>SWAP SIDES</span></button>
