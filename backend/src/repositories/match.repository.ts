@@ -67,6 +67,11 @@ export class MatchRepository {
     return row ? this.mapRow(row) : undefined;
   }
 
+  getLatestMatch(): MatchRecord | undefined {
+    const row = this.db.prepare("SELECT * FROM matches ORDER BY created_at DESC LIMIT 1").get() as MatchRow | undefined;
+    return row ? this.mapRow(row) : undefined;
+  }
+
   insertMatch(id: string, teamAId: string, teamBId: string, stateJson: string, undoJson: string, createdAt: string): void {
     this.db.prepare('INSERT INTO matches (id, team_a_id, team_b_id, state_json, undo_json, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(id, teamAId, teamBId, stateJson, undoJson, createdAt);
   }
