@@ -12,6 +12,7 @@
 }
 .control-toolbar h1 { margin-bottom: 0; font-size: clamp(36px, 4vw, 60px); }
 .toolbar-actions { display: flex; gap: 9px; }
+.horn-group { display: flex; gap: 9px; align-items: center; }
 .utility-button { color: var(--text); }
 .horn-button { touch-action: none; user-select: none; -webkit-user-select: none; }
 .horn-button.is-active { border-color: var(--neon); background: var(--neon); color: #fff; }

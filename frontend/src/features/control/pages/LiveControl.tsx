@@ -8,6 +8,7 @@ import { Header } from '../../../components/brand';
 import { AppIcon } from '../../../components/ui/AppIcon';
 import { ThemeToggle } from '../../theme';
 import { ScorePanel } from '../components/ScorePanel';
+import { SfxToggle } from '../components/SfxToggle';
 import { SoundSettingsDialog } from '../components/SoundSettingsDialog';
 import { useControlKeyboard } from '../hooks/useControlKeyboard';
 import { useFullscreen } from '../../view/hooks/useFullscreen';
@@ -249,7 +250,10 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
       <Header mode="control" match={match} connected={connected} animation={animation} />
       <main className="control-shell">
         <div className="control-toolbar">
-          <HornButton />
+          <div className="horn-group">
+            <HornButton />
+            <SfxToggle />
+          </div>
           <div className="toolbar-actions">
             <ThemeToggle />
             <button

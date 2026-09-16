@@ -1,6 +1,6 @@
 import { SOUND_FILES } from './types';
 import type { SoundEffectConfig, SoundId } from './types';
-import { getMuted, getVolume, _registerAudioMap } from './storage';
+import { getMuted, getSfxMuted, getVolume, _registerAudioMap } from './storage';
 import { configureHorn } from './horn';
 import { isUnlocked } from './unlock';
 
@@ -23,7 +23,7 @@ export function ensureAudio(id: SoundId): HTMLAudioElement | null {
     audio = new Audio(configuredFiles[id]);
     audio.preload = 'auto';
     audio.volume = getVolume();
-    audio.muted = getMuted();
+    audio.muted = getMuted() || getSfxMuted();
     audio.addEventListener('error', () => {
       console.warn(`[sound] missing or failed to load: ${configuredFiles[id]}`);
     });
@@ -77,7 +77,7 @@ if (typeof window !== 'undefined') {
 }
 
 export function play(id: SoundId): void {
-  if (getMuted() || !enabledSounds[id]) return;
+  if (getMuted() || getSfxMuted() || !enabledSounds[id]) return;
   const now = Date.now();
   const last = lastPlayed.get(id) ?? 0;
   if (now - last < DEBOUNCE_MS) return;
@@ -86,7 +86,7 @@ export function play(id: SoundId): void {
   if (!audio) return;
   try {
     audio.volume = getVolume();
-    audio.muted = getMuted();
+    audio.muted = getMuted() || getSfxMuted();
     try {
       audio.currentTime = 0;
     } catch {}

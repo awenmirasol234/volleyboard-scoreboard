@@ -3,9 +3,12 @@ export const LEGACY_STORAGE_KEY = 'volley:sound-muted';
 export const STORAGE_KEY = 'volley:sound-muted:controller';
 export const TV_STORAGE_KEY = 'volley:sound-muted:tv';
 export const VOLUME_KEY = 'volley:sound-volume';
+export const SFX_MUTED_KEY = 'volley:sfx-muted';
+export const SFX_MUTED_EVENT = 'volley:sfx-muted-change';
 
 let activeScope: SoundScope = 'controller';
 const mutedByScope: Record<SoundScope, boolean> = { controller: false, tv: true };
+let sfxMuted = false;
 let volume = 0.9;
 let audioMapRef: Map<string, HTMLAudioElement> | null = null;
 
@@ -45,6 +48,8 @@ export function safeReadStorage(scope: SoundScope = activeScope): void {
       const n = parseFloat(v);
       if (!Number.isNaN(n) && n >= 0 && n <= 1) volume = n;
     }
+    const s = localStorage.getItem(SFX_MUTED_KEY);
+    if (s !== null) sfxMuted = s === 'true';
   } catch {}
 }
 
@@ -53,7 +58,14 @@ safeReadStorage('controller');
 function syncAudioMute(scope: SoundScope): void {
   if (scope !== activeScope || !audioMapRef) return;
   audioMapRef.forEach((a) => {
-    a.muted = mutedByScope[scope];
+    a.muted = mutedByScope[scope] || sfxMuted;
+  });
+}
+
+function syncAudioSfx(): void {
+  if (!audioMapRef) return;
+  audioMapRef.forEach((a) => {
+    a.muted = mutedByScope[activeScope] || sfxMuted;
   });
 }
 
@@ -101,4 +113,33 @@ export function setVolume(next: number): void {
       a.volume = clamped;
     });
   }
+}
+
+export function dispatchSfxMuteChange(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.dispatchEvent(new CustomEvent(SFX_MUTED_EVENT, { detail: { muted: sfxMuted } }));
+  } catch {}
+}
+
+export function isSfxMuted(): boolean {
+  return sfxMuted;
+}
+
+export function getSfxMuted(): boolean {
+  return sfxMuted;
+}
+
+export function setSfxMuted(next: boolean): void {
+  sfxMuted = next;
+  try {
+    localStorage.setItem(SFX_MUTED_KEY, String(next));
+  } catch {}
+  syncAudioSfx();
+  dispatchSfxMuteChange();
+}
+
+export function toggleSfxMuted(): boolean {
+  setSfxMuted(!sfxMuted);
+  return sfxMuted;
 }

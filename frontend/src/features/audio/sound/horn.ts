@@ -1,4 +1,4 @@
-import { getMuted, getVolume } from './storage';
+import { SFX_MUTED_EVENT, getMuted, getSfxMuted, getVolume } from './storage';
 import type { SoundEffectConfig } from './types';
 
 export const HORN_DEFAULT_SRC = '/sounds/buzzer_sound.mp3';
@@ -85,7 +85,7 @@ function ensureHornAudio(): HTMLAudioElement | null {
     element.preload = 'auto';
     element.loop = true;
     element.volume = Math.max(0, Math.min(1, getVolume()));
-    element.muted = getMuted();
+    element.muted = getMuted() || getSfxMuted();
     element.addEventListener('error', () => {
       hornLoadFailed = true;
       if (hornPlaying && !fallback) startFallbackTone();
@@ -108,14 +108,14 @@ export function isHornPlaying(): boolean {
 export function startHorn(): void {
   if (typeof window === 'undefined') return;
   if (hornPlaying) return;
-  if (getMuted()) return;
+  if (getMuted() || getSfxMuted()) return;
   if (!hornLoadFailed) {
     const element = ensureHornAudio();
     if (element) {
       try {
         hornPlaying = true;
         element.volume = Math.max(0, Math.min(1, getVolume()));
-        element.muted = getMuted();
+        element.muted = getMuted() || getSfxMuted();
         try {
           element.currentTime = 0;
         } catch {}
@@ -160,6 +160,10 @@ export function stopHorn(): void {
 
 if (typeof window !== 'undefined') {
   window.addEventListener('volley:sound-muted-change', (event) => {
+    const detail = (event as CustomEvent).detail as { muted?: boolean } | undefined;
+    if (detail?.muted) stopHorn();
+  });
+  window.addEventListener(SFX_MUTED_EVENT, (event) => {
     const detail = (event as CustomEvent).detail as { muted?: boolean } | undefined;
     if (detail?.muted) stopHorn();
   });
