@@ -20,6 +20,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
   const [error, setError] = useState('');
   useMatchSounds(match);
   const state = match.state;
+  const timeoutActive = Boolean(state.activeTimeoutTeamId);
   const team = (id: string) => teams.find((item) => item.id === id)!;
   const left = team(state.leftTeamId);
   const right = team(state.rightTeamId);
@@ -33,6 +34,11 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
       setError(e instanceof Error ? e.message : 'Action failed');
     }
   }, [match.id, onMatch]);
+
+  const guardPoint = useCallback((action: MatchAction) => {
+    if (action.type === 'POINT' && timeoutActive) return;
+    void send(action);
+  }, [send, timeoutActive]);
 
   const handleEndMatch = useCallback(async () => {
     unlockSounds();
@@ -55,7 +61,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
     onMatch(next);
   }, onStatus);
   const animation = useMatchAnimation(match, connected);
-  useControlKeyboard(left.id, right.id, send);
+  useControlKeyboard(left.id, right.id, guardPoint);
 
   const [moreOpen, setMoreOpen] = useState(false);
   const { isFullscreen, toggleFullscreen } = useFullscreen();
@@ -142,7 +148,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
         </div>
 
         <div className="control-layout">
-          <ScorePanel team={left} score={scoreFor(left.id)} onPoint={() => void send({ type: 'POINT', teamId: left.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: left.id })} disabled={locked} timeoutRemaining={state.timeoutsRemaining[left.id] ?? 0} timeoutsPerSet={config.timeoutsPerSet} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: left.id })} timeoutDisabled={locked || Boolean(state.activeTimeoutTeamId)} onWin={() => void send({ type: 'WIN_MATCH', teamId: left.id }, `Declare ${left.name} as match winner?`)} showWin={winnable} animation={animation} />
+          <ScorePanel team={left} score={scoreFor(left.id)} onPoint={() => guardPoint({ type: 'POINT', teamId: left.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: left.id })} disabled={locked} pointDisabled={timeoutActive} timeoutRemaining={state.timeoutsRemaining[left.id] ?? 0} timeoutsPerSet={config.timeoutsPerSet} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: left.id })} timeoutDisabled={locked || timeoutActive} onWin={() => void send({ type: 'WIN_MATCH', teamId: left.id }, `Declare ${left.name} as match winner?`)} showWin={winnable} animation={animation} />
 
           <section className="match-console" aria-label="Match controls">
             <span className={'mc-live-pill ' + consoleStatusClass}>{consoleStatus}</span>
@@ -194,7 +200,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
 
           </section>
 
-          <ScorePanel team={right} score={scoreFor(right.id)} onPoint={() => void send({ type: 'POINT', teamId: right.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: right.id })} disabled={locked} timeoutRemaining={state.timeoutsRemaining[right.id] ?? 0} timeoutsPerSet={config.timeoutsPerSet} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: right.id })} timeoutDisabled={locked || Boolean(state.activeTimeoutTeamId)} onWin={() => void send({ type: 'WIN_MATCH', teamId: right.id }, `Declare ${right.name} as match winner?`)} showWin={winnable} animation={animation} />
+          <ScorePanel team={right} score={scoreFor(right.id)} onPoint={() => guardPoint({ type: 'POINT', teamId: right.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: right.id })} disabled={locked} pointDisabled={timeoutActive} timeoutRemaining={state.timeoutsRemaining[right.id] ?? 0} timeoutsPerSet={config.timeoutsPerSet} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: right.id })} timeoutDisabled={locked || timeoutActive} onWin={() => void send({ type: 'WIN_MATCH', teamId: right.id }, `Declare ${right.name} as match winner?`)} showWin={winnable} animation={animation} />
         </div>
 
         <dialog

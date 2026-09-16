@@ -18,6 +18,7 @@ export function ScorePanel({
   onWin,
   showWin = false,
   winDisabled = false,
+  pointDisabled = false,
   animation,
 }: {
   team: Team;
@@ -32,6 +33,7 @@ export function ScorePanel({
   onWin?: () => void;
   showWin?: boolean;
   winDisabled?: boolean;
+  pointDisabled?: boolean;
   animation?: MatchAnimationEvent | null;
 }) {
   const [teamActionsOpen, setTeamActionsOpen] = useState(false);
@@ -95,7 +97,7 @@ export function ScorePanel({
         <button
           className="team-action team-action--plus"
           onClick={onPoint}
-          disabled={disabled}
+          disabled={disabled || pointDisabled}
           type="button"
           aria-label={'Add point for ' + team.name}
         >
