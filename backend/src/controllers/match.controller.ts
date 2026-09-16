@@ -1,5 +1,5 @@
 import { applyAction, type MatchAction, type MatchConfig, type MatchRecord } from '@volley/shared';
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyReply } from 'fastify';
 import type { ScoreboardDb } from '../db/scoreboard-db.js';
 import { broadcast } from '../ws/broadcast.js';
 import { publicMatch } from '../utils/mappers.js';
@@ -54,8 +54,7 @@ export function registerMatchRoutes(app: FastifyInstance, db: ScoreboardDb) {
     }
   });
 
-  app.delete<{ Params: MatchParams }>('/api/matches/:id', async (request, reply) => {
-    const id = request.params.id;
+  const handleAbort = async (id: string, reply: FastifyReply) => {
     const current = db.getMatch(id);
     if (!current) return reply.code(404).send({ error: 'Match not found' });
     try {
@@ -65,18 +64,13 @@ export function registerMatchRoutes(app: FastifyInstance, db: ScoreboardDb) {
     } catch (error) {
       return reply.code(400).send({ error: error instanceof Error ? error.message : 'Unable to abort match' });
     }
+  };
+
+  app.delete<{ Params: MatchParams }>('/api/matches/:id', async (request, reply) => {
+    return handleAbort(request.params.id, reply);
   });
 
   app.post<{ Params: MatchParams }>('/api/matches/:id/abort', async (request, reply) => {
-    const id = request.params.id;
-    const current = db.getMatch(id);
-    if (!current) return reply.code(404).send({ error: 'Match not found' });
-    try {
-      const updated = db.abortMatch(id);
-      broadcast(updated);
-      return publicMatch(updated);
-    } catch (error) {
-      return reply.code(400).send({ error: error instanceof Error ? error.message : 'Unable to abort match' });
-    }
+    return handleAbort(request.params.id, reply);
   });
 }

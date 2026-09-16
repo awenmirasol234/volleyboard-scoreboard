@@ -1,80 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { DEFAULT_MATCH_CONFIG } from '@volley/shared';
 import type { MatchAction, MatchRecord, Team } from '@volley/shared';
-import { abortMatch, deleteMatch, endMatch, sendAction, useLiveMatch, useMatchAnimation, useMatchSounds } from '../../match';
-import { startHorn, stopHorn, unlockSounds } from '../../audio';
+import { sendAction, useLiveMatch, useMatchAnimation, useMatchSounds } from '../../match';
+import { unlockSounds } from '../../audio';
 import { useSoundMuted } from '../../audio';
 import { Header } from '../../../components/brand';
 import { AppIcon } from '../../../components/ui/AppIcon';
 import { ThemeToggle } from '../../theme';
+import { HornButton } from '../components/HornButton';
 import { ScorePanel } from '../components/ScorePanel';
 import { SfxToggle } from '../components/SfxToggle';
 import { SoundSettingsDialog } from '../components/SoundSettingsDialog';
 import { useControlKeyboard } from '../hooks/useControlKeyboard';
+import { useLiveControlExit } from '../hooks/useLiveControlExit';
+import { useSetTrajectory } from '../hooks/useSetTrajectory';
 import { useFullscreen } from '../../view/hooks/useFullscreen';
-
-function HornButton() {
-  const [holding, setHolding] = useState(false);
-  const holdingRef = useRef(false);
-  const start = useCallback(() => {
-    unlockSounds();
-    if (holdingRef.current) return;
-    holdingRef.current = true;
-    setHolding(true);
-    startHorn();
-  }, []);
-  const stop = useCallback(() => {
-    if (!holdingRef.current) return;
-    holdingRef.current = false;
-    setHolding(false);
-    stopHorn();
-  }, []);
-  useEffect(() => {
-    if (!holding) return;
-    window.addEventListener('pointerup', stop);
-    window.addEventListener('pointercancel', stop);
-    return () => {
-      window.removeEventListener('pointerup', stop);
-      window.removeEventListener('pointercancel', stop);
-    };
-  }, [holding, stop]);
-  useEffect(() => () => {
-    stopHorn();
-  }, []);
-  return (
-    <button
-      type="button"
-      className={holding ? 'utility-button horn-button is-active' : 'utility-button horn-button'}
-      aria-label="Hold for horn"
-      aria-pressed={holding}
-      onPointerDown={start}
-      onPointerUp={stop}
-      onPointerLeave={stop}
-      onPointerCancel={stop}
-      onLostPointerCapture={stop}
-      onTouchEnd={stop}
-      onBlur={stop}
-      onKeyDown={(event) => {
-        if ((event.key === ' ' || event.key === 'Enter') && !event.repeat) {
-          event.preventDefault();
-          start();
-        }
-      }}
-      onKeyUp={(event) => {
-        if (event.key === ' ' || event.key === 'Enter') {
-          event.preventDefault();
-          stop();
-        }
-      }}
-      onContextMenu={(event) => {
-        event.preventDefault();
-      }}
-    >
-      <AppIcon name="campaign" size={20} />
-      <span>HORN</span>
-    </button>
-  );
-}
 
 export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: MatchRecord; teams: Team[]; onMatch: (match: MatchRecord) => void; onNewMatch?: () => void }) {
   const [connected, setConnected] = useState(true);
@@ -110,35 +50,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
     }
   }, [match.id, onMatch, onNewMatch]);
 
-  const handleExit = useCallback(async () => {
-    if (!window.confirm('Exit to setup? The match will be ended and the TV will return to waiting.')) return;
-    if (state.status === 'completed') {
-      setError('');
-      try {
-        await abortMatch(match.id);
-      } catch {
-        try { await deleteMatch(match.id); } catch {}
-      }
-      if (onNewMatch) onNewMatch(); else window.location.reload();
-      return;
-    }
-    setError('');
-    try {
-      await endMatch(match.id);
-      if (onNewMatch) onNewMatch(); else window.location.reload();
-    } catch (e) {
-      try {
-        try {
-          await abortMatch(match.id);
-        } catch {
-          await deleteMatch(match.id);
-        }
-        if (onNewMatch) onNewMatch(); else window.location.reload();
-      } catch (e2) {
-        setError(e2 instanceof Error ? e2.message : 'Action failed');
-      }
-    }
-  }, [match.id, onNewMatch, state.status]);
+  const handleExit = useLiveControlExit(match.id, state.status, onNewMatch, setError);
 
   const onStatus = useCallback((status: boolean) => setConnected(status), []);
   useLiveMatch(match, (next) => {
@@ -215,30 +127,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
   const leftSetsWon = state.setsWon[left.id] ?? 0;
   const rightSetsWon = state.setsWon[right.id] ?? 0;
   
-  const setTrajectory = Array.from({ length: config.bestOf }, (_, index) => index + 1).map((setNumber) => {
-    const set = state.setScores.find((item) => item.set === setNumber);
-    const completed = Boolean(set?.winnerId);
-    const live = setNumber === state.currentSet && !completed;
-    const counted = set ?? (live ? { teamA: currentScore.teamA, teamB: currentScore.teamB } : undefined);
-    const leftScore = counted ? (state.leftTeamId === state.teamAId ? counted.teamA : counted.teamB) : 0;
-    const rightScore = counted ? (state.leftTeamId === state.teamAId ? counted.teamB : counted.teamA) : 0;
-    const winnerId = set?.winnerId;
-    return {
-      setNumber,
-      leftScore,
-      rightScore,
-      status: completed ? 'Complete' : live ? 'Live' : 'Upcoming',
-      className: completed ? 'is-won' : live ? 'is-current' : 'is-pending',
-      hasScore: completed || live,
-      completed,
-      live,
-      winnerId,
-      leftWon: completed && winnerId === left.id,
-      rightWon: completed && winnerId === right.id,
-    };
-  });
-  const currentEntry = setTrajectory.find((item) => item.setNumber === state.currentSet) ?? setTrajectory[0];
-  const completedHistory = setTrajectory.filter((item) => item.completed && item.setNumber !== currentEntry.setNumber);
+  const { setTrajectory, currentEntry, completedHistory } = useSetTrajectory(state, config, left.id, right.id);
   const consoleStatus = state.status === 'completed' ? 'FINAL' : state.status === 'setup' ? 'READY' : state.status === 'set-break' ? 'SET BREAK' : 'LIVE';
   const consoleStatusClass = state.status === 'completed' ? 'is-final' : state.status === 'setup' ? 'is-ready' : state.status === 'set-break' ? 'is-break' : 'is-live';
   const displayUrl = window.location.origin + '/view';

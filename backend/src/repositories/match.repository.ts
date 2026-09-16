@@ -1,5 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
-import { normalizeMatchConfig, type MatchRecord, type MatchState } from '@volley/shared';
+import { type MatchRecord, type MatchState } from '@volley/shared';
+import { hydrateState } from '../utils/hydrate.js';
 
 export interface MatchRow {
   id: string;
@@ -9,12 +10,6 @@ export interface MatchRow {
   undo_json: string;
   created_at: string;
   completed_at: string | null;
-}
-
-function hydrateState(raw: MatchState): MatchState {
-  const cfg = (raw as unknown as { config?: unknown }).config as Partial<import('@volley/shared').MatchConfig> | undefined;
-  if (!cfg) return { ...raw, config: normalizeMatchConfig(null) } as MatchState;
-  return { ...raw, config: normalizeMatchConfig(cfg) } as MatchState;
 }
 
 function hydrateUndoJson(undoJson: string): string {

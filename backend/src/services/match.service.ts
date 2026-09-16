@@ -1,12 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { createInitialState, normalizeMatchConfig, validateMatchConfig, type MatchAction, type MatchConfig, type MatchRecord, type MatchState } from '@volley/shared';
+import { createInitialState, validateMatchConfig, type MatchAction, type MatchConfig, type MatchRecord, type MatchState } from '@volley/shared';
 import { MatchRepository } from '../repositories/match.repository.js';
 import { TeamRepository } from '../repositories/team.repository.js';
-
-function hydrateState(raw: MatchState): MatchState {
-  if (!raw.config) return { ...raw, config: normalizeMatchConfig(null) } as MatchState;
-  return { ...raw, config: normalizeMatchConfig(raw.config) } as MatchState;
-}
+import { hydrateState } from '../utils/hydrate.js';
 
 export class MatchService {
   constructor(private readonly matchRepo: MatchRepository, private readonly teamRepo: TeamRepository) {}
@@ -14,7 +10,8 @@ export class MatchService {
   createMatch(teamAId: string, teamBId: string, configInput?: Partial<MatchConfig>): MatchRecord {
     const config = validateMatchConfig(configInput);
     if (teamAId === teamBId) throw new Error('Choose two different teams');
-    if (!this.teamRepo.listTeams().some((team) => team.id === teamAId) || !this.teamRepo.listTeams().some((team) => team.id === teamBId)) throw new Error('Unknown team');
+    const teams = this.teamRepo.listTeams();
+    if (!teams.some((team) => team.id === teamAId) || !teams.some((team) => team.id === teamBId)) throw new Error('Unknown team');
     if (this.matchRepo.getActiveMatch()) throw new Error('An active match already exists');
     const id = randomUUID();
     const now = new Date().toISOString();
