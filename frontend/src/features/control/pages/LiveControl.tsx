@@ -61,7 +61,6 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
 
   const [moreOpen, setMoreOpen] = useState(false);
   const { isFullscreen, toggleFullscreen } = useFullscreen();
-  const [setsHistoryOpen, setSetsHistoryOpen] = useState(false);
   const [soundSettingsOpen, setSoundSettingsOpen] = useState(false);
   const dismissError = useCallback(() => setError(''), []);
 
@@ -72,7 +71,6 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
   }, [error]);
   const moreDialogRef = useRef<HTMLDialogElement>(null);
   const moreTriggerRef = useRef<HTMLButtonElement>(null);
-  const setsHistoryDialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     const dialog = moreDialogRef.current;
@@ -84,16 +82,6 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
     }
   }, [moreOpen]);
 
-  useEffect(() => {
-    const dialog = setsHistoryDialogRef.current;
-    if (!dialog) return;
-    if (setsHistoryOpen && !dialog.open) {
-      dialog.showModal();
-    } else if (!setsHistoryOpen && dialog.open) {
-      dialog.close();
-    }
-  }, [setsHistoryOpen]);
-
   const closeMore = () => {
     const dialog = moreDialogRef.current;
     if (dialog?.open) dialog.close();
@@ -103,22 +91,9 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
     setMoreOpen(false);
     moreTriggerRef.current?.focus();
   };
-  const openSetsHistory = () => {
-    closeMore();
-    setSetsHistoryOpen(true);
-  };
   const openSoundSettings = () => {
     closeMore();
     setSoundSettingsOpen(true);
-  };
-  const closeSetsHistory = () => {
-    const dialog = setsHistoryDialogRef.current;
-    if (dialog?.open) dialog.close();
-    setSetsHistoryOpen(false);
-  };
-  const handleSetsHistoryClosed = () => {
-    setSetsHistoryOpen(false);
-    moreTriggerRef.current?.focus();
   };
 
   const currentScore = state.setScores.find((item) => item.set === state.currentSet) ?? { teamA: 0, teamB: 0 };
@@ -127,7 +102,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
   const leftSetsWon = state.setsWon[left.id] ?? 0;
   const rightSetsWon = state.setsWon[right.id] ?? 0;
   
-  const { setTrajectory, currentEntry, completedHistory } = useSetTrajectory(state, config, left.id, right.id);
+  const { completedHistory } = useSetTrajectory(state, config, left.id, right.id);
   const consoleStatus = state.status === 'completed' ? 'FINAL' : state.status === 'setup' ? 'READY' : state.status === 'set-break' ? 'SET BREAK' : 'LIVE';
   const consoleStatusClass = state.status === 'completed' ? 'is-final' : state.status === 'setup' ? 'is-ready' : state.status === 'set-break' ? 'is-break' : 'is-live';
   const displayUrl = window.location.origin + '/view';
@@ -245,7 +220,6 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
             </div>
             <p className="config-dialog__hint">Less-used match controls</p>
             <div className="more-actions">
-              <button type="button" className="more-action" onClick={openSetsHistory}><AppIcon name="history" size={18} /><span>SETS HISTORY</span></button>
               <button type="button" className="more-action" onClick={openSoundSettings}><AppIcon name="tune" size={18} /><span>SOUND SETTINGS</span></button>
               <button type="button" className="more-action" aria-pressed={muted} onClick={() => { unlockSounds(); toggleMuted(); }}>
                 <AppIcon name={muted ? 'volume_off' : 'volume_up'} size={18} /><span>{muted ? 'SOUND: OFF' : 'SOUND: ON'}</span>
@@ -262,52 +236,6 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
         </dialog>
 
         <SoundSettingsDialog open={soundSettingsOpen} onClose={() => setSoundSettingsOpen(false)} onClosed={() => setSoundSettingsOpen(false)} />
-
-        <dialog
-          ref={setsHistoryDialogRef}
-          className="config-dialog"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="sets-history-title"
-          onClose={handleSetsHistoryClosed}
-          onClick={(event) => {
-            if (event.target === setsHistoryDialogRef.current) closeSetsHistory();
-          }}
-        >
-          <div className="config-dialog__panel">
-            <div className="config-dialog__head">
-              <div>
-                <h3 id="sets-history-title">Sets History</h3>
-              </div>
-              <button type="button" className="config-dialog__close" aria-label="Close sets history" onClick={closeSetsHistory}>✕</button>
-            </div>
-            <div className="mc-trajectory">
-              <table className="mc-sets-table" aria-label="Sets History">
-                <thead>
-                  <tr>
-                    <th scope="col">Set</th>
-                    <th scope="col">{left.name}</th>
-                    <th scope="col">{right.name}</th>
-                    <th scope="col">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {setTrajectory.map((row) => (
-                    <tr key={row.setNumber} className={'mc-sets-row ' + row.className} aria-current={row.className === 'is-current' ? 'true' : undefined}>
-                      <th scope="row">{row.setNumber}</th>
-                      <td>{row.hasScore ? row.leftScore : '—'}</td>
-                      <td>{row.hasScore ? row.rightScore : '—'}</td>
-                      <td>{row.status}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="config-dialog__actions">
-              <button type="button" className="config-dialog__done" onClick={closeSetsHistory}>CLOSE</button>
-            </div>
-          </div>
-        </dialog>
 
         <div className="control-footer">
           <span className="keys-hint"><AppIcon name="action_key" size={14} /><span>KEYS <b>A</b> LEFT <b>L</b> RIGHT <b>SHIFT</b> REMOVE <b>Z</b> UNDO</span></span>
