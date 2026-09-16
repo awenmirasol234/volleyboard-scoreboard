@@ -66,6 +66,10 @@
   .tv-vs {
     font-size: clamp(40px, 6vh, 88px);
   }
+  .tv-set-label {
+    margin-bottom: clamp(6px, 1vh, 10px);
+    font-size: clamp(30px, 4.6vh, 58px);
+  }
   .tv-score-title {
     margin-bottom: clamp(6px, 1vh, 10px);
     padding-block: clamp(7px, 1.1vh, 11px);

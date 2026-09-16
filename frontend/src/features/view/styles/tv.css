@@ -474,13 +474,13 @@
 }
 .tv-set-label {
   width: min(100%, 640px);
-  margin: 0 auto 8px;
+  margin: 0 auto 10px;
   color: var(--arena-muted);
   font-family: var(--font-display);
-  font-size: clamp(20px, 2vw, 28px);
+  font-size: clamp(38px, 3.8vw, 56px);
   font-weight: 900;
-  letter-spacing: .24em;
-  line-height: 1;
+  letter-spacing: .2em;
+  line-height: 1.1;
   text-align: center;
   text-transform: uppercase;
   white-space: nowrap;
