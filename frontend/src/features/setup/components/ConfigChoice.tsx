@@ -1,4 +1,4 @@
-export function ConfigChoice({ label, value, options, onChange }: { label: string; value: number; options: number[]; onChange: (value: number) => void }) {
+export function ConfigChoice({ label, value, options, labels, onChange }: { label: string; value: string | number; options: Array<string | number>; labels?: Record<string, string>; onChange: (value: never) => void }) {
   return (
     <div className="config-field">
       <label>{label}</label>
@@ -9,9 +9,9 @@ export function ConfigChoice({ label, value, options, onChange }: { label: strin
             className={value === option ? 'is-active' : ''}
             type="button"
             aria-pressed={value === option}
-            onClick={() => onChange(option)}
+            onClick={() => onChange(option as never)}
           >
-            {option}
+            {labels?.[String(option)] ?? option}
           </button>
         ))}
       </div>
