@@ -17,7 +17,7 @@ export function useActiveMatchPolling(
         const active = await fetchActiveMatch();
         if (stopped) return;
         const current = matchRef.current;
-        if (!active) {
+        if (!active || active.state.status === 'completed') {
           if (current) setMatch(null);
           return;
         }

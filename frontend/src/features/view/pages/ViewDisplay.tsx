@@ -17,6 +17,10 @@ export function ViewDisplay() {
   useEffect(() => { void fetchTeams().then(setTeams); }, []);
   const onMatch = useCallback((next: MatchRecord) => {
     setMatch((current) => {
+      if (next.state.status === 'completed') {
+        if (!current || current.id === next.id) return null;
+        return current;
+      }
       if (current && current.id === next.id && next.state.version <= current.state.version) return current;
       return next;
     });
