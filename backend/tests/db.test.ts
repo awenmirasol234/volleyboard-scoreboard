@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createScoreboardDb } from '../src/db/composition.js';
-import { beginMatch } from '@volley/shared';
+import { beginMatch, TEAM_SEED } from '@volley/shared';
 
 test('seeds teams and persists a match', () => {
   const db = createScoreboardDb(':memory:');
-  assert.equal(db.listTeams().length, 4);
+  assert.equal(db.listTeams().length, TEAM_SEED.length);
   const match = db.createMatch('palagsing', 'sakol');
   assert.equal(db.getMatch(match.id)?.state.status, 'setup');
   db.close();
