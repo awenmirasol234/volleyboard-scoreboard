@@ -17,10 +17,7 @@ export function ViewDisplay() {
   useEffect(() => { void fetchTeams().then(setTeams); }, []);
   const onMatch = useCallback((next: MatchRecord) => {
     setMatch((current) => {
-      if (next.state.status === 'completed') {
-        if (!current || current.id === next.id) return null;
-        return current;
-      }
+      if (next.state.endReason === 'aborted' || next.state.lastAction === 'Match aborted') return null;
       if (current && current.id === next.id && next.state.version <= current.state.version) return current;
       return next;
     });
@@ -36,7 +33,7 @@ export function ViewDisplay() {
   const activeMatchId = match?.id ?? null;
   if (activeMatchId && activeMatchId !== curtainKey) setCurtainKey(activeMatchId);
 
-  if (!match || teams.length < 2 || match.state.status === 'completed') {
+  if (!match || teams.length < 2) {
     return (
       <>
         <CurtainIntro key={curtainKey} />

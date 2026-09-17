@@ -1,4 +1,5 @@
 export type MatchStatus = 'setup' | 'live' | 'set-break' | 'completed';
+export type MatchEndReason = 'winner' | 'manual' | 'aborted';
 
 export interface Team {
   id: string;
@@ -73,6 +74,7 @@ export interface MatchState {
   timeoutsRemaining: Record<string, number>;
   activeTimeoutTeamId?: string;
   winnerId?: string;
+  endReason?: MatchEndReason;
   version: number;
   lastAction?: string;
   config: MatchConfig;

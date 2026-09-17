@@ -17,8 +17,8 @@ export function createWsHandler(db: ScoreboardDb) {
       sendToViewer(socket, JSON.stringify({ type: 'MATCH_STATE', match: publicMatch(match) }));
       return;
     }
-    const active = db.getActiveMatch();
+    const display = db.getDisplayMatch();
     addViewer(socket);
-    if (active) sendToViewer(socket, JSON.stringify({ type: 'MATCH_STATE', match: publicMatch(active) }));
+    if (display) sendToViewer(socket, JSON.stringify({ type: 'MATCH_STATE', match: publicMatch(display) }));
   };
 }

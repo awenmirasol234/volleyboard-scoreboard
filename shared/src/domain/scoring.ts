@@ -58,7 +58,7 @@ function maybeCompleteSet(state: MatchState, teamId: string): MatchState {
   const setsWon = { ...state.setsWon, [teamId]: (state.setsWon[teamId] ?? 0) + 1 };
   const setScores = state.setScores.map((item) => item.set === state.currentSet ? { ...item, winnerId: teamId } : item);
   if (setsWon[teamId] >= Math.ceil(config.bestOf / 2)) {
-    return { ...state, setScores, setsWon, status: 'completed', winnerId: teamId, activeTimeoutTeamId: undefined };
+    return { ...state, setScores, setsWon, status: 'completed', winnerId: teamId, endReason: 'winner', activeTimeoutTeamId: undefined };
   }
   return { ...state, setScores, setsWon, status: 'set-break', activeTimeoutTeamId: undefined };
 }
@@ -143,6 +143,7 @@ export function applyAction(state: MatchState, action: MatchAction): ActionResul
             ...state,
             status: 'completed',
             winnerId: undefined,
+            endReason: 'manual',
             activeTimeoutTeamId: undefined,
             version: state.version + 1,
             lastAction: 'Match ended',
@@ -163,6 +164,7 @@ export function applyAction(state: MatchState, action: MatchAction): ActionResul
           ...state,
           status: 'completed',
           winnerId,
+          endReason: 'manual',
           activeTimeoutTeamId: undefined,
           version: state.version + 1,
           lastAction: 'Match ended',

@@ -72,6 +72,13 @@ export class MatchRepository {
     return row ? this.mapRow(row) : undefined;
   }
 
+  getDisplayMatch(): MatchRecord | undefined {
+    const match = this.getLatestMatch();
+    if (!match) return undefined;
+    if (match.state.endReason === 'aborted' || match.state.lastAction === 'Match aborted') return undefined;
+    return match;
+  }
+
   insertMatch(id: string, teamAId: string, teamBId: string, stateJson: string, undoJson: string, createdAt: string): void {
     this.db.prepare('INSERT INTO matches (id, team_a_id, team_b_id, state_json, undo_json, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(id, teamAId, teamBId, stateJson, undoJson, createdAt);
   }

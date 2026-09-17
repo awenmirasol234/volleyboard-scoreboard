@@ -12,6 +12,7 @@ export class ScoreboardDb {
   getMatch(id: string): MatchRecord | undefined { return this.matchRepo.getMatch(id); }
   getActiveMatch(): MatchRecord | undefined { return this.matchRepo.getActiveMatch(); }
   getLatestMatch(): MatchRecord | undefined { return this.matchRepo.getLatestMatch(); }
+  getDisplayMatch(): MatchRecord | undefined { return this.matchRepo.getDisplayMatch(); }
   createMatch(teamAId: string, teamBId: string, config?: Partial<MatchConfig>): MatchRecord { return this.matchService.createMatch(teamAId, teamBId, config); }
   saveAction(id: string, action: MatchAction, state: MatchState, previousState: MatchState, canUndo = true): MatchRecord { return this.matchService.saveAction(id, action, state, previousState, canUndo); }
   undo(id: string): MatchRecord { return this.matchService.undo(id); }

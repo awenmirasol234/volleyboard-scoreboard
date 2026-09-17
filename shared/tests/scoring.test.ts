@@ -215,6 +215,7 @@ describe('volleyball scoring', () => {
     state = points(state, 'a', 25);
     expect(state.status).toBe('completed');
     expect(state.winnerId).toBe('a');
+    expect(state.endReason).toBe('winner');
     expect(state.setsWon).toEqual({ a: 3, b: 0 });
     expect(state.setScores).toHaveLength(3);
   });
@@ -269,6 +270,7 @@ describe('volleyball scoring', () => {
     const state = applyAction(live(), { type: 'END_MATCH' }).state;
     expect(state.status).toBe('completed');
     expect(state.winnerId).toBeUndefined();
+    expect(state.endReason).toBe('manual');
     expect(state.setsWon).toEqual({ a: 0, b: 0 });
   });
 

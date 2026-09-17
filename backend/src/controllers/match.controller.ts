@@ -20,6 +20,11 @@ export function registerMatchRoutes(app: FastifyInstance, db: ScoreboardDb) {
     return match ? publicMatch(match) : null;
   });
 
+  app.get('/api/matches/display', async () => {
+    const match = db.getDisplayMatch();
+    return match ? publicMatch(match) : null;
+  });
+
   app.get<{ Params: MatchParams }>('/api/matches/:id', async (request, reply) => {
     const match = db.getMatch(request.params.id);
     if (!match) return reply.code(404).send({ error: 'Match not found' });

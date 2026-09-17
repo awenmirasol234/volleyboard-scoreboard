@@ -273,7 +273,7 @@ All actions are sent via `POST /api/matches/:id/actions` (`features/match/servic
 | **RESET** | `RESET_MATCH` | Always (re-creates initial state for same teams; not undoable) |
 | **REMATCH** | `REMATCH` | `status === "completed"` (keeps teams, re-enters `live`) |
 | **END MATCH** | `END_MATCH` | `status` is `live` or `set-break`; administrative termination, with no winner unless a team already has 3 set wins |
-| **EXIT ×** | `END_MATCH` → `abortMatch` → `DELETE /api/matches/:id` fallback | Closes controller match and returns to `SetupView`; TV returns to **Waiting for the court** |
+| **EXIT ×** | `abortMatch` → `DELETE /api/matches/:id` fallback | Closes controller match and returns to `SetupView`; TV returns to **Waiting for the court** |
 
 ### Volleyball Rules (Fixed)
 
@@ -284,7 +284,7 @@ Implemented in `shared/src/domain/scoring.ts`:
 - **Win by 3** — a set completes only when the scoring team reaches its target and leads by at least 3 points. There is no upper score cap.
 - **Timeouts** — **2 per team per set** (`TIMEOUTS_PER_SET = 2`), stored in `timeoutsRemaining`; decremented on `START_TIMEOUT`, cleared on set completion, reset on `NEXT_SET`.
 - **Set-break flow** — when a set is won, `status` → `"set-break"` and `activeTimeoutTeamId` is cleared. Operator clicks **NEXT SET** to start the next set. On the TV this renders as `SET N COMPLETE`.
-- **Match completion** — a valid set win that gives a team its third set sets `status` → `"completed"`; `END_MATCH` remains an administrative termination action.
+- **Match completion** — a valid set win that gives a team its third set sets `status` → `"completed"` with `endReason: "winner"`; the TV keeps the winning team visible. `END_MATCH` remains an administrative termination action with `endReason: "manual"`, and the TV remains visible until **EXIT TO SETUP**.
 
 `MatchState` shape (`shared/src/contracts/types.ts`):
 
@@ -298,6 +298,7 @@ interface MatchState {
   leftTeamId: string; rightTeamId: string;
   timeoutsRemaining: Record<string, number>;
   activeTimeoutTeamId?: string; winnerId?: string;
+  endReason?: "winner" | "manual" | "aborted";
   version: number; lastAction?: string;
 }
 ```
@@ -339,7 +340,7 @@ Laptop (Operator)                         TV / Projector / Phone (Audience)
 
 ### WebSocket Live Sync
 
-- **Server** — `GET /ws` (websocket) via `createWsHandler(db)` (`backend/src/ws/handler.ts`). Optional `?matchId=` query filters to a single match. On connect it sends `{ type: "MATCH_STATE", match }`; every `POST /api/matches/:id/actions` calls `broadcast(match)` (`backend/src/ws/broadcast.ts` → `viewers` set) so all subscribers receive the new state.
+- **Server** — `GET /ws` (websocket) via `createWsHandler(db)` (`backend/src/ws/handler.ts`). Optional `?matchId=` query filters to a single match. A TV connection without a query receives the latest displayable active or completed match; an explicitly aborted match is omitted. Every match mutation calls `broadcast(match)` (`backend/src/ws/broadcast.ts` → `viewers` set) so subscribers receive the new state.
 - **Client** — `frontend/src/features/match/hooks/useLiveMatch.ts` opens `ws(s)://host/ws[?matchId=]` and dispatches `MATCH_STATE`. Reconnect logic: exponential backoff `min(10000, 1000 * 2^attempt + jitter)`, reset on `open`, re-trigger on `online`/`visibilitychange`, explicit close on unmount.
 - **Versioning** — `MatchState.version` increments per action; controller uses it to drive the `connected` heartbeat timeout.
 
@@ -364,10 +365,11 @@ Invoke-RestMethod http://localhost:3000/api/teams
 | Method | Path | Body | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/matches/active` | — | Current active match or `null` |
+| `GET` | `/api/matches/display` | — | Latest active or completed-visible match; `null` after **EXIT TO SETUP** |
 | `GET` | `/api/matches/:id` | — | Match by ID (`404` if not found) |
 | `POST` | `/api/matches` | `{ teamAId, teamBId, config?: { timeoutsPerSet } }` | Create fixed Best-of-5 match; `201` + `MatchRecord`; broadcasts to WS |
 | `POST` | `/api/matches/:id/actions` | `{ action: MatchAction }` | Apply scoring action; broadcasts |
-| `POST` | `/api/matches/:id/abort` | — | Force-complete current match |
+| `POST` | `/api/matches/:id/abort` | — | Mark the match aborted and clear it from the TV display |
 | `DELETE` | `/api/matches/:id` | — | Abort alias (same effect) |
 
 `MatchAction` union (`shared/src/contracts/types.ts`):
@@ -508,7 +510,7 @@ npm run test --workspace backend
 ```
 
 - **Shared** — `vitest run tests` against `shared/tests/scoring.test.ts` (pure scoring logic).
-- **Backend** — `tsx --test tests/db.test.ts tests/ws.test.ts` (SQLite, `ScoreboardDb`, and WebSocket integration).
+- **Backend** — `tsx --test tests/db.test.ts tests/ws.test.ts tests/routes.test.ts` (SQLite, `ScoreboardDb`, API routes, and WebSocket integration).
 
 ### Conventions
 
@@ -533,7 +535,7 @@ npm run test --workspace backend
 
 | Symptom | Cause / Fix |
 | :--- | :--- |
-| **TV shows *Waiting for the court*** | No active match. Create one from `/control` → **OPEN MATCH**. Check `/api/matches/active` returns non-null. |
+| **TV shows *Waiting for the court*** | No displayable match exists, or the controller used **EXIT TO SETUP**. For a completed result, check `/api/matches/display`; for a live match, check `/api/matches/active`. |
 | **TV says *Connecting to controller*** | WebSocket blocked or wrong host. Ensure TV uses `http://<LAN_IP>:3000/view` (not `localhost` on a different device). Check firewall for `3000`. |
 | **Controller `Action failed` on POINT** | Match is in `setup`, `set-break`, `completed`, or a timeout is active. Use **START MATCH** / **NEXT SET** / **END TIMEOUT** as needed. |
 | **Score cannot be negative** | `REMOVE_POINT` on `0-0`. Expected — undo the prior `POINT` instead if at zero. |

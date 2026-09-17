@@ -23,20 +23,39 @@ test('restores the previous state with undo', () => {
 test('aborting a completed match clears its winner for the waiting display', () => {
   const db = createScoreboardDb(':memory:');
   const match = db.createMatch('palagsing', 'sakol');
-  const completed = { ...match.state, status: 'completed' as const, winnerId: 'palagsing', version: 1 };
+  const completed = { ...match.state, status: 'completed' as const, winnerId: 'palagsing', endReason: 'winner' as const, version: 1 };
   db.saveAction(match.id, { type: 'END_MATCH' }, completed, match.state);
 
   assert.equal(db.getActiveMatch(), undefined);
+  assert.equal(db.getDisplayMatch()?.id, match.id);
 
   const cleared = db.abortMatch(match.id);
 
   assert.equal(cleared.state.status, 'completed');
   assert.equal(cleared.state.winnerId, undefined);
+  assert.equal(cleared.state.endReason, 'aborted');
+  assert.equal(cleared.state.version, 2);
   assert.equal(db.getActiveMatch(), undefined);
+  assert.equal(db.getDisplayMatch(), undefined);
 
   const next = db.createMatch('palagsing', 'sakol');
   assert.notEqual(next.id, match.id);
   assert.equal(db.getActiveMatch()?.id, next.id);
+  db.close();
+});
+
+test('keeps an administrative match ending visible until it is aborted', () => {
+  const db = createScoreboardDb(':memory:');
+  const match = db.createMatch('palagsing', 'sakol');
+  const ended = { ...match.state, status: 'completed' as const, endReason: 'manual' as const, version: 1, lastAction: 'Match ended' };
+  db.saveAction(match.id, { type: 'END_MATCH' }, ended, match.state);
+
+  assert.equal(db.getDisplayMatch()?.id, match.id);
+
+  const aborted = db.abortMatch(match.id);
+  assert.equal(aborted.state.endReason, 'aborted');
+  assert.equal(aborted.state.lastAction, 'Match aborted');
+  assert.equal(db.getDisplayMatch(), undefined);
   db.close();
 });
 

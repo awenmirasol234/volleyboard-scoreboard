@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { MatchRecord } from '@volley/shared';
-import { fetchActiveMatch } from '../../match';
+import { fetchDisplayMatch } from '../../match';
 
 export function useActiveMatchPolling(
   match: MatchRecord | null,
@@ -12,12 +12,12 @@ export function useActiveMatchPolling(
   matchRef.current = match;
   useEffect(() => {
     let stopped = false;
-    const fetchActive = async () => {
+    const fetchDisplay = async () => {
       try {
-        const active = await fetchActiveMatch();
+        const active = await fetchDisplayMatch();
         if (stopped) return;
         const current = matchRef.current;
-        if (!active || active.state.status === 'completed') {
+        if (!active) {
           if (current) setMatch(null);
           return;
         }
@@ -32,8 +32,8 @@ export function useActiveMatchPolling(
         if (active.state.version > current.state.version) setMatch(active);
       } catch {}
     };
-    void fetchActive();
-    const id = window.setInterval(fetchActive, 3000);
+    void fetchDisplay();
+    const id = window.setInterval(fetchDisplay, 3000);
     return () => {
       stopped = true;
       window.clearInterval(id);

@@ -57,11 +57,11 @@ export class MatchService {
       ...state,
       status: 'completed',
       winnerId: undefined,
+      endReason: 'aborted',
       activeTimeoutTeamId: undefined,
       version: state.version + 1,
       lastAction: 'Match aborted',
     };
-    if (state.status === 'completed' && !state.winnerId) return this.matchRepo.getMatch(id)!;
     const undo = (JSON.parse(row.undo_json) as MatchState[]).map(hydrateState);
     undo.push(state);
     const completedAt = new Date().toISOString();

@@ -7,6 +7,8 @@ export const fetchTeams = () => api<Team[]>('/api/teams');
 
 export const fetchActiveMatch = () => api<MatchRecord | null>('/api/matches/active');
 
+export const fetchDisplayMatch = () => api<MatchRecord | null>('/api/matches/display');
+
 export const loadInitialData = () => Promise.all([
   fetchTeams(),
   fetchActiveMatch(),
