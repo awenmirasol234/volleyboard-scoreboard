@@ -25,7 +25,7 @@ export const DEFAULT_MATCH_CONFIG: MatchConfig = {
   bestOf: 5,
   pointsToWin: 25,
   finalSetPoints: 15,
-  winBy: 3,
+  winBy: 2,
   timeoutsPerSet: 2,
 };
 
@@ -44,7 +44,7 @@ export function normalizeMatchConfig(input?: (Partial<MatchConfig> & { scoringSy
     bestOf,
     pointsToWin: 25,
     finalSetPoints: 15,
-    winBy: 3,
+    winBy: 2,
     timeoutsPerSet: input?.timeoutsPerSet ?? DEFAULT_MATCH_CONFIG.timeoutsPerSet,
   };
 }

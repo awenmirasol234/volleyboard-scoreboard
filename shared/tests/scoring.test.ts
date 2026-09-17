@@ -18,7 +18,7 @@ function currentSet(state: MatchState, set: number, teamA: number, teamB: number
 
 describe('volleyball scoring', () => {
   it('uses best-of-5 defaults and derives best-of-3 rules', () => {
-    expect(DEFAULT_MATCH_CONFIG).toEqual({ bestOf: 5, pointsToWin: 25, finalSetPoints: 15, winBy: 3, timeoutsPerSet: 2 });
+    expect(DEFAULT_MATCH_CONFIG).toEqual({ bestOf: 5, pointsToWin: 25, finalSetPoints: 15, winBy: 2, timeoutsPerSet: 2 });
     expect(normalizeMatchConfig(null)).toEqual(DEFAULT_MATCH_CONFIG);
     expect(normalizeMatchConfig({ bestOf: 3, timeoutsPerSet: 1 })).toEqual({
       bestOf: 3,
@@ -31,7 +31,7 @@ describe('volleyball scoring', () => {
       bestOf: 5,
       pointsToWin: 25,
       finalSetPoints: 15,
-      winBy: 3,
+      winBy: 2,
       timeoutsPerSet: 1,
     });
   });
@@ -40,7 +40,7 @@ describe('volleyball scoring', () => {
     expect(() => validateMatchConfig({ bestOf: 4 } as never)).toThrow('bestOf must be 3 or 5');
     expect(() => validateMatchConfig({ pointsToWin: 21 })).toThrow('pointsToWin must be 25 for best-of-5');
     expect(() => validateMatchConfig({ finalSetPoints: 25 })).toThrow('finalSetPoints must be 15 for best-of-5');
-    expect(() => validateMatchConfig({ winBy: 2 })).toThrow('winBy must be 3 for best-of-5');
+    expect(() => validateMatchConfig({ winBy: 3 })).toThrow('winBy must be 2 for best-of-5');
     expect(() => validateMatchConfig({ bestOf: 3, winBy: 3 })).toThrow('winBy must be 2 for best-of-3');
     expect(() => validateMatchConfig({ bestOf: 3, finalSetPoints: 15 })).toThrow('finalSetPoints must be 25 for best-of-3');
     expect(validateMatchConfig({ bestOf: 3 })).toEqual({
@@ -72,21 +72,21 @@ describe('volleyball scoring', () => {
     });
   });
 
-  it('derives best-of-5 rules as 25-25-25-25-15 targets with win-by-3', () => {
+  it('derives best-of-5 rules as 25-25-25-25-15 targets with win-by-2', () => {
     expect(normalizeMatchConfig({ bestOf: 5 })).toEqual({
       bestOf: 5,
       pointsToWin: 25,
       finalSetPoints: 15,
-      winBy: 3,
+      winBy: 2,
       timeoutsPerSet: 2,
     });
     expect(validateMatchConfig({ bestOf: 5 })).toMatchObject({
       bestOf: 5,
       pointsToWin: 25,
       finalSetPoints: 15,
-      winBy: 3,
+      winBy: 2,
     });
-    expect(() => validateMatchConfig({ bestOf: 5, winBy: 2 })).toThrow('winBy must be 3 for best-of-5');
+    expect(() => validateMatchConfig({ bestOf: 5, winBy: 3 })).toThrow('winBy must be 2 for best-of-5');
   });
 
   it('ignores legacy scoringSystem without failing', () => {
@@ -101,7 +101,7 @@ describe('volleyball scoring', () => {
       bestOf: 5,
       pointsToWin: 25,
       finalSetPoints: 15,
-      winBy: 3,
+      winBy: 2,
       timeoutsPerSet: 2,
     });
     expect(validateMatchConfig({ bestOf: 3, scoringSystem: 'slide2' } as never)).toMatchObject({
@@ -114,7 +114,7 @@ describe('volleyball scoring', () => {
       bestOf: 5,
       pointsToWin: 25,
       finalSetPoints: 15,
-      winBy: 3,
+      winBy: 2,
     });
   });
 
@@ -122,6 +122,10 @@ describe('volleyball scoring', () => {
     const live3 = () => beginMatch(createInitialState('final-3', 'a', 'b', { bestOf: 3 }));
     let state = live3();
     expect(state.config).toMatchObject({ bestOf: 3, pointsToWin: 25, finalSetPoints: 25, winBy: 2 });
+    expect(points(currentSet(live3(), 1, 24, 20), 'a', 1).status).toBe('set-break');
+    expect(points(currentSet(live3(), 1, 24, 20), 'a', 1).setScores[0]).toMatchObject({ teamA: 25, teamB: 20, winnerId: 'a' });
+    expect(points(currentSet(live3(), 1, 24, 24), 'a', 1).status).toBe('live');
+    expect(points(currentSet(live3(), 1, 24, 25), 'a', 1).status).toBe('live');
     state = points(currentSet(state, 1, 24, 23), 'a', 1);
     expect(state.status).toBe('set-break');
     expect(state.setScores[0]).toMatchObject({ teamA: 25, teamB: 23, winnerId: 'a' });
@@ -131,33 +135,40 @@ describe('volleyball scoring', () => {
     deuce = points(deuce, 'a', 1);
     expect(deuce.status).toBe('set-break');
     expect(deuce.setScores[0]).toMatchObject({ teamA: 26, teamB: 24, winnerId: 'a' });
+    let extended = live3();
+    extended = points(currentSet(extended, 1, 25, 25), 'a', 1);
+    expect(extended.status).toBe('live');
+    extended = points(extended, 'a', 1);
+    expect(extended.status).toBe('set-break');
+    expect(extended.setScores[0]).toMatchObject({ teamA: 27, teamB: 25, winnerId: 'a' });
   });
 
-  it('completes best-of-5 regular sets at 25 and set 5 at 15 with win-by-3', () => {
+  it('completes best-of-5 regular sets at 25 and set 5 at 15 with win-by-2', () => {
     const live5 = () => beginMatch(createInitialState('final-5', 'a', 'b', { bestOf: 5 }));
     let state = live5();
-    expect(state.config).toMatchObject({ bestOf: 5, pointsToWin: 25, finalSetPoints: 15, winBy: 3 });
-    state = points(currentSet(state, 1, 24, 22), 'a', 1);
+    expect(state.config).toMatchObject({ bestOf: 5, pointsToWin: 25, finalSetPoints: 15, winBy: 2 });
+    expect(points(currentSet(live5(), 1, 24, 20), 'a', 1).status).toBe('set-break');
+    state = points(currentSet(state, 1, 24, 20), 'a', 1);
     expect(state.status).toBe('set-break');
-    expect(state.setScores[0]).toMatchObject({ teamA: 25, teamB: 22, winnerId: 'a' });
+    expect(state.setScores[0]).toMatchObject({ teamA: 25, teamB: 20, winnerId: 'a' });
     let narrow = live5();
-    narrow = points(currentSet(narrow, 2, 24, 23), 'a', 1);
+    narrow = points(currentSet(narrow, 2, 24, 24), 'a', 1);
     expect(narrow.status).toBe('live');
     narrow = points(narrow, 'a', 1);
     expect(narrow.status).toBe('set-break');
-    expect(narrow.setScores[0]).toMatchObject({ teamA: 26, teamB: 23, winnerId: 'a' });
+    expect(narrow.setScores[0]).toMatchObject({ teamA: 26, teamB: 24, winnerId: 'a' });
     let final = live5();
-    final = points(currentSet(final, 5, 14, 12, { a: 2, b: 2 }), 'a', 1);
+    final = points(currentSet(final, 5, 14, 13, { a: 2, b: 2 }), 'a', 1);
     expect(final.status).toBe('completed');
-    expect(final.setScores[0]).toMatchObject({ teamA: 15, teamB: 12, winnerId: 'a' });
+    expect(final.setScores[0]).toMatchObject({ teamA: 15, teamB: 13, winnerId: 'a' });
     let finalNarrow = live5();
-    finalNarrow = points(currentSet(finalNarrow, 5, 14, 13, { a: 2, b: 2 }), 'a', 1);
+    finalNarrow = points(currentSet(finalNarrow, 5, 14, 14, { a: 2, b: 2 }), 'a', 1);
     expect(finalNarrow.status).toBe('live');
     finalNarrow = points(finalNarrow, 'a', 1);
     expect(finalNarrow.status).toBe('completed');
-    expect(finalNarrow.setScores[0]).toMatchObject({ teamA: 16, teamB: 13, winnerId: 'a' });
+    expect(finalNarrow.setScores[0]).toMatchObject({ teamA: 16, teamB: 14, winnerId: 'a' });
   });
-  it('completes a regular set at 25 when the lead is at least 3', () => {
+  it('completes a regular set at 25 when the lead is at least 2', () => {
     expect(points(live(), 'a', 25).status).toBe('set-break');
     expect(points(currentSet(live(), 1, 24, 21), 'a', 1).status).toBe('set-break');
     const state = points(currentSet(live(), 1, 24, 22), 'a', 1);
@@ -165,36 +176,32 @@ describe('volleyball scoring', () => {
     expect(state.setScores[0]).toMatchObject({ teamA: 25, teamB: 22, winnerId: 'a' });
   });
 
-  it('continues regular sets beyond 25 until the lead reaches 3', () => {
-    let state = points(currentSet(live(), 1, 24, 23), 'a', 1);
+  it('continues regular sets beyond 25 until the lead reaches 2', () => {
+    let state = points(currentSet(live(), 1, 24, 24), 'a', 1);
     expect(state.status).toBe('live');
     state = points(state, 'b', 1);
     expect(state.status).toBe('live');
+    expect(state.setScores[0]).toMatchObject({ teamA: 25, teamB: 25 });
     state = points(state, 'a', 1);
-    expect(state.setScores[0]).toMatchObject({ teamA: 26, teamB: 24 });
+    expect(state.setScores[0]).toMatchObject({ teamA: 26, teamB: 25 });
     expect(state.status).toBe('live');
-    state = points(state, 'b', 2);
-    expect(state.setScores[0]).toMatchObject({ teamA: 26, teamB: 26 });
-    state = points(state, 'a', 1);
-    expect(state.status).toBe('live');
-    state = points(state, 'a', 1);
-    expect(state.status).toBe('live');
-    expect(state.setScores[0]).toMatchObject({ teamA: 28, teamB: 26 });
     state = points(state, 'a', 1);
     expect(state.status).toBe('set-break');
-    expect(state.setScores[0]).toMatchObject({ teamA: 29, teamB: 26, winnerId: 'a' });
+    expect(state.setScores[0]).toMatchObject({ teamA: 27, teamB: 25, winnerId: 'a' });
   });
 
-  it('uses a 15-point target for set 5 with the same 3-point lead', () => {
-    let state = currentSet(live(), 5, 14, 14, { a: 2, b: 2 });
-    state = points(state, 'a', 1);
-    expect(state.status).toBe('live');
-    state = points(state, 'a', 1);
-    expect(state.setScores[0]).toMatchObject({ teamA: 16, teamB: 14 });
-    expect(state.status).toBe('live');
+  it('uses a 15-point target for set 5 with the same 2-point lead', () => {
+    let state = currentSet(live(), 5, 14, 13, { a: 2, b: 2 });
     state = points(state, 'a', 1);
     expect(state.status).toBe('completed');
-    expect(state.winnerId).toBe('a');
+    expect(state.setScores[0]).toMatchObject({ teamA: 15, teamB: 13, winnerId: 'a' });
+    let narrow = currentSet(live(), 5, 14, 14, { a: 2, b: 2 });
+    narrow = points(narrow, 'a', 1);
+    expect(narrow.status).toBe('live');
+    narrow = points(narrow, 'a', 1);
+    expect(narrow.setScores[0]).toMatchObject({ teamA: 16, teamB: 14, winnerId: 'a' });
+    expect(narrow.status).toBe('completed');
+    expect(narrow.winnerId).toBe('a');
   });
 
   it('completes a match immediately when a team wins its third set', () => {

@@ -59,7 +59,7 @@ export function MatchRulesDialog({
           </div>
           <div className="config-field">
             <label>WIN BY</label>
-            <p className="config-dialog__hint">{config.bestOf === 3 ? '2 points' : '3 points'}</p>
+            <p className="config-dialog__hint">2 points</p>
           </div>
           <ConfigChoice label="TIMEOUTS / SET" value={config.timeoutsPerSet} options={[0, 1, 2, 3]} onChange={(value) => onChange({ timeoutsPerSet: value })} />
         </div>
