@@ -238,7 +238,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
         <SoundSettingsDialog open={soundSettingsOpen} onClose={() => setSoundSettingsOpen(false)} onClosed={() => setSoundSettingsOpen(false)} />
 
         <div className="control-footer">
-          <span className="keys-hint"><AppIcon name="action_key" size={14} /><span>KEYS <b>A</b> LEFT <b>L</b> RIGHT <b>SHIFT</b> REMOVE <b>Z</b> UNDO</span></span>
+          <span className="keys-hint"><AppIcon name="action_key" size={14} /><span>KEYS <b>A</b> LEFT <b>L</b> RIGHT <b>SHIFT</b> REMOVE <b>Z</b> UNDO <b>H</b> HORN</span></span>
           <a href={displayUrl} target="_blank" rel="noreferrer"><span>OPEN TV DISPLAY</span><AppIcon name="exit_to_app" size={14} /></a>
         </div>
         {error && (
