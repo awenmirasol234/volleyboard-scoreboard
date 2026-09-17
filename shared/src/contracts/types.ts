@@ -14,7 +14,7 @@ export interface SetScore {
 }
 
 export interface MatchConfig {
-  bestOf: 1 | 3 | 5;
+  bestOf: 3 | 5;
   pointsToWin: number;
   finalSetPoints: number;
   winBy: number;
@@ -30,21 +30,32 @@ export const DEFAULT_MATCH_CONFIG: MatchConfig = {
 };
 
 export function normalizeMatchConfig(input?: Partial<MatchConfig> | null): MatchConfig {
+  const bestOf = input?.bestOf === 3 ? 3 : 5;
+  if (bestOf === 3) {
+    return {
+      bestOf,
+      pointsToWin: 25,
+      finalSetPoints: 25,
+      winBy: 2,
+      timeoutsPerSet: input?.timeoutsPerSet ?? DEFAULT_MATCH_CONFIG.timeoutsPerSet,
+    };
+  }
   return {
-    bestOf: DEFAULT_MATCH_CONFIG.bestOf,
-    pointsToWin: DEFAULT_MATCH_CONFIG.pointsToWin,
-    finalSetPoints: DEFAULT_MATCH_CONFIG.finalSetPoints,
-    winBy: DEFAULT_MATCH_CONFIG.winBy,
+    bestOf,
+    pointsToWin: 25,
+    finalSetPoints: 15,
+    winBy: 3,
     timeoutsPerSet: input?.timeoutsPerSet ?? DEFAULT_MATCH_CONFIG.timeoutsPerSet,
   };
 }
 
 export function validateMatchConfig(input?: Partial<MatchConfig> | null): MatchConfig {
+  const bestOf = input?.bestOf ?? DEFAULT_MATCH_CONFIG.bestOf;
+  if (bestOf !== 3 && bestOf !== 5) throw new Error('bestOf must be 3 or 5');
   const cfg = normalizeMatchConfig(input);
-  if (input?.bestOf !== undefined && input.bestOf !== DEFAULT_MATCH_CONFIG.bestOf) throw new Error('bestOf is fixed at 5');
-  if (input?.pointsToWin !== undefined && input.pointsToWin !== DEFAULT_MATCH_CONFIG.pointsToWin) throw new Error('pointsToWin is fixed at 25');
-  if (input?.finalSetPoints !== undefined && input.finalSetPoints !== DEFAULT_MATCH_CONFIG.finalSetPoints) throw new Error('finalSetPoints is fixed at 15');
-  if (input?.winBy !== undefined && input.winBy !== DEFAULT_MATCH_CONFIG.winBy) throw new Error('winBy is fixed at 3');
+  if (input?.pointsToWin !== undefined && input.pointsToWin !== cfg.pointsToWin) throw new Error(`pointsToWin must be ${cfg.pointsToWin} for best-of-${cfg.bestOf}`);
+  if (input?.finalSetPoints !== undefined && input.finalSetPoints !== cfg.finalSetPoints) throw new Error(`finalSetPoints must be ${cfg.finalSetPoints} for best-of-${cfg.bestOf}`);
+  if (input?.winBy !== undefined && input.winBy !== cfg.winBy) throw new Error(`winBy must be ${cfg.winBy} for best-of-${cfg.bestOf}`);
   if (!Number.isInteger(cfg.timeoutsPerSet) || cfg.timeoutsPerSet < 0 || cfg.timeoutsPerSet > 10) throw new Error('timeoutsPerSet must be an integer between 0 and 10');
   return cfg;
 }

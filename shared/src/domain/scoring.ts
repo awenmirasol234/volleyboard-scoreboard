@@ -48,15 +48,16 @@ function withScore(state: MatchState, teamId: string, delta: 1 | -1): MatchState
 }
 
 function maybeCompleteSet(state: MatchState, teamId: string): MatchState {
+  const config = resolveConfig(state);
   const score = currentScore(state);
   const teamScore = teamId === state.teamAId ? score.teamA : score.teamB;
   const otherScore = teamId === state.teamAId ? score.teamB : score.teamA;
-  const target = state.currentSet === 5 ? 15 : 25;
-  if (teamScore < target || teamScore - otherScore < 3) return state;
+  const target = config.bestOf === 5 && state.currentSet === config.bestOf ? config.finalSetPoints : config.pointsToWin;
+  if (teamScore < target || teamScore - otherScore < config.winBy) return state;
 
   const setsWon = { ...state.setsWon, [teamId]: (state.setsWon[teamId] ?? 0) + 1 };
   const setScores = state.setScores.map((item) => item.set === state.currentSet ? { ...item, winnerId: teamId } : item);
-  if (setsWon[teamId] >= 3) {
+  if (setsWon[teamId] >= Math.ceil(config.bestOf / 2)) {
     return { ...state, setScores, setsWon, status: 'completed', winnerId: teamId, activeTimeoutTeamId: undefined };
   }
   return { ...state, setScores, setsWon, status: 'set-break', activeTimeoutTeamId: undefined };
@@ -109,7 +110,7 @@ export function applyAction(state: MatchState, action: MatchAction): ActionResul
     case 'NEXT_SET': {
       if (state.status !== 'set-break') throw new Error('There is no set break to continue');
       const config = resolveConfig(state);
-      if (state.currentSet >= 5) throw new Error('No next set is available');
+      if (state.currentSet >= config.bestOf) throw new Error('No next set is available');
       const nextSet = state.currentSet + 1;
       return {
         state: {
@@ -151,7 +152,7 @@ export function applyAction(state: MatchState, action: MatchAction): ActionResul
       }
       const setsA = state.setsWon[state.teamAId] ?? 0;
       const setsB = state.setsWon[state.teamBId] ?? 0;
-      const setsToWin = 3;
+      const setsToWin = Math.ceil(resolveConfig(state).bestOf / 2);
       const winnerId = setsA >= setsToWin
         ? state.teamAId
         : setsB >= setsToWin

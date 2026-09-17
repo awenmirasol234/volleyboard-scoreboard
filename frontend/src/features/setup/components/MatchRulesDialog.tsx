@@ -48,17 +48,18 @@ export function MatchRulesDialog({
         </div>
         <p className="config-dialog__hint">Applies to this match only</p>
         <div className="config-grid">
+          <ConfigChoice label="MATCH FORMAT" value={config.bestOf} options={[3, 5]} onChange={(value) => onChange({ bestOf: value as 3 | 5 })} />
           <div className="config-field">
-            <label>MATCH FORMAT</label>
-            <p className="config-dialog__hint">Best of 5 · first to 3 sets</p>
+            <label>FORMAT DETAIL</label>
+            <p className="config-dialog__hint">{config.bestOf === 3 ? 'Best of 3 · first to 2 sets' : 'Best of 5 · first to 3 sets'}</p>
           </div>
           <div className="config-field">
             <label>SET TARGETS</label>
-            <p className="config-dialog__hint">Sets 1–4: 25 · Set 5: 15</p>
+            <p className="config-dialog__hint">{config.bestOf === 3 ? 'Sets 1–3: 25' : 'Sets 1–4: 25 · Set 5: 15'}</p>
           </div>
           <div className="config-field">
             <label>WIN BY</label>
-            <p className="config-dialog__hint">3 points</p>
+            <p className="config-dialog__hint">{config.bestOf === 3 ? '2 points' : '3 points'}</p>
           </div>
           <ConfigChoice label="TIMEOUTS / SET" value={config.timeoutsPerSet} options={[0, 1, 2, 3]} onChange={(value) => onChange({ timeoutsPerSet: value })} />
         </div>

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { createInitialState, validateMatchConfig, type MatchAction, type MatchConfig, type MatchRecord, type MatchState } from '@volley/shared';
+import { createInitialState, normalizeMatchConfig, validateMatchConfig, type MatchAction, type MatchConfig, type MatchRecord, type MatchState } from '@volley/shared';
 import { MatchRepository } from '../repositories/match.repository.js';
 import { TeamRepository } from '../repositories/team.repository.js';
 import { hydrateState } from '../utils/hydrate.js';
@@ -23,6 +23,9 @@ export class MatchService {
   saveAction(id: string, action: MatchAction, state: MatchState, previousState: MatchState, canUndo = true): MatchRecord {
     const row = this.matchRepo.findRow(id);
     if (!row) throw new Error('Match not found');
+    const previousBestOf = normalizeMatchConfig(previousState.config).bestOf;
+    const nextBestOf = normalizeMatchConfig(state.config).bestOf;
+    if (previousBestOf !== nextBestOf) throw new Error('Match format cannot be changed after start');
     const undo = (JSON.parse(row.undo_json) as MatchState[]).map(hydrateState);
     if (canUndo) undo.push(hydrateState(previousState));
     const hydratedState = hydrateState(state);
