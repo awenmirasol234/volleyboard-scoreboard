@@ -111,7 +111,6 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
   const consoleStatusClass = state.status === 'completed' ? 'is-final' : state.status === 'setup' ? 'is-ready' : state.status === 'set-break' ? 'is-break' : 'is-live';
   const displayUrl = window.location.origin + '/view';
   const locked = state.status === 'completed' || state.status === 'set-break' || state.status === 'setup';
-  const winnable = state.status === 'live';
 
   return (
     <div className="control-page">
@@ -148,7 +147,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
         </div>
 
         <div className="control-layout">
-          <ScorePanel team={left} score={scoreFor(left.id)} onPoint={() => guardPoint({ type: 'POINT', teamId: left.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: left.id })} disabled={locked} pointDisabled={timeoutActive} timeoutRemaining={state.timeoutsRemaining[left.id] ?? 0} timeoutsPerSet={config.timeoutsPerSet} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: left.id })} timeoutDisabled={locked || timeoutActive} onWin={() => void send({ type: 'WIN_MATCH', teamId: left.id }, `Declare ${left.name} as match winner?`)} showWin={winnable} animation={animation} />
+          <ScorePanel team={left} score={scoreFor(left.id)} onPoint={() => guardPoint({ type: 'POINT', teamId: left.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: left.id })} disabled={locked} pointDisabled={timeoutActive} timeoutRemaining={state.timeoutsRemaining[left.id] ?? 0} timeoutsPerSet={config.timeoutsPerSet} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: left.id })} timeoutDisabled={locked || timeoutActive} animation={animation} />
 
           <section className="match-console" aria-label="Match controls">
             <span className={'mc-live-pill ' + consoleStatusClass}>{consoleStatus}</span>
@@ -200,7 +199,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
 
           </section>
 
-          <ScorePanel team={right} score={scoreFor(right.id)} onPoint={() => guardPoint({ type: 'POINT', teamId: right.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: right.id })} disabled={locked} pointDisabled={timeoutActive} timeoutRemaining={state.timeoutsRemaining[right.id] ?? 0} timeoutsPerSet={config.timeoutsPerSet} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: right.id })} timeoutDisabled={locked || timeoutActive} onWin={() => void send({ type: 'WIN_MATCH', teamId: right.id }, `Declare ${right.name} as match winner?`)} showWin={winnable} animation={animation} />
+          <ScorePanel team={right} score={scoreFor(right.id)} onPoint={() => guardPoint({ type: 'POINT', teamId: right.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: right.id })} disabled={locked} pointDisabled={timeoutActive} timeoutRemaining={state.timeoutsRemaining[right.id] ?? 0} timeoutsPerSet={config.timeoutsPerSet} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: right.id })} timeoutDisabled={locked || timeoutActive} animation={animation} />
         </div>
 
         <dialog

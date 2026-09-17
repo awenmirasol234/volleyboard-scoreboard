@@ -10,9 +10,6 @@ export function TeamActionsDialog({
   timeoutDisabled,
   onRemove,
   onTimeout,
-  onWin,
-  showWin,
-  winDisabled,
   onClose,
   onClosed,
 }: {
@@ -23,9 +20,6 @@ export function TeamActionsDialog({
   timeoutDisabled: boolean;
   onRemove: () => void;
   onTimeout: () => void;
-  onWin?: () => void;
-  showWin: boolean;
-  winDisabled: boolean;
   onClose: () => void;
   onClosed: () => void;
 }) {
@@ -53,7 +47,6 @@ export function TeamActionsDialog({
         <div className="team-actions-menu">
           <button type="button" className="team-actions-menu__button" onClick={() => { onRemove(); onClose(); }} disabled={disabled || score === 0}><AppIcon name="remove" size={18} /><span>REMOVE POINT</span></button>
           <button type="button" className="team-actions-menu__button" onClick={() => { onTimeout(); onClose(); }} disabled={timeoutDisabled}><AppIcon name="timer" size={18} /><span>CALL TIMEOUT</span></button>
-          {showWin && onWin && <button type="button" className="team-actions-menu__button team-actions-menu__button--warning" onClick={() => { onWin(); onClose(); }} disabled={winDisabled}><AppIcon name="trophy" size={18} /><span>WIN MATCH</span></button>}
         </div>
       </div>
     </dialog>

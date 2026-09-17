@@ -22,30 +22,29 @@ export interface MatchConfig {
 }
 
 export const DEFAULT_MATCH_CONFIG: MatchConfig = {
-  bestOf: 3,
+  bestOf: 5,
   pointsToWin: 25,
-  finalSetPoints: 25,
-  winBy: 2,
+  finalSetPoints: 15,
+  winBy: 3,
   timeoutsPerSet: 2,
 };
 
 export function normalizeMatchConfig(input?: Partial<MatchConfig> | null): MatchConfig {
-  if (!input) return { ...DEFAULT_MATCH_CONFIG };
   return {
-    bestOf: input.bestOf ?? DEFAULT_MATCH_CONFIG.bestOf,
-    pointsToWin: input.pointsToWin ?? DEFAULT_MATCH_CONFIG.pointsToWin,
-    finalSetPoints: input.finalSetPoints ?? DEFAULT_MATCH_CONFIG.finalSetPoints,
-    winBy: input.winBy ?? DEFAULT_MATCH_CONFIG.winBy,
-    timeoutsPerSet: input.timeoutsPerSet ?? DEFAULT_MATCH_CONFIG.timeoutsPerSet,
+    bestOf: DEFAULT_MATCH_CONFIG.bestOf,
+    pointsToWin: DEFAULT_MATCH_CONFIG.pointsToWin,
+    finalSetPoints: DEFAULT_MATCH_CONFIG.finalSetPoints,
+    winBy: DEFAULT_MATCH_CONFIG.winBy,
+    timeoutsPerSet: input?.timeoutsPerSet ?? DEFAULT_MATCH_CONFIG.timeoutsPerSet,
   };
 }
 
 export function validateMatchConfig(input?: Partial<MatchConfig> | null): MatchConfig {
   const cfg = normalizeMatchConfig(input);
-  if (![1, 3, 5].includes(cfg.bestOf as number)) throw new Error('bestOf must be 1, 3, or 5');
-  if (!Number.isInteger(cfg.pointsToWin) || cfg.pointsToWin < 1 || cfg.pointsToWin > 99) throw new Error('pointsToWin must be an integer between 1 and 99');
-  if (!Number.isInteger(cfg.finalSetPoints) || cfg.finalSetPoints < 1 || cfg.finalSetPoints > 99) throw new Error('finalSetPoints must be an integer between 1 and 99');
-  if (!Number.isInteger(cfg.winBy) || cfg.winBy < 1 || cfg.winBy > 10) throw new Error('winBy must be an integer between 1 and 10');
+  if (input?.bestOf !== undefined && input.bestOf !== DEFAULT_MATCH_CONFIG.bestOf) throw new Error('bestOf is fixed at 5');
+  if (input?.pointsToWin !== undefined && input.pointsToWin !== DEFAULT_MATCH_CONFIG.pointsToWin) throw new Error('pointsToWin is fixed at 25');
+  if (input?.finalSetPoints !== undefined && input.finalSetPoints !== DEFAULT_MATCH_CONFIG.finalSetPoints) throw new Error('finalSetPoints is fixed at 15');
+  if (input?.winBy !== undefined && input.winBy !== DEFAULT_MATCH_CONFIG.winBy) throw new Error('winBy is fixed at 3');
   if (!Number.isInteger(cfg.timeoutsPerSet) || cfg.timeoutsPerSet < 0 || cfg.timeoutsPerSet > 10) throw new Error('timeoutsPerSet must be an integer between 0 and 10');
   return cfg;
 }
@@ -79,7 +78,6 @@ export type MatchAction =
   | { type: 'NEXT_SET' }
   | { type: 'RESET_MATCH' }
   | { type: 'REMATCH' }
-  | { type: 'WIN_MATCH'; teamId: string }
   | { type: 'END_MATCH' };
 
 export interface MatchRecord {

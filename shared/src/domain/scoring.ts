@@ -48,18 +48,15 @@ function withScore(state: MatchState, teamId: string, delta: 1 | -1): MatchState
 }
 
 function maybeCompleteSet(state: MatchState, teamId: string): MatchState {
-  const config = resolveConfig(state);
   const score = currentScore(state);
   const teamScore = teamId === state.teamAId ? score.teamA : score.teamB;
   const otherScore = teamId === state.teamAId ? score.teamB : score.teamA;
-  const isFinalSet = state.currentSet === config.bestOf;
-  const target = isFinalSet ? config.finalSetPoints : config.pointsToWin;
-  if (teamScore < target || teamScore - otherScore < config.winBy) return state;
+  const target = state.currentSet === 5 ? 15 : 25;
+  if (teamScore < target || teamScore - otherScore < 3) return state;
 
   const setsWon = { ...state.setsWon, [teamId]: (state.setsWon[teamId] ?? 0) + 1 };
   const setScores = state.setScores.map((item) => item.set === state.currentSet ? { ...item, winnerId: teamId } : item);
-  const setsToWin = Math.ceil(config.bestOf / 2);
-  if (setsWon[teamId] >= setsToWin) {
+  if (setsWon[teamId] >= 3) {
     return { ...state, setScores, setsWon, status: 'completed', winnerId: teamId, activeTimeoutTeamId: undefined };
   }
   return { ...state, setScores, setsWon, status: 'set-break', activeTimeoutTeamId: undefined };
@@ -112,7 +109,7 @@ export function applyAction(state: MatchState, action: MatchAction): ActionResul
     case 'NEXT_SET': {
       if (state.status !== 'set-break') throw new Error('There is no set break to continue');
       const config = resolveConfig(state);
-      if (state.currentSet >= config.bestOf) throw new Error('No next set is available');
+      if (state.currentSet >= 5) throw new Error('No next set is available');
       const nextSet = state.currentSet + 1;
       return {
         state: {
@@ -137,28 +134,6 @@ export function applyAction(state: MatchState, action: MatchAction): ActionResul
       const next = createInitialState(state.matchId, state.teamAId, state.teamBId, cfg);
       return { state: { ...next, status: 'live', version: state.version + 1, lastAction: 'Rematch started' }, label: 'Rematch started' };
     }
-    case 'WIN_MATCH': {
-      if (state.status !== 'live') throw new Error('Match is not in a winnable state');
-      if (!teamExists(state, action.teamId)) throw new Error('Unknown team');
-      const config = resolveConfig(state);
-      const setsWon = { ...state.setsWon, [action.teamId]: (state.setsWon[action.teamId] ?? 0) + 1 };
-      const setScores = state.setScores.map((item) => item.set === state.currentSet ? { ...item, winnerId: action.teamId } : item);
-      const setsToWin = Math.ceil(config.bestOf / 2);
-      const isMatchWinning = setsWon[action.teamId] >= setsToWin;
-      return {
-        state: {
-          ...state,
-          setScores,
-          setsWon,
-          status: isMatchWinning ? 'completed' : 'set-break',
-          winnerId: isMatchWinning ? action.teamId : undefined,
-          activeTimeoutTeamId: undefined,
-          version: state.version + 1,
-          lastAction: isMatchWinning ? `Match won by ${action.teamId}` : `Set won by ${action.teamId}`,
-        },
-        label: isMatchWinning ? 'Match won' : 'Set won',
-      };
-    }
     case 'END_MATCH': {
       if (state.status === 'completed') throw new Error('Match is already completed');
       if (state.status === 'setup') {
@@ -176,7 +151,7 @@ export function applyAction(state: MatchState, action: MatchAction): ActionResul
       }
       const setsA = state.setsWon[state.teamAId] ?? 0;
       const setsB = state.setsWon[state.teamBId] ?? 0;
-      const setsToWin = Math.ceil(resolveConfig(state).bestOf / 2);
+      const setsToWin = 3;
       const winnerId = setsA >= setsToWin
         ? state.teamAId
         : setsB >= setsToWin
@@ -194,6 +169,8 @@ export function applyAction(state: MatchState, action: MatchAction): ActionResul
         label: 'Match ended',
       };
     }
+    default:
+      throw new Error('Unsupported match action');
   }
 }
 

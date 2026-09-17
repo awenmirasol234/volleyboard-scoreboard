@@ -50,7 +50,7 @@ export function SetupView({ teams, onCreated }: { teams: Team[]; onCreated: (mat
       <section className="setup-intro">
         <span className="eyebrow">MATCH CONTROL</span>
         <h1>Set the court.</h1>
-        <p>Choose the two squads, tune the rules, and send a clean live feed to the screen.</p>
+        <p>Choose the two squads, set timeout policy, and send a clean live feed to the screen.</p>
         <div className="venue-note"><span className="court-line" />LAN COURT NETWORK <span className="note-separator">•</span> NO INTERNET REQUIRED</div>
       </section>
 
@@ -92,7 +92,7 @@ export function SetupView({ teams, onCreated }: { teams: Team[]; onCreated: (mat
 
         <button ref={configTriggerRef} type="button" className="config-trigger" aria-haspopup="dialog" onClick={openConfig}>
           <span className="config-trigger__label"><AppIcon name="tune" size={16} /><span>MATCH RULES</span></span>
-          <span className="config-trigger__action">CONFIGURE RULES</span>
+          <span className="config-trigger__action">SET TIMEOUTS</span>
         </button>
 
         <div className="match-preview" aria-label="Match preview">

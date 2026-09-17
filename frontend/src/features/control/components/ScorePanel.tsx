@@ -15,9 +15,6 @@ export function ScorePanel({
   timeoutsPerSet,
   onTimeout,
   timeoutDisabled,
-  onWin,
-  showWin = false,
-  winDisabled = false,
   pointDisabled = false,
   animation,
 }: {
@@ -30,9 +27,6 @@ export function ScorePanel({
   timeoutsPerSet: number;
   onTimeout: () => void;
   timeoutDisabled: boolean;
-  onWin?: () => void;
-  showWin?: boolean;
-  winDisabled?: boolean;
   pointDisabled?: boolean;
   animation?: MatchAnimationEvent | null;
 }) {
@@ -133,9 +127,6 @@ export function ScorePanel({
         timeoutDisabled={timeoutDisabled}
         onRemove={onRemove}
         onTimeout={onTimeout}
-        onWin={onWin}
-        showWin={showWin}
-        winDisabled={winDisabled}
         onClose={closeTeamActions}
         onClosed={handleTeamActionsClosed}
       />

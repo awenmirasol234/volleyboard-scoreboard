@@ -48,10 +48,18 @@ export function MatchRulesDialog({
         </div>
         <p className="config-dialog__hint">Applies to this match only</p>
         <div className="config-grid">
-          <ConfigChoice label="BEST OF" value={config.bestOf} options={[1, 3, 5]} onChange={(value) => onChange({ bestOf: value as MatchConfig['bestOf'] })} />
-          <ConfigChoice label="POINTS TO WIN" value={config.pointsToWin} options={[15, 21, 25]} onChange={(value) => onChange({ pointsToWin: value })} />
-          <ConfigChoice label="FINAL SET" value={config.finalSetPoints} options={[15, 25]} onChange={(value) => onChange({ finalSetPoints: value })} />
-          <ConfigChoice label="WIN BY" value={config.winBy} options={[1, 2]} onChange={(value) => onChange({ winBy: value })} />
+          <div className="config-field">
+            <label>MATCH FORMAT</label>
+            <p className="config-dialog__hint">Best of 5 · first to 3 sets</p>
+          </div>
+          <div className="config-field">
+            <label>SET TARGETS</label>
+            <p className="config-dialog__hint">Sets 1–4: 25 · Set 5: 15</p>
+          </div>
+          <div className="config-field">
+            <label>WIN BY</label>
+            <p className="config-dialog__hint">3 points</p>
+          </div>
           <ConfigChoice label="TIMEOUTS / SET" value={config.timeoutsPerSet} options={[0, 1, 2, 3]} onChange={(value) => onChange({ timeoutsPerSet: value })} />
         </div>
         {configError && <div className="error-banner" role="alert">{configError}</div>}
