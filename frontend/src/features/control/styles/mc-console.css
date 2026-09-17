@@ -115,10 +115,8 @@
   display: grid;
   gap: 4px;
   min-height: 0;
-  max-height: clamp(96px, 16vh, 168px);
   margin: 0;
   padding: 0;
-  overflow-y: auto;
   list-style: none;
 }
 .mc-history-row {
