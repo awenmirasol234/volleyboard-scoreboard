@@ -103,6 +103,9 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
   const currentScore = state.setScores.find((item) => item.set === state.currentSet) ?? { teamA: 0, teamB: 0 };
   const scoreFor = (id: string) => id === state.teamAId ? currentScore.teamA : currentScore.teamB;
   const config = state.config ?? DEFAULT_MATCH_CONFIG;
+  const completedSet = state.status === 'set-break' ? state.setScores.find((item) => item.set === state.currentSet) : undefined;
+  const resultWinnerId = state.status === 'completed' ? state.winnerId : completedSet?.winnerId;
+  const resultType = state.status === 'completed' ? 'match' : state.status === 'set-break' && resultWinnerId ? 'set' : undefined;
   const leftSetsWon = state.setsWon[left.id] ?? 0;
   const rightSetsWon = state.setsWon[right.id] ?? 0;
   
@@ -147,7 +150,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
         </div>
 
         <div className="control-layout">
-          <ScorePanel team={left} score={scoreFor(left.id)} onPoint={() => guardPoint({ type: 'POINT', teamId: left.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: left.id })} disabled={locked} pointDisabled={timeoutActive} timeoutRemaining={state.timeoutsRemaining[left.id] ?? 0} timeoutsPerSet={config.timeoutsPerSet} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: left.id })} timeoutDisabled={locked || timeoutActive} animation={animation} />
+          <ScorePanel team={left} score={scoreFor(left.id)} onPoint={() => guardPoint({ type: 'POINT', teamId: left.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: left.id })} disabled={locked} pointDisabled={timeoutActive} timeoutRemaining={state.timeoutsRemaining[left.id] ?? 0} timeoutsPerSet={config.timeoutsPerSet} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: left.id })} timeoutDisabled={locked || timeoutActive} animation={animation} winnerId={resultWinnerId} resultType={resultType} />
 
           <section className="match-console" aria-label="Match controls">
             <span className={'mc-live-pill ' + consoleStatusClass}>{consoleStatus}</span>
@@ -199,7 +202,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
 
           </section>
 
-          <ScorePanel team={right} score={scoreFor(right.id)} onPoint={() => guardPoint({ type: 'POINT', teamId: right.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: right.id })} disabled={locked} pointDisabled={timeoutActive} timeoutRemaining={state.timeoutsRemaining[right.id] ?? 0} timeoutsPerSet={config.timeoutsPerSet} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: right.id })} timeoutDisabled={locked || timeoutActive} animation={animation} />
+          <ScorePanel team={right} score={scoreFor(right.id)} onPoint={() => guardPoint({ type: 'POINT', teamId: right.id })} onRemove={() => void send({ type: 'REMOVE_POINT', teamId: right.id })} disabled={locked} pointDisabled={timeoutActive} timeoutRemaining={state.timeoutsRemaining[right.id] ?? 0} timeoutsPerSet={config.timeoutsPerSet} onTimeout={() => void send({ type: 'START_TIMEOUT', teamId: right.id })} timeoutDisabled={locked || timeoutActive} animation={animation} winnerId={resultWinnerId} resultType={resultType} />
         </div>
 
         <dialog

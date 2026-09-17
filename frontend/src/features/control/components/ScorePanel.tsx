@@ -17,6 +17,8 @@ export function ScorePanel({
   timeoutDisabled,
   pointDisabled = false,
   animation,
+  winnerId,
+  resultType,
 }: {
   team: Team;
   score: number;
@@ -29,6 +31,8 @@ export function ScorePanel({
   timeoutDisabled: boolean;
   pointDisabled?: boolean;
   animation?: MatchAnimationEvent | null;
+  winnerId?: string;
+  resultType?: 'set' | 'match';
 }) {
   const [teamActionsOpen, setTeamActionsOpen] = useState(false);
   const teamActionsDialogRef = useRef<HTMLDialogElement>(null);
@@ -57,6 +61,10 @@ export function ScorePanel({
   const isWinnerAnimation = (animation?.type === 'set-complete' || animation?.type === 'match-complete') && animation.teamId === team.id;
   const isTimeoutAnimation = (animation?.type === 'timeout-start' || animation?.type === 'timeout-end') && animation.teamId === team.id;
   const isSideSwapAnimation = animation?.type === 'sides-swapped';
+  const hasResult = Boolean(resultType && winnerId);
+  const isResultWinner = hasResult && winnerId === team.id;
+  const isResultLoser = hasResult && winnerId !== team.id;
+  const resultLabel = resultType === 'match' ? 'MATCH' : 'SET';
   const showMotionOverlay = isTeamAnimation || isWinnerAnimation || isTimeoutAnimation || isSideSwapAnimation;
   const panelClassName = [
     'team-panel',
@@ -64,6 +72,8 @@ export function ScorePanel({
     isWinnerAnimation ? 'is-event-winner' : '',
     isTimeoutAnimation ? 'is-timeout-changing' : '',
     isSideSwapAnimation ? 'is-sides-swapping' : '',
+    isResultWinner ? 'is-result-winner' : '',
+    isResultLoser ? 'is-result-loser' : '',
   ].filter(Boolean).join(' ');
   const scoreClassName = [
     'team-score-number',
@@ -80,6 +90,9 @@ export function ScorePanel({
         <div className="team-panel-identity">
           <span className="team-side-label">TEAM</span>
           <h2 className="team-panel-name">{team.name}</h2>
+          {hasResult && <span className={'team-panel-result ' + (isResultWinner ? 'is-winner' : 'is-loser')}>
+            {resultLabel} {isResultWinner ? 'WINNER' : 'RUNNER-UP'}
+          </span>}
         </div>
       </header>
 
