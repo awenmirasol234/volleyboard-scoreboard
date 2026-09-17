@@ -8,6 +8,7 @@ export function useControlKeyboard(
   send: (action: MatchAction) => void,
 ) {
   useEffect(() => {
+    const stop = () => stopHorn();
     const down = (event: KeyboardEvent) => {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes((event.target as HTMLElement)?.tagName)) return;
       if (event.key.toLowerCase() === 'h') {
@@ -22,13 +23,21 @@ export function useControlKeyboard(
       else if (event.key.toLowerCase() === 'l') void send({ type: event.shiftKey ? 'REMOVE_POINT' : 'POINT', teamId: rightTeamId });
     };
     const up = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() === 'h') stopHorn();
+      if (event.key.toLowerCase() === 'h') stop();
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') stop();
     };
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
+    window.addEventListener('blur', stop);
+    document.addEventListener('visibilitychange', onVisibilityChange);
     return () => {
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', stop);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      stop();
     };
   }, [leftTeamId, rightTeamId, send]);
 }
