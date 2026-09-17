@@ -4,6 +4,7 @@ import type { MatchState } from '../src/contracts/types.js';
 import { DEFAULT_MATCH_CONFIG, normalizeMatchConfig, validateMatchConfig } from '../src/contracts/types.js';
 
 const live = () => beginMatch(createInitialState('test', 'a', 'b'));
+const live5 = () => beginMatch(createInitialState('test-5', 'a', 'b', { bestOf: 5 }));
 
 function points(state: MatchState, teamId: string, count: number): MatchState {
   for (let index = 0; index < count; index += 1) {
@@ -17,8 +18,8 @@ function currentSet(state: MatchState, set: number, teamA: number, teamB: number
 }
 
 describe('volleyball scoring', () => {
-  it('uses best-of-5 defaults and derives best-of-3 rules', () => {
-    expect(DEFAULT_MATCH_CONFIG).toEqual({ bestOf: 5, pointsToWin: 25, finalSetPoints: 15, winBy: 2, timeoutsPerSet: 2 });
+  it('uses best-of-3 defaults and derives best-of-5 rules', () => {
+    expect(DEFAULT_MATCH_CONFIG).toEqual({ bestOf: 3, pointsToWin: 25, finalSetPoints: 25, winBy: 2, timeoutsPerSet: 2 });
     expect(normalizeMatchConfig(null)).toEqual(DEFAULT_MATCH_CONFIG);
     expect(normalizeMatchConfig({ bestOf: 3, timeoutsPerSet: 1 })).toEqual({
       bestOf: 3,
@@ -38,9 +39,9 @@ describe('volleyball scoring', () => {
 
   it('rejects conflicting scoring configuration while preserving timeout configuration', () => {
     expect(() => validateMatchConfig({ bestOf: 4 } as never)).toThrow('bestOf must be 3 or 5');
-    expect(() => validateMatchConfig({ pointsToWin: 21 })).toThrow('pointsToWin must be 25 for best-of-5');
-    expect(() => validateMatchConfig({ finalSetPoints: 25 })).toThrow('finalSetPoints must be 15 for best-of-5');
-    expect(() => validateMatchConfig({ winBy: 3 })).toThrow('winBy must be 2 for best-of-5');
+    expect(() => validateMatchConfig({ pointsToWin: 21 })).toThrow('pointsToWin must be 25 for best-of-3');
+    expect(() => validateMatchConfig({ finalSetPoints: 15 })).toThrow('finalSetPoints must be 25 for best-of-3');
+    expect(() => validateMatchConfig({ winBy: 3 })).toThrow('winBy must be 2 for best-of-3');
     expect(() => validateMatchConfig({ bestOf: 3, winBy: 3 })).toThrow('winBy must be 2 for best-of-3');
     expect(() => validateMatchConfig({ bestOf: 3, finalSetPoints: 15 })).toThrow('finalSetPoints must be 25 for best-of-3');
     expect(validateMatchConfig({ bestOf: 3 })).toEqual({
@@ -191,11 +192,11 @@ describe('volleyball scoring', () => {
   });
 
   it('uses a 15-point target for set 5 with the same 2-point lead', () => {
-    let state = currentSet(live(), 5, 14, 13, { a: 2, b: 2 });
+    let state = currentSet(live5(), 5, 14, 13, { a: 2, b: 2 });
     state = points(state, 'a', 1);
     expect(state.status).toBe('completed');
     expect(state.setScores[0]).toMatchObject({ teamA: 15, teamB: 13, winnerId: 'a' });
-    let narrow = currentSet(live(), 5, 14, 14, { a: 2, b: 2 });
+    let narrow = currentSet(live5(), 5, 14, 14, { a: 2, b: 2 });
     narrow = points(narrow, 'a', 1);
     expect(narrow.status).toBe('live');
     narrow = points(narrow, 'a', 1);
@@ -205,7 +206,7 @@ describe('volleyball scoring', () => {
   });
 
   it('completes a match immediately when a team wins its third set', () => {
-    let state = live();
+    let state = live5();
     state = points(state, 'a', 25);
     expect(state.status).toBe('set-break');
     state = applyAction(state, { type: 'NEXT_SET' }).state;
@@ -221,7 +222,7 @@ describe('volleyball scoring', () => {
   });
 
   it('allows a 3-1 match and does not start a fifth set', () => {
-    let state = live();
+    let state = live5();
     state = points(state, 'a', 25);
     state = applyAction(state, { type: 'NEXT_SET' }).state;
     state = points(state, 'b', 25);
@@ -236,7 +237,7 @@ describe('volleyball scoring', () => {
   });
 
   it('advances to set 5 only at 2-2 and resets its score and timeouts', () => {
-    let state = live();
+    let state = live5();
     state = points(state, 'a', 25);
     state = applyAction(state, { type: 'NEXT_SET' }).state;
     state = points(state, 'b', 25);
@@ -252,7 +253,7 @@ describe('volleyball scoring', () => {
   });
 
   it('blocks points during a set break and after match completion', () => {
-    let state = points(live(), 'a', 25);
+    let state = points(live5(), 'a', 25);
     expect(() => applyAction(state, { type: 'POINT', teamId: 'a' })).toThrow('Match is not accepting points');
     state = applyAction(state, { type: 'NEXT_SET' }).state;
     state = points(state, 'a', 25);

@@ -11,7 +11,7 @@ A production-grade volleyball scoring system for local gyms, school tournaments,
 - **LAN-only architecture** — runs entirely on a local network; host laptop serves both controller and TV from a single origin.
 - **Controller vs. TV separation** — `/control` is the operator surface (setup, scoring, timeouts); `/view` is a read-only, big-type TV display with fullscreen support.
 - **Real-time sync** — `useLiveMatch` hook + Fastify WebSocket (`/ws`) pushes every `MatchState` change instantly; auto-reconnect with exponential backoff, jitter, and visibility/online handlers.
-- **Full scoring engine** — fixed best-of-5 rally-point logic, 25/15 set targets, win-by-3 rules, set-break flow, and timeout tracking in `@volley/shared`.
+- **Full scoring engine** — configurable best-of-3 (default) or best-of-5 rally-point logic, 25-point set targets for best-of-3 and 25/15 targets for best-of-5, win-by-2 rules, set-break flow, and timeout tracking in `@volley/shared`.
 - **Keyboard-first operation** — point/remove/undo/swap without taking hands off the keyboard.
 - **Persistent matches** — SQLite via `ScoreboardDb`; survives refresh, restart, and container volume mounts.
 - **Configurable sound effects** — upload, preview, enable, reset, and persist sounds for match events and the TV curtain intro.
@@ -49,7 +49,7 @@ volleyball_scoreboard/
 │   ├── package.json
 │   ├── src/
 │       ├── contracts/types.ts  # MatchStatus, Team, SetScore, MatchState, MatchAction, MatchRecord, ActionResult
- │       ├── domain/scoring.ts   # createInitialState, applyAction, best-of-5 / 25 / 15 targets, win-by-3 logic
+ │       ├── domain/scoring.ts   # createInitialState, applyAction, best-of-3 / best-of-5 targets, win-by-2 logic
 │       ├── data/teams.ts       # TEAM_SEED (PALAGSING, SAKOL, TUMPI, KUGAY)
 │       ├── index.ts            # re-exports contracts + data + domain
 │   └── tests/
@@ -279,9 +279,9 @@ All actions are sent via `POST /api/matches/:id/actions` (`features/match/servic
 
 Implemented in `shared/src/domain/scoring.ts`:
 
-- **Best-of-5** — the first team to win **3 sets** wins the match.
-- **Points per set** — sets 1–4 use a **25-point target**; set 5 uses a **15-point target**.
-- **Win by 3** — a set completes only when the scoring team reaches its target and leads by at least 3 points. There is no upper score cap.
+- **Best-of-3 (default)** — the first team to win **2 sets** wins the match. Best-of-5 is available from **MATCH RULES**.
+- **Points per set** — best-of-3 uses a **25-point target** for sets 1–3; best-of-5 uses **25** for sets 1–4 and **15** for set 5.
+- **Win by 2** — a set completes only when the scoring team reaches its target and leads by at least 2 points. There is no upper score cap.
 - **Timeouts** — **2 per team per set** (`TIMEOUTS_PER_SET = 2`), stored in `timeoutsRemaining`; decremented on `START_TIMEOUT`, cleared on set completion, reset on `NEXT_SET`.
 - **Set-break flow** — when a set is won, `status` → `"set-break"` and `activeTimeoutTeamId` is cleared. Operator clicks **NEXT SET** to start the next set. On the TV this renders as `SET N COMPLETE`.
 - **Match completion** — a valid set win that gives a team its third set sets `status` → `"completed"` with `endReason: "winner"`; the TV keeps the winning team visible. `END_MATCH` remains an administrative termination action with `endReason: "manual"`, and the TV remains visible until **EXIT TO SETUP**.
@@ -367,7 +367,7 @@ Invoke-RestMethod http://localhost:3000/api/teams
 | `GET` | `/api/matches/active` | — | Current active match or `null` |
 | `GET` | `/api/matches/display` | — | Latest active or completed-visible match; `null` after **EXIT TO SETUP** |
 | `GET` | `/api/matches/:id` | — | Match by ID (`404` if not found) |
-| `POST` | `/api/matches` | `{ teamAId, teamBId, config?: { timeoutsPerSet } }` | Create fixed Best-of-5 match; `201` + `MatchRecord`; broadcasts to WS |
+| `POST` | `/api/matches` | `{ teamAId, teamBId, config?: { bestOf, timeoutsPerSet } }` | Create a best-of-3 match by default, or best-of-5 when selected; `201` + `MatchRecord`; broadcasts to WS |
 | `POST` | `/api/matches/:id/actions` | `{ action: MatchAction }` | Apply scoring action; broadcasts |
 | `POST` | `/api/matches/:id/abort` | — | Mark the match aborted and clear it from the TV display |
 | `DELETE` | `/api/matches/:id` | — | Abort alias (same effect) |

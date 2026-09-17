@@ -23,15 +23,15 @@ export interface MatchConfig {
 }
 
 export const DEFAULT_MATCH_CONFIG: MatchConfig = {
-  bestOf: 5,
+  bestOf: 3,
   pointsToWin: 25,
-  finalSetPoints: 15,
+  finalSetPoints: 25,
   winBy: 2,
   timeoutsPerSet: 2,
 };
 
 export function normalizeMatchConfig(input?: (Partial<MatchConfig> & { scoringSystem?: unknown }) | null): MatchConfig {
-  const bestOf = input?.bestOf === 3 ? 3 : 5;
+  const bestOf = input?.bestOf === undefined ? DEFAULT_MATCH_CONFIG.bestOf : input.bestOf === 3 ? 3 : 5;
   if (bestOf === 3) {
     return {
       bestOf,
