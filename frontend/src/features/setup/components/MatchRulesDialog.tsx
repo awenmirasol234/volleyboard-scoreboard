@@ -41,27 +41,19 @@ export function MatchRulesDialog({
       <div className="config-dialog__panel">
         <div className="config-dialog__head">
           <div>
-            <span className="eyebrow">MATCH RULES</span>
-            <h3 id="config-dialog-title">Configure match rules</h3>
+            <h3 id="config-dialog-title">Match rules</h3>
           </div>
           <button type="button" className="config-dialog__close" aria-label="Close match rules" onClick={onClose}>✕</button>
         </div>
         <p className="config-dialog__hint">Applies to this match only</p>
         <div className="config-grid">
           <ConfigChoice label="MATCH FORMAT" value={config.bestOf} options={[3, 5]} onChange={(value) => onChange({ bestOf: value as 3 | 5 })} />
-          <div className="config-field">
-            <label>FORMAT DETAIL</label>
-            <p className="config-dialog__hint">{config.bestOf === 3 ? 'Best of 3 · first to 2 sets' : 'Best of 5 · first to 3 sets'}</p>
-          </div>
-          <div className="config-field">
-            <label>SET TARGETS</label>
-            <p className="config-dialog__hint">{config.bestOf === 3 ? 'Sets 1–3: 25' : 'Sets 1–4: 25 · Set 5: 15'}</p>
-          </div>
-          <div className="config-field">
-            <label>WIN BY</label>
-            <p className="config-dialog__hint">2 points</p>
-          </div>
-          <ConfigChoice label="TIMEOUTS / SET" value={config.timeoutsPerSet} options={[0, 1, 2, 3]} onChange={(value) => onChange({ timeoutsPerSet: value })} />
+          <p className="config-dialog__summary">
+            {config.bestOf === 3
+              ? 'Best of 3 · first to 2 sets · sets to 25 · win by 2'
+              : 'Best of 5 · first to 3 sets · sets 1–4 to 25 · set 5 to 15 · win by 2'}
+          </p>
+          <ConfigChoice label="Timeouts per Set" value={config.timeoutsPerSet} options={[0, 1, 2, 3]} onChange={(value) => onChange({ timeoutsPerSet: value })} />
         </div>
         {configError && <div className="error-banner" role="alert">{configError}</div>}
         <div className="config-dialog__actions">
