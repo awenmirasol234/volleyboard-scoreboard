@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { MatchRecord, Team } from '@volley/shared';
 import { fetchTeams, useLiveMatch, useMatchAnimation, useMatchSounds } from '../../match';
 import { useSoundMuted } from '../../audio';
-import { useFullscreen } from '../hooks/useFullscreen';
+import { useFullscreen } from '../../../hooks/useFullscreen';
 import { useActiveMatchPolling } from '../hooks/useActiveMatchPolling';
 import { CurtainIntro } from '../components/CurtainIntro';
 import { TvWaitingScreen } from '../components/TvWaitingScreen';
