@@ -68,7 +68,7 @@ export function TvMatchDisplay({
                 <span aria-label={right.name + ' sets won'}>{rightSets}</span>
               </div>
             )}
-            {!isSetup && state.setScores[0]?.winnerId && <TvSetTable sets={state.setScores} leftName={left.name} rightName={right.name} currentSet={state.currentSet} animation={animation} />}
+            {!isSetup && state.setScores[0]?.winnerId && <TvSetTable sets={state.setScores} leftName={left.name} rightName={right.name} currentSet={state.currentSet} animation={animation} leftTeamId={state.leftTeamId} teamAId={state.teamAId} />}
             {matchStatus && <div className={'tv-match-status ' + (animation?.type === 'match-complete' ? 'is-match-complete' : '')} aria-live="polite">{matchStatus}</div>}
             {state.status === 'completed' && winner && (
               <div className={'tv-match-winner ' + (animation?.type === 'match-complete' ? 'is-match-complete' : '')} aria-live="polite">
