@@ -26,10 +26,17 @@ test('aborting a completed match clears its winner for the waiting display', () 
   const completed = { ...match.state, status: 'completed' as const, winnerId: 'palagsing', version: 1 };
   db.saveAction(match.id, { type: 'END_MATCH' }, completed, match.state);
 
+  assert.equal(db.getActiveMatch(), undefined);
+
   const cleared = db.abortMatch(match.id);
 
   assert.equal(cleared.state.status, 'completed');
   assert.equal(cleared.state.winnerId, undefined);
+  assert.equal(db.getActiveMatch(), undefined);
+
+  const next = db.createMatch('palagsing', 'sakol');
+  assert.notEqual(next.id, match.id);
+  assert.equal(db.getActiveMatch()?.id, next.id);
   db.close();
 });
 

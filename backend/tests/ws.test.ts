@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { createInitialState } from '@volley/shared';
 import type { MatchRecord } from '@volley/shared';
 import { addViewer, broadcast, sendToViewer, viewers } from '../src/ws/broadcast.js';
+import { createScoreboardDb } from '../src/db/composition.js';
+import { createWsHandler } from '../src/ws/handler.js';
 
 class FakeSocket {
   readyState = 1;
@@ -68,4 +70,19 @@ test('removes a viewer when sending fails without interrupting broadcast', () =>
   assert.match(healthySocket.sent[0], /MATCH_STATE/);
   assert.equal(sendToViewer(asSocket(healthySocket), 'follow-up'), true);
   assert.equal(healthySocket.sent[1], 'follow-up');
+});
+
+test('does not send a completed match as the initial active display state', () => {
+  const db = createScoreboardDb(':memory:');
+  const match = db.createMatch('palagsing', 'sakol');
+  const completed = { ...match.state, status: 'completed' as const, winnerId: 'palagsing', version: 1 };
+  db.saveAction(match.id, { type: 'END_MATCH' }, completed, match.state);
+
+  const socket = new FakeSocket();
+  const handler = createWsHandler(db);
+  handler(asSocket(socket), { query: {} } as never);
+
+  assert.equal(socket.sent.length, 0);
+  assert.equal(viewers.has(asSocket(socket)), true);
+  db.close();
 });

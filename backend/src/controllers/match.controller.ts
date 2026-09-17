@@ -16,7 +16,7 @@ type ActionBody = { action?: MatchAction };
 
 export function registerMatchRoutes(app: FastifyInstance, db: ScoreboardDb) {
   app.get('/api/matches/active', async () => {
-    const match = db.getLatestMatch();
+    const match = db.getActiveMatch();
     return match ? publicMatch(match) : null;
   });
 

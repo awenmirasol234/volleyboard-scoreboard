@@ -15,7 +15,13 @@ export function ViewDisplay() {
   const [curtainKey, setCurtainKey] = useState('waiting');
   const [muted, , toggleMuted] = useSoundMuted('tv');
   useEffect(() => { void fetchTeams().then(setTeams); }, []);
-  const onMatch = useCallback((next: MatchRecord) => { setMatch(next); setConnected(true); }, []);
+  const onMatch = useCallback((next: MatchRecord) => {
+    setMatch((current) => {
+      if (current && current.id === next.id && next.state.version <= current.state.version) return current;
+      return next;
+    });
+    setConnected(true);
+  }, []);
   const onStatus = useCallback((next: boolean) => setConnected(next), []);
   useLiveMatch(null, onMatch, onStatus);
   useActiveMatchPolling(match, setMatch, connected);
@@ -25,13 +31,8 @@ export function ViewDisplay() {
 
   const activeMatchId = match?.id ?? null;
   if (activeMatchId && activeMatchId !== curtainKey) setCurtainKey(activeMatchId);
-  const hasCompletedWinner = Boolean(
-    match?.state.status === 'completed' &&
-    match.state.winnerId &&
-    teams.some((item) => item.id === match.state.winnerId),
-  );
 
-  if (!match || teams.length < 2 || (match.state.status === 'completed' && !hasCompletedWinner)) {
+  if (!match || teams.length < 2 || match.state.status === 'completed') {
     return (
       <>
         <CurtainIntro key={curtainKey} />
