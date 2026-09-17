@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { abortMatch, deleteMatch, endMatch } from '../../match';
+import { abortMatch, deleteMatch } from '../../match';
 
 export function useLiveControlExit(matchId: string, status: string, onNewMatch: (() => void) | undefined, setError: (message: string) => void) {
   return useCallback(async () => {
@@ -16,15 +16,11 @@ export function useLiveControlExit(matchId: string, status: string, onNewMatch: 
     }
     setError('');
     try {
-      await endMatch(matchId);
+      await abortMatch(matchId);
       if (onNewMatch) onNewMatch(); else window.location.reload();
-    } catch (e) {
+    } catch {
       try {
-        try {
-          await abortMatch(matchId);
-        } catch {
-          await deleteMatch(matchId);
-        }
+        await deleteMatch(matchId);
         if (onNewMatch) onNewMatch(); else window.location.reload();
       } catch (e2) {
         setError(e2 instanceof Error ? e2.message : 'Action failed');
