@@ -49,7 +49,6 @@ export function MatchRulesDialog({
         <p className="config-dialog__hint">Applies to this match only</p>
         <div className="config-grid">
           <ConfigChoice label="MATCH FORMAT" value={config.bestOf} options={[3, 5]} onChange={(value) => onChange({ bestOf: value as 3 | 5 })} />
-          <ConfigChoice label="SCORING SYSTEM" value={config.scoringSystem ?? 'standard'} options={['standard', 'slide2']} labels={{ standard: 'Standard', slide2: 'Slide 2' }} onChange={(value) => onChange({ scoringSystem: value as 'standard' | 'slide2' })} />
           <div className="config-field">
             <label>FORMAT DETAIL</label>
             <p className="config-dialog__hint">{config.bestOf === 3 ? 'Best of 3 · first to 2 sets' : 'Best of 5 · first to 3 sets'}</p>
@@ -60,7 +59,7 @@ export function MatchRulesDialog({
           </div>
           <div className="config-field">
             <label>WIN BY</label>
-            <p className="config-dialog__hint">{config.bestOf === 3 || config.scoringSystem === 'slide2' ? '2 points' : '3 points'}</p>
+            <p className="config-dialog__hint">{config.bestOf === 3 ? '2 points' : '3 points'}</p>
           </div>
           <ConfigChoice label="TIMEOUTS / SET" value={config.timeoutsPerSet} options={[0, 1, 2, 3]} onChange={(value) => onChange({ timeoutsPerSet: value })} />
         </div>

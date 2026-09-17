@@ -18,11 +18,10 @@ function currentSet(state: MatchState, set: number, teamA: number, teamB: number
 
 describe('volleyball scoring', () => {
   it('uses best-of-5 defaults and derives best-of-3 rules', () => {
-    expect(DEFAULT_MATCH_CONFIG).toEqual({ bestOf: 5, scoringSystem: 'standard', pointsToWin: 25, finalSetPoints: 15, winBy: 3, timeoutsPerSet: 2 });
+    expect(DEFAULT_MATCH_CONFIG).toEqual({ bestOf: 5, pointsToWin: 25, finalSetPoints: 15, winBy: 3, timeoutsPerSet: 2 });
     expect(normalizeMatchConfig(null)).toEqual(DEFAULT_MATCH_CONFIG);
     expect(normalizeMatchConfig({ bestOf: 3, timeoutsPerSet: 1 })).toEqual({
       bestOf: 3,
-      scoringSystem: 'standard',
       pointsToWin: 25,
       finalSetPoints: 25,
       winBy: 2,
@@ -30,7 +29,6 @@ describe('volleyball scoring', () => {
     });
     expect(normalizeMatchConfig({ bestOf: 5, timeoutsPerSet: 1 })).toEqual({
       bestOf: 5,
-      scoringSystem: 'standard',
       pointsToWin: 25,
       finalSetPoints: 15,
       winBy: 3,
@@ -47,7 +45,6 @@ describe('volleyball scoring', () => {
     expect(() => validateMatchConfig({ bestOf: 3, finalSetPoints: 15 })).toThrow('finalSetPoints must be 25 for best-of-3');
     expect(validateMatchConfig({ bestOf: 3 })).toEqual({
       bestOf: 3,
-      scoringSystem: 'standard',
       pointsToWin: 25,
       finalSetPoints: 25,
       winBy: 2,
@@ -59,49 +56,72 @@ describe('volleyball scoring', () => {
     });
   });
 
-  it('derives Slide 2 rules for best-of-3 with 25-25-25 targets and win-by-2', () => {
-    expect(normalizeMatchConfig({ bestOf: 3, scoringSystem: 'slide2' })).toEqual({
+  it('derives best-of-3 rules as 25-25-25 targets with win-by-2', () => {
+    expect(normalizeMatchConfig({ bestOf: 3 })).toEqual({
       bestOf: 3,
-      scoringSystem: 'slide2',
       pointsToWin: 25,
       finalSetPoints: 25,
       winBy: 2,
       timeoutsPerSet: 2,
     });
-    expect(validateMatchConfig({ bestOf: 3, scoringSystem: 'slide2' })).toMatchObject({
+    expect(validateMatchConfig({ bestOf: 3 })).toMatchObject({
       bestOf: 3,
-      scoringSystem: 'slide2',
       pointsToWin: 25,
       finalSetPoints: 25,
       winBy: 2,
     });
-    expect(normalizeMatchConfig({ pointsToWin: 25 } as never)).toMatchObject({ scoringSystem: 'standard' });
   });
 
-  it('derives Slide 2 rules for best-of-5 with 25-25-25-25-15 targets and win-by-2', () => {
-    expect(normalizeMatchConfig({ bestOf: 5, scoringSystem: 'slide2' })).toEqual({
+  it('derives best-of-5 rules as 25-25-25-25-15 targets with win-by-3', () => {
+    expect(normalizeMatchConfig({ bestOf: 5 })).toEqual({
       bestOf: 5,
-      scoringSystem: 'slide2',
       pointsToWin: 25,
       finalSetPoints: 15,
+      winBy: 3,
+      timeoutsPerSet: 2,
+    });
+    expect(validateMatchConfig({ bestOf: 5 })).toMatchObject({
+      bestOf: 5,
+      pointsToWin: 25,
+      finalSetPoints: 15,
+      winBy: 3,
+    });
+    expect(() => validateMatchConfig({ bestOf: 5, winBy: 2 })).toThrow('winBy must be 3 for best-of-5');
+  });
+
+  it('ignores legacy scoringSystem without failing', () => {
+    expect(normalizeMatchConfig({ bestOf: 3, scoringSystem: 'slide2' } as never)).toEqual({
+      bestOf: 3,
+      pointsToWin: 25,
+      finalSetPoints: 25,
       winBy: 2,
       timeoutsPerSet: 2,
     });
-    expect(validateMatchConfig({ bestOf: 5, scoringSystem: 'slide2' })).toMatchObject({
+    expect(normalizeMatchConfig({ bestOf: 5, scoringSystem: 'standard' } as never)).toEqual({
       bestOf: 5,
-      scoringSystem: 'slide2',
       pointsToWin: 25,
       finalSetPoints: 15,
+      winBy: 3,
+      timeoutsPerSet: 2,
+    });
+    expect(validateMatchConfig({ bestOf: 3, scoringSystem: 'slide2' } as never)).toMatchObject({
+      bestOf: 3,
+      pointsToWin: 25,
+      finalSetPoints: 25,
       winBy: 2,
     });
-    expect(() => validateMatchConfig({ bestOf: 5, scoringSystem: 'slide2', winBy: 3 })).toThrow('winBy must be 2 for best-of-5');
-    expect(() => validateMatchConfig({ scoringSystem: 'fast' } as never)).toThrow('scoringSystem must be standard or slide2');
+    expect(validateMatchConfig({ bestOf: 5, scoringSystem: 'slide2' } as never)).toMatchObject({
+      bestOf: 5,
+      pointsToWin: 25,
+      finalSetPoints: 15,
+      winBy: 3,
+    });
   });
 
-  it('completes Slide 2 best-of-3 sets at 25 with a 2-point lead', () => {
-    const live3 = () => beginMatch(createInitialState('slide2-3', 'a', 'b', { bestOf: 3, scoringSystem: 'slide2' }));
+  it('completes best-of-3 sets at 25 with a 2-point lead', () => {
+    const live3 = () => beginMatch(createInitialState('final-3', 'a', 'b', { bestOf: 3 }));
     let state = live3();
-    expect(state.config).toMatchObject({ bestOf: 3, scoringSystem: 'slide2', pointsToWin: 25, finalSetPoints: 25, winBy: 2 });
+    expect(state.config).toMatchObject({ bestOf: 3, pointsToWin: 25, finalSetPoints: 25, winBy: 2 });
     state = points(currentSet(state, 1, 24, 23), 'a', 1);
     expect(state.status).toBe('set-break');
     expect(state.setScores[0]).toMatchObject({ teamA: 25, teamB: 23, winnerId: 'a' });
@@ -113,29 +133,29 @@ describe('volleyball scoring', () => {
     expect(deuce.setScores[0]).toMatchObject({ teamA: 26, teamB: 24, winnerId: 'a' });
   });
 
-  it('completes Slide 2 best-of-5 regular sets at 25 and set 5 at 15 with win-by-2', () => {
-    const live5 = () => beginMatch(createInitialState('slide2-5', 'a', 'b', { bestOf: 5, scoringSystem: 'slide2' }));
+  it('completes best-of-5 regular sets at 25 and set 5 at 15 with win-by-3', () => {
+    const live5 = () => beginMatch(createInitialState('final-5', 'a', 'b', { bestOf: 5 }));
     let state = live5();
-    expect(state.config).toMatchObject({ bestOf: 5, scoringSystem: 'slide2', pointsToWin: 25, finalSetPoints: 15, winBy: 2 });
-    state = points(currentSet(state, 1, 24, 23), 'a', 1);
+    expect(state.config).toMatchObject({ bestOf: 5, pointsToWin: 25, finalSetPoints: 15, winBy: 3 });
+    state = points(currentSet(state, 1, 24, 22), 'a', 1);
     expect(state.status).toBe('set-break');
-    expect(state.setScores[0]).toMatchObject({ teamA: 25, teamB: 23, winnerId: 'a' });
-    let deuce = live5();
-    deuce = points(currentSet(deuce, 2, 24, 24), 'a', 1);
-    expect(deuce.status).toBe('live');
-    deuce = points(deuce, 'a', 1);
-    expect(deuce.status).toBe('set-break');
-    expect(deuce.setScores[0]).toMatchObject({ teamA: 26, teamB: 24, winnerId: 'a' });
+    expect(state.setScores[0]).toMatchObject({ teamA: 25, teamB: 22, winnerId: 'a' });
+    let narrow = live5();
+    narrow = points(currentSet(narrow, 2, 24, 23), 'a', 1);
+    expect(narrow.status).toBe('live');
+    narrow = points(narrow, 'a', 1);
+    expect(narrow.status).toBe('set-break');
+    expect(narrow.setScores[0]).toMatchObject({ teamA: 26, teamB: 23, winnerId: 'a' });
     let final = live5();
-    final = points(currentSet(final, 5, 14, 13, { a: 2, b: 2 }), 'a', 1);
+    final = points(currentSet(final, 5, 14, 12, { a: 2, b: 2 }), 'a', 1);
     expect(final.status).toBe('completed');
-    expect(final.setScores[0]).toMatchObject({ teamA: 15, teamB: 13, winnerId: 'a' });
-    let finalDeuce = live5();
-    finalDeuce = points(currentSet(finalDeuce, 5, 14, 14, { a: 2, b: 2 }), 'a', 1);
-    expect(finalDeuce.status).toBe('live');
-    finalDeuce = points(finalDeuce, 'a', 1);
-    expect(finalDeuce.status).toBe('completed');
-    expect(finalDeuce.setScores[0]).toMatchObject({ teamA: 16, teamB: 14, winnerId: 'a' });
+    expect(final.setScores[0]).toMatchObject({ teamA: 15, teamB: 12, winnerId: 'a' });
+    let finalNarrow = live5();
+    finalNarrow = points(currentSet(finalNarrow, 5, 14, 13, { a: 2, b: 2 }), 'a', 1);
+    expect(finalNarrow.status).toBe('live');
+    finalNarrow = points(finalNarrow, 'a', 1);
+    expect(finalNarrow.status).toBe('completed');
+    expect(finalNarrow.setScores[0]).toMatchObject({ teamA: 16, teamB: 13, winnerId: 'a' });
   });
   it('completes a regular set at 25 when the lead is at least 3', () => {
     expect(points(live(), 'a', 25).status).toBe('set-break');
