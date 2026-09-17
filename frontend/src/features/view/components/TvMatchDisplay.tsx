@@ -4,6 +4,7 @@ import { unlockSounds } from '../../audio';
 import type { MatchAnimationEvent } from '../../match';
 import { EventBrand } from '../../../components/brand';
 import { AppIcon } from '../../../components/ui/AppIcon';
+import { useWifiSsid } from '../../../hooks/useWifiSsid';
 import { ThemeToggle } from '../../theme';
 import { TvSetTable } from './TvSetTable';
 import { TvTeam } from './TvTeam';
@@ -36,6 +37,7 @@ export function TvMatchDisplay({
   const leftSets = setsFor(left.id);
   const rightSets = setsFor(right.id);
   const winner = state.winnerId ? team(state.winnerId) : undefined;
+  const ssid = useWifiSsid();
   const isSetup = state.status === 'setup';
   const displaySet = Number.isFinite(state.currentSet) && state.currentSet > 0 ? state.currentSet : 1;
   const matchStatus = state.status === 'completed'
@@ -79,6 +81,10 @@ export function TvMatchDisplay({
           <TvTeam team={right} score={scoreFor(right.id)} hideScore={isSetup} winner={state.status === 'completed' && state.winnerId === right.id} animation={animation} />
         </div>
         <div className="tv-footer">
+          <div className="tv-footer-wifi" role="status" aria-label={ssid ? 'Connected Wi-Fi network ' + ssid : 'Wi-Fi disconnected'} title={ssid ? 'Connected to ' + ssid : 'Not connected to Wi-Fi'}>
+            <AppIcon name="wifi" size={18} />
+            <span>{ssid ?? 'NO WI-FI'}</span>
+          </div>
           <div className="tv-footer-actions">
             <ThemeToggle />
             <button

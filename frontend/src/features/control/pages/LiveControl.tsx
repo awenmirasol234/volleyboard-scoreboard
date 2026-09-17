@@ -9,6 +9,7 @@ import { ThemeToggle } from '../../theme';
 import { HornButton } from '../components/HornButton';
 import { ScorePanel } from '../components/ScorePanel';
 import { SfxToggle } from '../components/SfxToggle';
+import { WifiIndicator } from '../components/WifiIndicator';
 import { SoundSettingsDialog } from '../components/SoundSettingsDialog';
 import { useControlKeyboard } from '../hooks/useControlKeyboard';
 import { useLiveControlExit } from '../hooks/useLiveControlExit';
@@ -121,6 +122,7 @@ export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: Matc
           <div className="horn-group">
             <HornButton />
             <SfxToggle />
+            <WifiIndicator />
           </div>
           <div className="toolbar-actions">
             <ThemeToggle />

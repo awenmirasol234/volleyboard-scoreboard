@@ -99,6 +99,15 @@
   display: block;
   fill: currentColor;
 }
+.wifi-indicator {
+  cursor: default;
+}
+.wifi-indicator span:last-child {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .utility-button--exit {
   border-color: var(--line-strong);
 }

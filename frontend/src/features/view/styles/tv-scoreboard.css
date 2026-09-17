@@ -207,6 +207,27 @@
   letter-spacing: .08em;
 }
 .tv-footer button:hover { border-color: var(--neon); color: var(--neon); }
+.tv-footer-wifi {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  min-height: 44px;
+  max-width: 100%;
+  border: 1px solid var(--arena-line);
+  border-radius: 2px;
+  background: rgba(2, 17, 10, .55);
+  color: var(--arena-text);
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: .08em;
+}
+.tv-footer-wifi span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .tv-waiting, .loading-screen {
   min-height: 100vh;
   display: grid;
