@@ -5,6 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#101916" />
     <title>Volleyball Scoreboard</title>
+    <link rel="preload" href="/fonts/Inter_18pt-Regular.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/fonts/Inter_18pt-Medium.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/fonts/Inter_18pt-Bold.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/fonts/Inter_18pt-ExtraBold.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/fonts/Inter_18pt-Black.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/fonts/Oswald-Medium.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/fonts/Oswald-SemiBold.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/fonts/Oswald-Bold.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="/logos/events/ctu.png" as="image" type="image/png" />
+    <link rel="preload" href="/logos/events/daugsaulog.png" as="image" type="image/png" />
     <script>
       try {
         var t = localStorage.getItem('volley:theme');
@@ -17,7 +27,13 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot-screen" role="status" aria-live="polite">LOADING COURT DATA…</div>
+    </div>
+    <style>
+      .boot-screen { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #101916; color: #f6f3e7; font: 900 12px/1.4 Arial, sans-serif; letter-spacing: .14em; text-align: center; }
+      html[data-theme="light"] .boot-screen { background: #f6f7f4; color: #101916; }
+    </style>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

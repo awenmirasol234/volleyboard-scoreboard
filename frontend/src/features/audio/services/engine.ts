@@ -1,8 +1,9 @@
 import { SOUND_FILES } from './types';
 import type { SoundEffectConfig, SoundId } from './types';
 import { getMuted, getSfxMuted, getVolume, _registerAudioMap } from './storage';
-import { configureHorn } from './horn';
+import { configureHorn, preloadHorn } from './horn';
 import { isUnlocked } from './unlock';
+import { waitForMediaReady } from '../../../services/resource-preloader';
 
 export const audioMap = new Map<SoundId, HTMLAudioElement>();
 export const lastPlayed = new Map<SoundId, number>();
@@ -10,6 +11,7 @@ export const DEBOUNCE_MS = 120;
 let configuredFiles: Record<SoundId, string> = { ...SOUND_FILES };
 let enabledSounds: Record<SoundId, boolean> = Object.fromEntries(Object.keys(SOUND_FILES).map((id) => [id, true])) as Record<SoundId, boolean>;
 let configRequest: Promise<void> | null = null;
+let soundConfigLoaded = false;
 
 _registerAudioMap(audioMap as unknown as Map<string, HTMLAudioElement>);
 
@@ -38,11 +40,14 @@ export function ensureAudio(id: SoundId): HTMLAudioElement | null {
   }
 }
 
-export function preloadSounds(): void {
-  if (typeof window === 'undefined') return;
-  (Object.keys(SOUND_FILES) as SoundId[]).forEach((id) => {
-    ensureAudio(id);
+export function preloadSounds(): Promise<void> {
+  if (typeof window === 'undefined') return Promise.resolve();
+  const pending = (Object.keys(SOUND_FILES) as SoundId[]).map((id) => {
+    const audio = ensureAudio(id);
+    return audio ? waitForMediaReady(audio) : Promise.resolve();
   });
+  pending.push(preloadHorn());
+  return Promise.allSettled(pending).then(() => undefined);
 }
 
 export function configureSounds(configs: SoundEffectConfig[]): void {
@@ -56,24 +61,20 @@ export function configureSounds(configs: SoundEffectConfig[]): void {
       audioMap.delete(config.id);
     }
   });
+  void preloadSounds();
 }
 
 export function loadSoundConfig(force = false): Promise<void> {
   if (configRequest && !force) return configRequest;
+  if (soundConfigLoaded && !force) return Promise.resolve();
   configRequest = fetch('/api/sounds')
     .then((response) => response.ok ? response.json() as Promise<SoundEffectConfig[]> : Promise.reject(new Error('Sound configuration unavailable')))
     .then(configureSounds)
-    .catch(() => undefined)
+    .then(() => preloadSounds())
+    .then(() => { soundConfigLoaded = true; })
+    .catch(() => preloadSounds().then(() => undefined))
     .finally(() => { configRequest = null; });
   return configRequest;
-}
-
-if (typeof window !== 'undefined') {
-  setTimeout(() => {
-    try {
-      preloadSounds();
-    } catch {}
-  }, 0);
 }
 
 export function play(id: SoundId): void {

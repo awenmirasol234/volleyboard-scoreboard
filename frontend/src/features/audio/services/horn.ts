@@ -1,5 +1,6 @@
 import { SFX_MUTED_EVENT, getMuted, getSfxMuted, getVolume } from './storage';
 import type { SoundEffectConfig } from './types';
+import { waitForMediaReady } from '../../../services/resource-preloader';
 
 export const HORN_DEFAULT_SRC = '/sounds/buzzer_sound.mp3';
 
@@ -75,6 +76,7 @@ export function configureHorn(configs: SoundEffectConfig[]): void {
     hornAudio = null;
     hornLoadFailed = false;
   }
+  void preloadHorn();
 }
 
 function ensureHornAudio(): HTMLAudioElement | null {
@@ -99,6 +101,11 @@ function ensureHornAudio(): HTMLAudioElement | null {
     hornLoadFailed = true;
     return null;
   }
+}
+
+export function preloadHorn(): Promise<void> {
+  const audio = ensureHornAudio();
+  return audio ? waitForMediaReady(audio) : Promise.resolve();
 }
 
 export function isHornPlaying(): boolean {
@@ -167,9 +174,4 @@ if (typeof window !== 'undefined') {
     const detail = (event as CustomEvent).detail as { muted?: boolean } | undefined;
     if (detail?.muted) stopHorn();
   });
-  setTimeout(() => {
-    try {
-      ensureHornAudio();
-    } catch {}
-  }, 0);
 }

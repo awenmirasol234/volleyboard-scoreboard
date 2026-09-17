@@ -4,6 +4,7 @@ import { loadInitialData } from '../features/match';
 import { Header } from '../components/brand';
 import { SetupView } from '../features/setup/components/SetupView';
 import { LiveControl } from '../features/control/pages/LiveControl';
+import { preloadImages } from '../services/resource-preloader';
 
 export function ControlApp() {
   const [teams, setTeams] = useState<Team[]>([]);
@@ -13,8 +14,10 @@ export function ControlApp() {
   useEffect(() => {
     void loadInitialData()
       .then(([teamData, active]) => {
-        setTeams(teamData);
-        setMatch(active);
+        return preloadImages(teamData.map((team) => team.logo)).then(() => {
+          setTeams(teamData);
+          setMatch(active);
+        });
       })
       .finally(() => setLoading(false));
   }, []);

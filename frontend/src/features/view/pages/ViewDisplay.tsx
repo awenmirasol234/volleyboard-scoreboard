@@ -7,6 +7,7 @@ import { useActiveMatchPolling } from '../hooks/useActiveMatchPolling';
 import { CurtainIntro } from '../components/CurtainIntro';
 import { TvWaitingScreen } from '../components/TvWaitingScreen';
 import { TvMatchDisplay } from '../components/TvMatchDisplay';
+import { preloadImages } from '../../../services/resource-preloader';
 
 export function ViewDisplay() {
   const [match, setMatch] = useState<MatchRecord | null>(null);
@@ -14,7 +15,12 @@ export function ViewDisplay() {
   const [connected, setConnected] = useState(false);
   const [curtainKey, setCurtainKey] = useState('waiting');
   const [muted, , toggleMuted] = useSoundMuted('tv');
-  useEffect(() => { void fetchTeams().then(setTeams); }, []);
+  useEffect(() => {
+    void fetchTeams().then(async (data) => {
+      await preloadImages(data.map((team) => team.logo));
+      setTeams(data);
+    });
+  }, []);
   const onMatch = useCallback((next: MatchRecord) => {
     setMatch((current) => {
       if (next.state.endReason === 'aborted' || next.state.lastAction === 'Match aborted') return null;
