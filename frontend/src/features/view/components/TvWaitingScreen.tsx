@@ -1,11 +1,8 @@
 import type { MatchAnimationEvent } from '../../match';
 import { EventBrand, StatusPill } from '../../../components/brand';
-import { AppIcon } from '../../../components/ui/AppIcon';
-import { useWifiSsid } from '../../../hooks/useWifiSsid';
 import { ThemeToggle } from '../../theme';
 
 export function TvWaitingScreen({ connected, animation }: { connected: boolean; animation: MatchAnimationEvent | null }) {
-  const ssid = useWifiSsid();
   return (
     <div className="tv-waiting">
       <header className="tv-header">
@@ -20,10 +17,6 @@ export function TvWaitingScreen({ connected, animation }: { connected: boolean; 
         </span>
       </div>
       <footer className="tv-footer">
-        <div className="tv-footer-wifi" role="status" aria-label={ssid ? 'Connected Wi-Fi network ' + ssid : 'Wi-Fi disconnected'} title={ssid ? 'Connected to ' + ssid : 'Not connected to Wi-Fi'}>
-          <AppIcon name="wifi" size={18} />
-          <span>{ssid ?? 'NO WI-FI'}</span>
-        </div>
         <div className="tv-footer-actions">
           <ThemeToggle />
         </div>

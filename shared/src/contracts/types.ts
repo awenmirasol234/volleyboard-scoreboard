@@ -129,5 +129,4 @@ export interface NetworkInfo {
   host: string;
   port: number;
   controlUrl: string;
-  ssid: string | null;
 }
