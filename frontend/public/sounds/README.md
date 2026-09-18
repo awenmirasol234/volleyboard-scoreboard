@@ -28,7 +28,7 @@ The frontend maps each `SoundId` to `/sounds/<filename>` through `frontend/src/f
 | `curtain-open.mp3` | Curtain opens | The TV intro begins opening after its hold delay |
 | `curtain-close.mp3` | Curtain closes | The TV intro disappears after the opening animation |
 
-> Drop the 10 default audio files above into this folder (keep exact lower-kebab filenames). The sound engine preloads `Audio` objects, unlocks playback after a user gesture, debounces overlapping playback (~120 ms), applies server configuration, and supports independent controller/TV mute keys.
+> Drop the 10 default audio files above into this folder (keep exact lower-kebab filenames). Built-in effects are optional and lazy-loaded when played; the sound engine preloads the horn and configured custom sounds, unlocks playback after a user gesture, debounces overlapping playback (~120 ms), applies server configuration, and supports independent controller/TV mute keys.
 
 ## Mute & persistence
 
@@ -62,14 +62,14 @@ Manual verification:
 ```js
 // In browser console with missing files — must not throw:
 import { play } from '/src/features/audio/services/engine.ts';
-play('point'); // console.warn at most, no exception
+play('point'); // missing optional default is ignored, no exception
 localStorage.getItem('volley:sound-muted:controller'); // 'true' | 'false' | null
 localStorage.getItem('volley:sound-muted:tv');         // 'true' | 'false' | null
 ```
 
 ## Notes
 
-- Committed vs runtime files: only `buzzer_sound.mp3` (the `horn` default, mapped in `types.ts`/`horn.ts`) is committed here; the other nine expected defaults are optional and missing files are ignored gracefully. Runtime uploads live under `database/sounds/` (gitignored) — never commit uploaded files here.
+- Committed vs runtime files: only `buzzer_sound.mp3` (the `horn` default, mapped in `types.ts`/`horn.ts`) is committed here; the other nine expected defaults are optional, lazy-loaded, and missing files are ignored gracefully. Runtime uploads live under `database/sounds/` (gitignored) — never commit uploaded files here.
 - Default mp3/ogg/wav assets may be committed here as built-in defaults; runtime uploads are not committed.
 - Uploaded custom sounds are stored by the backend under `database/sounds/` with generated filenames.
 - Configure sounds from the controller's **More → Sound settings** dialog, or use `/api/sounds` directly.
@@ -77,4 +77,4 @@ localStorage.getItem('volley:sound-muted:tv');         // 'true' | 'false' | nul
 - The two curtain events are triggered only on `/view`: `curtain-open` when the intro opens and `curtain-close` when it disappears. Reduced-motion mode suppresses both.
 - Vite serves `frontend/public` at `/` in dev — no proxy needed for `/sounds`.
 - Backend serves built frontend at `/` in prod and custom files at `/sounds/custom/*`.
-- All `Audio.play()` rejections are caught; missing files just warn.
+- All `Audio.play()` rejections are caught; missing built-in defaults are silent, while failed custom sound URLs remain diagnostic.

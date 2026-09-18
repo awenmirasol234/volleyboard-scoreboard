@@ -17,6 +17,10 @@ _registerAudioMap(audioMap as unknown as Map<string, HTMLAudioElement>);
 
 void isUnlocked;
 
+function isBuiltInDefault(id: SoundId): boolean {
+  return configuredFiles[id] === SOUND_FILES[id];
+}
+
 export function ensureAudio(id: SoundId): HTMLAudioElement | null {
   if (typeof window === 'undefined' || typeof Audio === 'undefined') return null;
   let audio = audioMap.get(id);
@@ -27,7 +31,9 @@ export function ensureAudio(id: SoundId): HTMLAudioElement | null {
     audio.volume = getVolume();
     audio.muted = getMuted() || getSfxMuted();
     audio.addEventListener('error', () => {
-      console.warn(`[sound] missing or failed to load: ${configuredFiles[id]}`);
+      if (!isBuiltInDefault(id)) {
+        console.warn(`[sound] missing or failed to load: ${configuredFiles[id]}`);
+      }
     });
     try {
       audio.load();
@@ -42,10 +48,12 @@ export function ensureAudio(id: SoundId): HTMLAudioElement | null {
 
 export function preloadSounds(): Promise<void> {
   if (typeof window === 'undefined') return Promise.resolve();
-  const pending = (Object.keys(SOUND_FILES) as SoundId[]).map((id) => {
-    const audio = ensureAudio(id);
-    return audio ? waitForMediaReady(audio) : Promise.resolve();
-  });
+  const pending = (Object.keys(SOUND_FILES) as SoundId[])
+    .filter((id) => id !== 'horn' && !isBuiltInDefault(id))
+    .map((id) => {
+      const audio = ensureAudio(id);
+      return audio ? waitForMediaReady(audio) : Promise.resolve();
+    });
   pending.push(preloadHorn());
   return Promise.allSettled(pending).then(() => undefined);
 }
@@ -97,7 +105,7 @@ export function play(id: SoundId): void {
         const name = err && typeof err === 'object' && 'name' in err ? (err as { name: string }).name : '';
         if (name === 'NotAllowedError') {
           console.warn(`[sound] play blocked (autoplay policy) for ${id}: ${SOUND_FILES[id]}`);
-        } else {
+        } else if (!isBuiltInDefault(id)) {
           console.warn(`[sound] play failed for ${id} (${configuredFiles[id]}):`, err);
         }
       });
