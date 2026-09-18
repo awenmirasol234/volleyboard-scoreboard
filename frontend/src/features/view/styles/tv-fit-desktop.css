@@ -31,7 +31,7 @@
     min-height: 0;
     overflow: hidden;
     align-self: center;
-    padding-block: clamp(8px, 1.4vh, 20px) clamp(6px, 1vh, 14px);
+    padding-block: clamp(4px, 0.7vh, 10px) clamp(6px, 1vh, 14px);
   }
   .tv-state-line {
     min-height: 0;
@@ -43,7 +43,7 @@
     width: 100%;
     margin-inline: auto;
     gap: clamp(14px, 3vw, 72px);
-    padding-block: clamp(6px, 1.2vh, 16px) clamp(6px, 1.2vh, 20px);
+    padding-block: clamp(3px, 0.6vh, 8px) clamp(6px, 1.2vh, 20px);
   }
   .tv-team-heading {
     gap: clamp(6px, 1.2vh, 14px);

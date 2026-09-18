@@ -6,7 +6,7 @@
   display: flex;
   flex-direction: column;
   margin: 0 auto;
-  padding: clamp(16px, 2.5vh, 36px) 0 22px;
+  padding: clamp(8px, 1.2vh, 18px) 0 22px;
 }
 .tv-state-line {
   display: flex;
@@ -26,7 +26,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(380px, .85fr) minmax(0, 1fr);
   align-items: center;
   gap: clamp(20px, 3.2vw, 56px);
-  padding: 18px 0 24px;
+  padding: 10px 0 24px;
 }
 .tv-team { min-width: 0; text-align: center; }
 .tv-team-heading { display: flex; flex-direction: column; align-items: center; gap: 17px; }

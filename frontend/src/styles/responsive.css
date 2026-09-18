@@ -84,9 +84,9 @@
   .tv-curtain__logo-main { width: clamp(180px, 46vw, 280px); height: clamp(180px, 46vw, 280px); }
   .tv-curtain__title { font-size: clamp(32px, 8.5vw, 60px); }
   .tv-curtain__rule { width: clamp(160px, 52vw, 300px); }
-  .tv-main { width: calc(100% - 28px); padding-top: 24px; }
+  .tv-main { width: calc(100% - 28px); padding-top: 12px; }
   .tv-state-line { align-items: flex-start; font-size: 11px; }
-  .tv-score-grid { grid-template-columns: 1fr 1fr; gap: 15px; padding-top: 24px; }
+  .tv-score-grid { grid-template-columns: 1fr 1fr; gap: 15px; padding-top: 12px; }
   .tv-team-heading { gap: 9px; }
   .tv-team-heading .team-logo-large { width: 170px; height: 170px; border-width: 2px; }
   .tv-team-heading span { font-size: 12px; }
