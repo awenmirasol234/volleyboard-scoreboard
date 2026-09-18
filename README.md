@@ -63,6 +63,7 @@ volleyball_scoreboard/
 │       ├── config/env.ts      # PORT, HOST, DATABASE_PATH, repoRoot, frontendRoot, logosRoot
 │       ├── db/scoreboard-db.ts  # ScoreboardDb façade over repositories + service
 │       ├── db/connection.ts    # createDatabase() — WAL, schema, seed
+│       ├── db/composition.ts
 │       ├── repositories/match.repository.ts
 │       ├── repositories/team.repository.ts
 │       ├── services/match.service.ts
@@ -76,9 +77,12 @@ volleyball_scoreboard/
 │       ├── ws/handler.ts       # createWsHandler(db) — /ws (?matchId=)
 │       ├── ws/broadcast.ts     # viewers set + broadcast()
 │       ├── utils/network.ts    # networkAddress() — first non-internal IPv4
+│       ├── utils/errors.ts
+│       ├── utils/hydrate.ts
 │       └── utils/mappers.ts
 │   └── tests/
 │       ├── db.test.ts
+│       ├── routes.test.ts
 │       └── ws.test.ts
 │
 └── frontend/
@@ -87,11 +91,11 @@ volleyball_scoreboard/
     └── src/
         ├── app/App.tsx         # top-level router: isViewRoute() ? ViewDisplay : Setup/LiveControl
         ├── app/router.ts       # isViewRoute() — pathname.startsWith('/view')
+        ├── hooks/useFullscreen.ts                       # shared hook — used by LiveControl + ViewDisplay
         ├── features/control/pages/LiveControl.tsx
         ├── features/control/hooks/useControlKeyboard.ts  # A/L, Shift+A/L, Z, S
         ├── features/control/components/ScorePanel.tsx
         ├── features/view/pages/ViewDisplay.tsx           # TV page, fullscreen, polling fallback
-        ├── features/view/hooks/useFullscreen.ts
         ├── features/view/hooks/useActiveMatchPolling.ts
         ├── features/setup/components/SetupView.tsx       # team picker + createMatch
         ├── features/match/                                # match API, WebSocket, animation, and sound orchestration

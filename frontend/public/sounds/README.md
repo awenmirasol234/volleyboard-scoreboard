@@ -69,6 +69,7 @@ localStorage.getItem('volley:sound-muted:tv');         // 'true' | 'false' | nul
 
 ## Notes
 
+- Committed vs runtime files: only `buzzer_sound.mp3` (the `horn` default, mapped in `types.ts`/`horn.ts`) is committed here; the other nine expected defaults are optional and missing files are ignored gracefully. Runtime uploads live under `database/sounds/` (gitignored) — never commit uploaded files here.
 - Default mp3/ogg/wav assets may be committed here as built-in defaults; runtime uploads are not committed.
 - Uploaded custom sounds are stored by the backend under `database/sounds/` with generated filenames.
 - Configure sounds from the controller's **More → Sound settings** dialog, or use `/api/sounds` directly.
