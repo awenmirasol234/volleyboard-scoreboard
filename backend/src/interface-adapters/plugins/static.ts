@@ -1,7 +1,7 @@
 import fastifyStatic from '@fastify/static';
 import { existsSync } from 'node:fs';
 import type { FastifyInstance } from 'fastify';
-import { frontendRoot, logosRoot, soundsRoot } from '../config/env.js';
+import { frontendRoot, logosRoot, soundsRoot } from '../../config/env.js';
 
 export async function registerStatic(app: FastifyInstance) {
   if (existsSync(logosRoot)) await app.register(fastifyStatic, { root: logosRoot, prefix: '/logos/', decorateReply: false });

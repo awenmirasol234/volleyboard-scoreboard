@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createInitialState } from '@volley/shared';
 import type { MatchRecord } from '@volley/shared';
-import { addViewer, broadcast, sendToViewer, viewers } from '../src/ws/broadcast.js';
-import { createScoreboardDb } from '../src/db/composition.js';
-import { createWsHandler } from '../src/ws/handler.js';
+import { addViewer, broadcast, sendToViewer, viewers } from '../src/interface-adapters/websocket/broadcast.js';
+import { createScoreboardDb } from '../src/composition/composition.js';
+import { createWsHandler } from '../src/interface-adapters/websocket/handler.js';
 
 class FakeSocket {
   readyState = 1;

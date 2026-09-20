@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { createInitialState, normalizeMatchConfig, validateMatchConfig, type MatchAction, type MatchConfig, type MatchRecord, type MatchState } from '@volley/shared';
-import { MatchRepository } from '../repositories/match.repository.js';
-import { TeamRepository } from '../repositories/team.repository.js';
-import { hydrateState } from '../utils/hydrate.js';
+import { MatchRepository } from '../../infrastructure/persistence/match.repository.js';
+import { TeamRepository } from '../../infrastructure/persistence/team.repository.js';
+import { hydrateState } from '../../domain/hydrate.js';
 
 export class MatchService {
   constructor(private readonly matchRepo: MatchRepository, private readonly teamRepo: TeamRepository) {}

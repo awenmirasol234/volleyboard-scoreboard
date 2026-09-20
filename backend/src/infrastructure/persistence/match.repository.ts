@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { type MatchRecord, type MatchState } from '@volley/shared';
-import { hydrateState } from '../utils/hydrate.js';
+import { hydrateState } from '../../domain/hydrate.js';
 
 export interface MatchRow {
   id: string;

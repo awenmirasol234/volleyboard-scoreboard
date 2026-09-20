@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
-import type { ScoreboardDb } from '../db/scoreboard-db.js';
-import { sendControllerError } from '../utils/errors.js';
+import type { ScoreboardDb } from '../../composition/scoreboard-db.js';
+import { sendControllerError } from '../http/errors.js';
 
 type SoundParams = { soundId: string };
 type SoundEnabledBody = { enabled?: unknown };

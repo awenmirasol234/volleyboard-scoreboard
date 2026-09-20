@@ -1,3 +1,3 @@
-export * from './contracts/types.js';
-export * from './data/teams.js';
-export * from './domain/scoring.js';
+export * from './domain/entities/types.js';
+export * from './domain/seed/teams.js';
+export * from './domain/logic/scoring.js';

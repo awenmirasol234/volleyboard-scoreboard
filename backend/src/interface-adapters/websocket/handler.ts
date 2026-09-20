@@ -1,8 +1,8 @@
 import type { WebSocket } from '@fastify/websocket';
 import type { FastifyRequest } from 'fastify';
-import type { ScoreboardDb } from '../db/scoreboard-db.js';
+import type { ScoreboardDb } from '../../composition/scoreboard-db.js';
 import { addViewer, sendToViewer } from './broadcast.js';
-import { publicMatch } from '../utils/mappers.js';
+import { publicMatch } from '../presenters/mappers.js';
 
 export function createWsHandler(db: ScoreboardDb) {
   return (socket: WebSocket, request: FastifyRequest) => {

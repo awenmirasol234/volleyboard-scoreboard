@@ -1,9 +1,9 @@
 import { applyAction, type MatchAction, type MatchConfig, type MatchRecord } from '@volley/shared';
 import type { FastifyInstance, FastifyReply } from 'fastify';
-import type { ScoreboardDb } from '../db/scoreboard-db.js';
-import { broadcast } from '../ws/broadcast.js';
-import { publicMatch } from '../utils/mappers.js';
-import { sendControllerError } from '../utils/errors.js';
+import type { ScoreboardDb } from '../../composition/scoreboard-db.js';
+import { broadcast } from '../websocket/broadcast.js';
+import { publicMatch } from '../presenters/mappers.js';
+import { sendControllerError } from '../http/errors.js';
 
 function actionFromBody(body: unknown): MatchAction {
   if (!body || typeof body !== 'object' || !('action' in body)) throw new Error('Request must include an action');

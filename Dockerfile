@@ -10,7 +10,6 @@ RUN npm ci
 COPY shared shared
 COPY backend backend
 COPY frontend frontend
-COPY logos logos
 RUN npm run build
 
 ENV NODE_ENV=production

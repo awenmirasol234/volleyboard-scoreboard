@@ -1,6 +1,6 @@
 import type { WebSocket } from '@fastify/websocket';
 import type { MatchRecord } from '@volley/shared';
-import { publicMatch } from '../utils/mappers.js';
+import { publicMatch } from '../presenters/mappers.js';
 
 export const viewers = new Set<WebSocket>();
 

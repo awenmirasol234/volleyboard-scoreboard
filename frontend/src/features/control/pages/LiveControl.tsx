@@ -13,7 +13,7 @@ import { SoundSettingsDialog } from '../components/SoundSettingsDialog';
 import { useControlKeyboard } from '../hooks/useControlKeyboard';
 import { useLiveControlExit } from '../hooks/useLiveControlExit';
 import { useSetTrajectory } from '../hooks/useSetTrajectory';
-import { useFullscreen } from '../../../hooks/useFullscreen';
+import { useFullscreen } from '../../../application/hooks/useFullscreen';
 
 export function LiveControl({ match, teams, onMatch, onNewMatch }: { match: MatchRecord; teams: Team[]; onMatch: (match: MatchRecord) => void; onNewMatch?: () => void }) {
   const [connected, setConnected] = useState(true);

@@ -43,7 +43,7 @@ volleyball_scoreboard/
 │   └── scoreboard.db           # SQLite file (WAL) — persisted, volume-mounted in Docker
 ├── Dockerfile                  # FROM node:24-bookworm, npm ci, npm run build, EXPOSE 3000, CMD npm start
 ├── docker-compose.yml          # service scoreboard, 3000:3000, env + ./database:/app/database
-├── logos/                      # team + event logos served as static /logos
+├── frontend/public/logos/      # team + event logos served as static /logos (presentation static assets)
 │
 ├── shared/
 │   ├── package.json
@@ -211,7 +211,7 @@ services:
     restart: unless-stopped
 ```
 
-`Dockerfile` essentials: `FROM node:24-bookworm` → `npm ci` → `COPY shared backend frontend logos` → `RUN npm run build` → `EXPOSE 3000` → `CMD ["npm", "start"]`.
+`Dockerfile` essentials: `FROM node:24-bookworm` → `npm ci` → `COPY shared backend frontend` → `RUN npm run build` → `EXPOSE 3000` → `CMD ["npm", "start"]` (logos are under `frontend/public/logos` and copied via `frontend`).
 
 > **LAN address note:** In every mode the backend logs `LAN address: http://<LAN_IP>:3000` via `networkAddress()` (first non-internal IPv4). The controller footer renders `window.location.origin + '/view'` as **OPEN TV DISPLAY →** after a match is created — open that exact URL on the TV.
 
@@ -340,7 +340,7 @@ Laptop (Operator)                         TV / Projector / Phone (Audience)
 - **TV** (`frontend/src/features/view/pages/ViewDisplay.tsx`) is stateless/read-only: connects with `useLiveMatch(null, onMatch, onStatus)` and falls back to `useActiveMatchPolling` + `fetchTeams`. No mutation UI; optional fullscreen.
 - **Responsive CSS** is organized by owner: global rules live in `frontend/src/styles/`, while setup, controller, and TV rules live in their feature `styles/` folders. The final tablet rules are loaded with the match-console stylesheet so theme styles do not restore clipped desktop layouts.
 - **Sound scopes** — controller and TV mute preferences are stored independently in local storage; sound-effect configuration and uploaded files remain shared on the server.
-- **Single origin** — `backend/src/plugins/static.ts` serves `frontend/dist` at `/` and `logos` at `/logos/`, with an SPA fallback that preserves `/api` and `/ws`. Dev builds the frontend first, then serves the same single origin on port 3000.
+- **Single origin** — `backend/src/interface-adapters/plugins/static.ts` serves `frontend/dist` at `/` and `frontend/public/logos` at `/logos/` (Vite copies `public/logos` → `dist/logos`, so `frontendRoot` at `/` also serves logos after build), with an SPA fallback that preserves `/api` and `/ws`. Dev builds the frontend first, then serves the same single origin on port 3000.
 
 ### WebSocket Live Sync
 
@@ -459,7 +459,7 @@ ws.onmessage = (e) => {
 };
 ```
 
-Static: `GET /logos/*` serves files from `logos/`; `GET /*` (non-API/WS) serves `frontend/dist/index.html` in production.
+Static: `GET /logos/*` serves files from `frontend/public/logos/` (copied to `frontend/dist/logos` on build); `GET /*` (non-API/WS) serves `frontend/dist/index.html` in production.
 
 ---
 
@@ -531,7 +531,7 @@ npm run test --workspace backend
 3. **Same network** — controller laptop and TV/phone must join the **same Wi-Fi or wired LAN**. No internet needed; `0.0.0.0` serves over the local interface.
 4. **TV setup** — open `http://<LAN_IP>:3000/view` on the TV browser; press **FULL SCREEN ⛶** for kiosk mode. Keep the controller on `http://<LAN_IP>:3000/control` (not `localhost`) if the TV and laptop are different machines.
 5. **Docker is simplest for events** — `docker compose up --build` guarantees the built frontend, correct `DATABASE_PATH`, and restart policy. Copy the `database/` folder between events to carry history.
-6. **Logos** — team PNGs live in `logos/teams/` (e.g., `logos/teams/palagsing.png`) and event PNGs in `logos/events/` (e.g., `logos/events/ctu.png`, `logos/events/daugsaulog.png`); they are served at `/logos/*` from the single origin on port 3000.
+6. **Logos** — team PNGs live in `frontend/public/logos/teams/` (e.g., `frontend/public/logos/teams/palagsing.png`) and event PNGs in `frontend/public/logos/events/` (e.g., `frontend/public/logos/events/ctu.png`, `frontend/public/logos/events/daugsaulog.png`); they are served at `/logos/*` from the single origin on port 3000.
 
 ---
 

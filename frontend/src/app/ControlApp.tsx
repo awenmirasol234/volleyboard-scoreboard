@@ -4,7 +4,7 @@ import { loadInitialData } from '../features/match';
 import { Header } from '../components/brand';
 import { SetupView } from '../features/setup/components/SetupView';
 import { LiveControl } from '../features/control/pages/LiveControl';
-import { preloadImages } from '../services/resource-preloader';
+import { preloadImages } from '../infrastructure/assets/resource-preloader';
 
 export function ControlApp() {
   const [teams, setTeams] = useState<Team[]>([]);

@@ -2,12 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import type { MatchRecord, Team } from '@volley/shared';
 import { fetchTeams, useLiveMatch, useMatchAnimation, useMatchSounds } from '../../match';
 import { useSoundMuted } from '../../audio';
-import { useFullscreen } from '../../../hooks/useFullscreen';
+import { useFullscreen } from '../../../application/hooks/useFullscreen';
 import { useActiveMatchPolling } from '../hooks/useActiveMatchPolling';
 import { CurtainIntro } from '../components/CurtainIntro';
 import { TvWaitingScreen } from '../components/TvWaitingScreen';
 import { TvMatchDisplay } from '../components/TvMatchDisplay';
-import { preloadImages } from '../../../services/resource-preloader';
+import { preloadImages } from '../../../infrastructure/assets/resource-preloader';
 
 export function ViewDisplay() {
   const [match, setMatch] = useState<MatchRecord | null>(null);

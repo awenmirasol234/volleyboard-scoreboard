@@ -3,7 +3,7 @@ import type { SoundEffectConfig, SoundId } from './types';
 import { getMuted, getSfxMuted, getVolume, _registerAudioMap } from './storage';
 import { configureHorn, preloadHorn } from './horn';
 import { isUnlocked } from './unlock';
-import { waitForMediaReady } from '../../../services/resource-preloader';
+import { waitForMediaReady } from '../../../infrastructure/assets/resource-preloader';
 
 export const audioMap = new Map<SoundId, HTMLAudioElement>();
 export const lastPlayed = new Map<SoundId, number>();

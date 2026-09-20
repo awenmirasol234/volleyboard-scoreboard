@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { applyAction, beginMatch } from '@volley/shared';
 import { buildApp } from '../src/app.js';
-import { createScoreboardDb } from '../src/db/composition.js';
+import { createScoreboardDb } from '../src/composition/composition.js';
 
 test('display endpoint keeps completed results until explicit abort and then follows the next match', async (t) => {
   const db = createScoreboardDb(':memory:');

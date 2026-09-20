@@ -1,5 +1,5 @@
-import type { ActionResult, MatchAction, MatchConfig, MatchState, SetScore } from '../contracts/types.js';
-import { DEFAULT_MATCH_CONFIG, normalizeMatchConfig } from '../contracts/types.js';
+import type { ActionResult, MatchAction, MatchConfig, MatchState, SetScore } from '../entities/types.js';
+import { DEFAULT_MATCH_CONFIG, normalizeMatchConfig } from '../entities/types.js';
 
 const currentScore = (state: MatchState): SetScore => {
   const score = state.setScores.find((item) => item.set === state.currentSet);

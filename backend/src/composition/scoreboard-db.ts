@@ -1,9 +1,9 @@
 import type { DatabaseSync } from 'node:sqlite';
 import type { MatchAction, MatchConfig, MatchRecord, MatchState, Team } from '@volley/shared';
-import type { TeamRepository } from '../repositories/team.repository.js';
-import type { MatchRepository } from '../repositories/match.repository.js';
-import type { MatchService } from '../services/match.service.js';
-import type { SoundService } from '../services/sound.service.js';
+import type { TeamRepository } from '../infrastructure/persistence/team.repository.js';
+import type { MatchRepository } from '../infrastructure/persistence/match.repository.js';
+import type { MatchService } from '../application/services/match.service.js';
+import type { SoundService } from '../application/services/sound.service.js';
 import type { SoundEffectConfig } from '@volley/shared';
 export class ScoreboardDb {
   constructor(private readonly db: DatabaseSync, private readonly teamRepo: TeamRepository, private readonly matchRepo: MatchRepository, private readonly matchService: MatchService, private readonly soundService: SoundService) {}

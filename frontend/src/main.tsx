@@ -4,7 +4,7 @@ import './styles/index.css';
 import { initTheme } from './features/theme/services/storage';
 import { App } from './app/App';
 import { loadSoundConfig } from './features/audio';
-import { preloadInitialResources } from './services/resource-preloader';
+import { preloadInitialResources } from './infrastructure/assets/resource-preloader';
 
 initTheme();
 

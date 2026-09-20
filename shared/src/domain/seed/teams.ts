@@ -1,4 +1,4 @@
-import type { Team } from '../contracts/types.js';
+import type { Team } from '../entities/types.js';
 
 export const TEAM_SEED: Team[] = [
   { id: 'faculty-and-ssg', name: 'FACULTY & SSG', logo: '/logos/teams/faculty_and_ssg.png' },

@@ -1,6 +1,6 @@
 import { buildApp } from './app.js';
 import { host, port } from './config/env.js';
-import { networkAddress } from './utils/network.js';
+import { networkAddress } from './infrastructure/network/network.js';
 
 const { app, db } = await buildApp();
 

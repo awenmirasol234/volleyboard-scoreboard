@@ -1,14 +1,14 @@
 import Fastify from 'fastify';
-import type { ScoreboardDb } from './db/scoreboard-db.js';
+import type { ScoreboardDb } from './composition/scoreboard-db.js';
 import { databasePath } from './config/env.js';
-import { createScoreboardDb } from './db/composition.js';
-import { registerWebsocket } from './plugins/websocket.js';
-import { registerStatic } from './plugins/static.js';
-import { registerTeamRoutes } from './controllers/team.controller.js';
-import { registerNetworkRoutes } from './controllers/network.controller.js';
-import { registerMatchRoutes } from './controllers/match.controller.js';
-import { registerSoundRoutes } from './controllers/sound.controller.js';
-import { createWsHandler } from './ws/handler.js';
+import { createScoreboardDb } from './composition/composition.js';
+import { registerWebsocket } from './interface-adapters/plugins/websocket.js';
+import { registerStatic } from './interface-adapters/plugins/static.js';
+import { registerTeamRoutes } from './interface-adapters/controllers/team.controller.js';
+import { registerNetworkRoutes } from './interface-adapters/controllers/network.controller.js';
+import { registerMatchRoutes } from './interface-adapters/controllers/match.controller.js';
+import { registerSoundRoutes } from './interface-adapters/controllers/sound.controller.js';
+import { createWsHandler } from './interface-adapters/websocket/handler.js';
 
 export async function buildApp(options?: { db?: ScoreboardDb }) {
   const db = options?.db ?? createScoreboardDb(databasePath);

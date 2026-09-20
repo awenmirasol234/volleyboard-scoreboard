@@ -1,5 +1,5 @@
 import type { MatchAction, MatchConfig, MatchRecord, Team } from '@volley/shared';
-import { api } from '../../../services/api.client';
+import { api } from '../../../infrastructure/api/api.client';
 
 export type { MatchConfig } from '@volley/shared';
 

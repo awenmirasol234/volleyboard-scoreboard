@@ -1,6 +1,6 @@
 import { SFX_MUTED_EVENT, getMuted, getSfxMuted, getVolume } from './storage';
 import type { SoundEffectConfig } from './types';
-import { waitForMediaReady } from '../../../services/resource-preloader';
+import { waitForMediaReady } from '../../../infrastructure/assets/resource-preloader';
 
 export const HORN_DEFAULT_SRC = '/sounds/buzzer_sound.mp3';
 

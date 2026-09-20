@@ -1,5 +1,5 @@
 import type { SoundEffectConfig, SoundId } from './types';
-import { api } from '../../../services/api.client';
+import { api } from '../../../infrastructure/api/api.client';
 import { configureSounds, loadSoundConfig } from './engine';
 
 export const fetchSoundConfig = async (): Promise<SoundEffectConfig[]> => {
