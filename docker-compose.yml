@@ -1,5 +1,8 @@
+name: volleyboard-scoreboard
 services:
   scoreboard:
+    image: volleyboard-scoreboard-app
+    container_name: volleyboard-scoreboard-app
     build: .
     ports:
       - "3000:3000"
@@ -11,3 +14,8 @@ services:
     volumes:
       - ./database:/app/database
     restart: unless-stopped
+    networks:
+      - app-network
+networks:
+  app-network:
+    name: volleyboard-scoreboard-network
