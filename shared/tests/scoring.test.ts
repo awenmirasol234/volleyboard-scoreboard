@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { applyAction, beginMatch, createInitialState } from '../src/domain/scoring.js';
-import type { MatchState } from '../src/contracts/types.js';
-import { DEFAULT_MATCH_CONFIG, normalizeMatchConfig, validateMatchConfig } from '../src/contracts/types.js';
+import { applyAction, beginMatch, createInitialState } from '../src/domain/logic/scoring.js';
+import type { MatchState } from '../src/domain/entities/types.js';
+import { DEFAULT_MATCH_CONFIG, normalizeMatchConfig, validateMatchConfig } from '../src/domain/entities/types.js';
 
 const live = () => beginMatch(createInitialState('test', 'a', 'b'));
 const live5 = () => beginMatch(createInitialState('test-5', 'a', 'b', { bestOf: 5 }));

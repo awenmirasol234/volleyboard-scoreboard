@@ -24,10 +24,10 @@ A production-grade volleyball scoring system for local gyms, school tournaments,
 
 | Layer | Technology | Notes |
 | :--- | :--- | :--- |
-| **Frontend** | **React 19**, **Vite 6**, **Tailwind CSS 3**, **TypeScript 5.7** | SPA with `frontend/src/app/App` router (`/control` → `LiveControl`, `/view` → `ViewDisplay`, else `SetupView`). Built to `frontend/dist` and served from the single origin on port 3000. |
+| **Frontend** | **React 19**, **Vite 6**, **Tailwind CSS 3**, **TypeScript 5.7** | SPA with `frontend/src/app/App` and no routing library: exactly two branches — `/view*` → `ViewDisplay`, everything else → `ControlApp`, which renders `SetupView` or `LiveControl` from the active match state rather than the path. Built to `frontend/dist` and served from the single origin on port 3000. |
 | **Backend** | **Fastify 5.2.1**, **@fastify/websocket 11.0.2**, **@fastify/static 8.0.3**, **TypeScript 5.7**, **tsx 4.19** | `ScoreboardDb` + `buildApp()` in `app.ts`; `server.ts` starts Fastify and logs LAN URL. |
-| **Shared** | **`@volley/shared` 1.0.0** | Contracts (`contracts/types.ts`) + domain scoring (`domain/scoring.ts` → re-exported via `scoring.ts`) + team seed (`data/teams.ts`). Consumed by both frontend and backend as a workspace. |
-| **Persistence** | **SQLite via `node:sqlite` (`DatabaseSync`)** | Accessed through `backend/src/db/scoreboard-db.ts` → `ScoreboardDb`; WAL mode; seeded `teams` table; `matches` + `match_events` tables. File at `database/scoreboard.db`. |
+| **Shared** | **`@volley/shared` 1.0.0** | Contracts (`domain/entities/types.ts`) + domain scoring (`domain/logic/scoring.ts` → re-exported via `scoring.ts`) + team seed (`domain/seed/teams.ts`). Consumed by both frontend and backend as a workspace. |
+| **Persistence** | **SQLite via `node:sqlite` (`DatabaseSync`)** | Accessed through `backend/src/composition/scoreboard-db.ts` → `ScoreboardDb`; WAL mode; seeded `teams` table; `matches` + `match_events` tables. File at `database/scoreboard.db`. |
 | **Infra** | **Docker `node:24-bookworm`**, **docker-compose** | Multi-workspace `npm ci` → `npm run build` → `npm start`; volume-persisted DB. |
 | **Tooling** | `vitest 2.1.8` (shared), `tsx --test` (backend) | Root `npm run dev` builds `shared` + `frontend`, then serves everything from the backend on port 3000. |
 
@@ -41,17 +41,17 @@ volleyball_scoreboard/
 │                               # scripts: dev (build+serve on 3000), build, start, test
 ├── database/
 │   └── scoreboard.db           # SQLite file (WAL) — persisted, volume-mounted in Docker
-├── Dockerfile                  # FROM node:24-bookworm, npm ci, npm run build, EXPOSE 3000, CMD npm start
+├── Dockerfile                  # FROM node:24-bookworm, npm ci, npm run build, CMD npm start
 ├── docker-compose.yml          # service scoreboard, 3000:3000, env + ./database:/app/database
 ├── frontend/public/logos/      # team + event logos served as static /logos (presentation static assets)
 │
 ├── shared/
 │   ├── package.json
 │   ├── src/
-│       ├── contracts/types.ts  # MatchStatus, Team, SetScore, MatchState, MatchAction, MatchRecord, ActionResult
- │       ├── domain/scoring.ts   # createInitialState, applyAction, best-of-3 / best-of-5 targets, win-by-2 logic
-│       ├── data/teams.ts       # TEAM_SEED (PALAGSING, SAKOL, TUMPI, KUGAY)
-│       ├── index.ts            # re-exports contracts + data + domain
+│       ├── domain/entities/types.ts  # MatchStatus, Team, SetScore, MatchState, MatchAction, MatchRecord, ActionResult
+│       ├── domain/logic/scoring.ts   # createInitialState, applyAction, best-of-3 / best-of-5 targets, win-by-2 logic
+│       ├── domain/seed/teams.ts      # TEAM_SEED (FACULTY & SSG, PALAGSING, SAKOL, TUMPI, KUGAY)
+│       ├── index.ts                  # re-exports contracts + data + domain
 │   └── tests/
 │       └── scoring.test.ts
 │
@@ -60,26 +60,26 @@ volleyball_scoreboard/
 │   ├── src/
 │       ├── app.ts              # buildApp() — registers websocket, routes, static
 │       ├── server.ts           # listen({ port, host }), logs Controller + LAN address via networkAddress()
-│       ├── config/env.ts      # PORT, HOST, DATABASE_PATH, repoRoot, frontendRoot, logosRoot
-│       ├── db/scoreboard-db.ts  # ScoreboardDb façade over repositories + service
-│       ├── db/connection.ts    # createDatabase() — WAL, schema, seed
-│       ├── db/composition.ts
-│       ├── repositories/match.repository.ts
-│       ├── repositories/team.repository.ts
-│       ├── services/match.service.ts
-│       ├── services/sound.service.ts      # custom sound files + metadata
-│       ├── controllers/match.controller.ts  # /api/matches*
-│       ├── controllers/team.controller.ts   # /api/teams
-│       ├── controllers/network.controller.ts# /api/network-info
-│       ├── controllers/sound.controller.ts  # /api/sounds*
-│       ├── plugins/websocket.ts
-│       ├── plugins/static.ts   # serves frontend/dist + /logos, SPA fallback
-│       ├── ws/handler.ts       # createWsHandler(db) — /ws (?matchId=)
-│       ├── ws/broadcast.ts     # viewers set + broadcast()
-│       ├── utils/network.ts    # networkAddress() — first non-internal IPv4
-│       ├── utils/errors.ts
-│       ├── utils/hydrate.ts
-│       └── utils/mappers.ts
+│       ├── application/services/match.service.ts
+│       ├── application/services/sound.service.ts  # custom sound files + metadata
+│       ├── composition/composition.ts
+│       ├── composition/scoreboard-db.ts  # ScoreboardDb façade over repositories + service
+│       ├── config/env.ts  # PORT, HOST, DATABASE_PATH, repoRoot, frontendRoot, logosRoot
+│       ├── domain/hydrate.ts
+│       ├── infrastructure/database/connection.ts  # createDatabase() — WAL, schema, seed
+│       ├── infrastructure/network/network.ts  # networkAddress() — first non-internal IPv4
+│       ├── infrastructure/persistence/match.repository.ts
+│       ├── infrastructure/persistence/team.repository.ts
+│       ├── interface-adapters/controllers/match.controller.ts   # /api/matches*
+│       ├── interface-adapters/controllers/team.controller.ts     # /api/teams
+│       ├── interface-adapters/controllers/network.controller.ts # /api/network-info
+│       ├── interface-adapters/controllers/sound.controller.ts   # /api/sounds*
+│       ├── interface-adapters/http/errors.ts
+│       ├── interface-adapters/plugins/websocket.ts
+│       ├── interface-adapters/plugins/static.ts     # serves frontend/dist + /logos, SPA fallback
+│       ├── interface-adapters/presenters/mappers.ts
+│       ├── interface-adapters/websocket/broadcast.ts  # viewers set + broadcast()
+│       └── interface-adapters/websocket/handler.ts    # createWsHandler(db) — /ws (?matchId=)
 │   └── tests/
 │       ├── db.test.ts
 │       ├── routes.test.ts
@@ -90,8 +90,8 @@ volleyball_scoreboard/
     ├── vite.config.ts          # build-only Vite config, no dev server or proxy; single origin on 3000
     └── src/
         ├── app/App.tsx         # top-level router: isViewRoute() ? ViewDisplay : Setup/LiveControl
-        ├── app/router.ts       # isViewRoute() — pathname.startsWith('/view')
-        ├── hooks/useFullscreen.ts                       # shared hook — used by LiveControl + ViewDisplay
+        ├── config/router.ts     # isViewRoute() — pathname.startsWith('/view')
+        ├── application/hooks/useFullscreen.ts            # shared hook — used by LiveControl + ViewDisplay
         ├── features/control/pages/LiveControl.tsx
         ├── features/control/hooks/useControlKeyboard.ts  # A/L, Shift+A/L, Z, S
         ├── features/control/components/ScorePanel.tsx
@@ -107,7 +107,7 @@ volleyball_scoreboard/
         │   └── services/
         ├── features/theme/                              # theme components, hooks, and storage service
         ├── components/brand/                             # EventBrand, Header, StatusPill, TeamLogo
-        └── services/api.client.ts                         # shared API transport
+        └── infrastructure/api/api.client.ts                # shared API transport
 ```
 
 ---
@@ -211,7 +211,7 @@ services:
     restart: unless-stopped
 ```
 
-`Dockerfile` essentials: `FROM node:24-bookworm` → `npm ci` → `COPY shared backend frontend` → `RUN npm run build` → `EXPOSE 3000` → `CMD ["npm", "start"]` (logos are under `frontend/public/logos` and copied via `frontend`).
+`Dockerfile` essentials: `FROM node:24-bookworm` → `npm ci` → `COPY shared backend frontend` → `RUN npm run build` → `CMD ["npm", "start"]` (logos are under `frontend/public/logos` and copied via `frontend`).
 
 > **LAN address note:** In every mode the backend logs `LAN address: http://<LAN_IP>:3000` via `networkAddress()` (first non-internal IPv4). The controller footer renders `window.location.origin + '/view'` as **OPEN TV DISPLAY →** after a match is created — open that exact URL on the TV.
 
@@ -226,7 +226,7 @@ Environment variables are read in `backend/src/config/env.ts`:
 | `PORT` | `3000` | HTTP/WebSocket listen port. |
 | `HOST` | `0.0.0.0` | Bind host. Use `0.0.0.0` for LAN access; `127.0.0.1` restricts to localhost. |
 | `DATABASE_PATH` | `database/scoreboard.db` (resolved from repo root) / `/app/database/scoreboard.db` in Docker | SQLite file path. `ScoreboardDb` creates parent dirs automatically. Use `:memory:` for ephemeral/tests. |
-| `NODE_ENV` | _(unset in dev)_ / `production` in Docker | When `production`, `registerStatic` serves the built frontend. |
+| `NODE_ENV` | _(unset in dev)_ / `production` in Docker | Never read by `backend/src`; `registerStatic` serves the built frontend whenever `frontend/dist` exists, regardless of `NODE_ENV`. |
 
 Examples:
 
@@ -258,11 +258,11 @@ Active in `LiveControl` via `features/control/hooks/useControlKeyboard.ts`. Igno
 | `Z` | Undo last action | `{ type: "UNDO" }` |
 | `S` | Swap displayed court sides | `{ type: "SWAP_SIDES" }` |
 
-Toolbar and footer hint: `KEYS A LEFT L RIGHT SHIFT REMOVE Z UNDO`.
+Toolbar and footer hint: `KEYS A LEFT L RIGHT SHIFT REMOVE Z UNDO H HORN`.
 
 ### UI Controls (Button → Action)
 
-All actions are sent via `POST /api/matches/:id/actions` (`features/match/services/match.api.ts` → `sendAction`) and validated in `shared/src/domain/scoring.ts` → `applyAction`. Errors surface as inline alerts.
+All actions are sent via `POST /api/matches/:id/actions` (`features/match/services/match.api.ts` → `sendAction`) and validated in `shared/src/domain/logic/scoring.ts` → `applyAction`. Errors surface as inline alerts.
 
 | Button / Trigger | `MatchAction` | When Available |
 | :--- | :--- | :--- |
@@ -275,22 +275,21 @@ All actions are sent via `POST /api/matches/:id/actions` (`features/match/servic
 | **SWAP SIDES** (`S`) | `SWAP_SIDES` | Always (swaps `leftTeamId` ↔ `rightTeamId`) |
 | **NEXT SET** / `START SET N` | `NEXT_SET` | `status === "set-break"` and `currentSet < bestOf`; creates next `SetScore` and resets timeouts |
 | **RESET** | `RESET_MATCH` | Always (re-creates initial state for same teams; not undoable) |
-| **REMATCH** | `REMATCH` | `status === "completed"` (keeps teams, re-enters `live`) |
 | **END MATCH** | `END_MATCH` | `status` is `live` or `set-break`; administrative termination, with no winner unless a team already has 3 set wins |
-| **EXIT ×** | `abortMatch` → `DELETE /api/matches/:id` fallback | Closes controller match and returns to `SetupView`; TV returns to **Waiting for the court** |
+| **EXIT TO SETUP** (More dialog) | `abortMatch` → `DELETE /api/matches/:id` fallback | Closes controller match and returns to `SetupView`; TV returns to **Waiting for the court** |
 
 ### Volleyball Rules (Fixed)
 
-Implemented in `shared/src/domain/scoring.ts`:
+Implemented in `shared/src/domain/logic/scoring.ts`:
 
 - **Best-of-3 (default)** — the first team to win **2 sets** wins the match. Best-of-5 is available from **MATCH RULES**.
 - **Points per set** — best-of-3 uses a **25-point target** for sets 1–3; best-of-5 uses **25** for sets 1–4 and **15** for set 5.
 - **Win by 2** — a set completes only when the scoring team reaches its target and leads by at least 2 points. There is no upper score cap.
-- **Timeouts** — **2 per team per set** (`TIMEOUTS_PER_SET = 2`), stored in `timeoutsRemaining`; decremented on `START_TIMEOUT`, cleared on set completion, reset on `NEXT_SET`.
+- **Timeouts** — **2 per team per set** (`DEFAULT_MATCH_CONFIG.timeoutsPerSet` in `shared/src/domain/entities/types.ts`), stored in `timeoutsRemaining`; decremented on `START_TIMEOUT`, reset on `NEXT_SET`. Completing a set clears only `activeTimeoutTeamId`, so the remaining counter carries over until `NEXT_SET`.
 - **Set-break flow** — when a set is won, `status` → `"set-break"` and `activeTimeoutTeamId` is cleared. Operator clicks **NEXT SET** to start the next set. On the TV this renders as `SET N COMPLETE`.
 - **Match completion** — a valid set win that gives a team its third set sets `status` → `"completed"` with `endReason: "winner"`; the TV keeps the winning team visible. `END_MATCH` remains an administrative termination action with `endReason: "manual"`, and the TV remains visible until **EXIT TO SETUP**.
 
-`MatchState` shape (`shared/src/contracts/types.ts`):
+`MatchState` shape (`shared/src/domain/entities/types.ts`):
 
 ```ts
 type MatchStatus = "setup" | "live" | "set-break" | "completed";
@@ -344,9 +343,9 @@ Laptop (Operator)                         TV / Projector / Phone (Audience)
 
 ### WebSocket Live Sync
 
-- **Server** — `GET /ws` (websocket) via `createWsHandler(db)` (`backend/src/ws/handler.ts`). Optional `?matchId=` query filters to a single match. A TV connection without a query receives the latest displayable active or completed match; an explicitly aborted match is omitted. Every match mutation calls `broadcast(match)` (`backend/src/ws/broadcast.ts` → `viewers` set) so subscribers receive the new state.
+- **Server** — `GET /ws` (websocket) via `createWsHandler(db)` (`backend/src/interface-adapters/websocket/handler.ts`). Optional `?matchId=` query filters to a single match. A TV connection without a query receives the latest displayable active or completed match; an explicitly aborted match is omitted. Every match mutation calls `broadcast(match)` (`backend/src/interface-adapters/websocket/broadcast.ts` → `viewers` set) so subscribers receive the new state.
 - **Client** — `frontend/src/features/match/hooks/useLiveMatch.ts` opens `ws(s)://host/ws[?matchId=]` and dispatches `MATCH_STATE`. Reconnect logic: exponential backoff `min(10000, 1000 * 2^attempt + jitter)`, reset on `open`, re-trigger on `online`/`visibilitychange`, explicit close on unmount.
-- **Versioning** — `MatchState.version` increments per action; controller uses it to drive the `connected` heartbeat timeout.
+- **Versioning** — `MatchState.version` increments per action; `useLiveMatch` never reads it. Controller connection status comes only from the socket `open`/`error`/`close` events and the browser `offline` event.
 
 ---
 
@@ -358,7 +357,7 @@ Base URL: `http://localhost:3000`. Responses are JSON except sound uploads, whic
 
 | Method | Path | Description |
 | :--- | :--- | :--- |
-| `GET` | `/api/teams` | List seeded teams (`PALAGSING`, `SAKOL`, `TUMPI`, `KUGAY`) |
+| `GET` | `/api/teams` | List seeded teams (`FACULTY & SSG`, `PALAGSING`, `SAKOL`, `TUMPI`, `KUGAY`) |
 
 ```powershell
 Invoke-RestMethod http://localhost:3000/api/teams
@@ -376,7 +375,7 @@ Invoke-RestMethod http://localhost:3000/api/teams
 | `POST` | `/api/matches/:id/abort` | — | Mark the match aborted and clear it from the TV display |
 | `DELETE` | `/api/matches/:id` | — | Abort alias (same effect) |
 
-`MatchAction` union (`shared/src/contracts/types.ts`):
+`MatchAction` union (`shared/src/domain/entities/types.ts`):
 
 ```ts
 type MatchAction =
@@ -392,6 +391,8 @@ type MatchAction =
   | { type: "REMATCH" }
   | { type: "END_MATCH" };
 ```
+
+`REMATCH` is part of the union and is accepted by `applyAction`, but no UI control sends it.
 
 Examples:
 
@@ -415,12 +416,12 @@ Sound settings are shared by the controller and TV display. The controller expos
 
 | Method | Path | Body | Description |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/sounds` | — | List all ten sound events, current URL, enabled state, and uploaded metadata. |
+| `GET` | `/api/sounds` | — | List all eleven sound events, current URL, enabled state, and uploaded metadata. |
 | `POST` | `/api/sounds/:soundId` | `multipart/form-data` field `file` | Upload or replace one MP3, WAV, or OGG file. Maximum size is 5 MB. |
 | `PATCH` | `/api/sounds/:soundId` | `{ "enabled": true\|false }` | Enable or disable one event without removing its custom file. |
 | `DELETE` | `/api/sounds/:soundId` | — | Remove the custom file and restore the built-in default path. |
 
-Supported IDs are `point`, `timeout-start`, `timeout-end`, `set-win`, `match-win`, `match-start`, `next-set`, `undo`, `curtain-open`, and `curtain-close`.
+Supported IDs are `point`, `timeout-start`, `timeout-end`, `set-win`, `match-win`, `match-start`, `next-set`, `undo`, `curtain-open`, `curtain-close`, and `horn`.
 
 Custom files are stored under `database/sounds/` with server-generated filenames and served at `/sounds/custom/:filename`. If configuration loading fails, or a default/custom file is missing, the frontend continues using its default URL and ignores playback errors.
 
@@ -465,9 +466,9 @@ Static: `GET /logos/*` serves files from `frontend/public/logos/` (copied to `fr
 
 ## Database
 
-- **Engine** — `node:sqlite` `DatabaseSync` via `backend/src/db/connection.ts` → `createDatabase(filePath)`.
+- **Engine** — `node:sqlite` `DatabaseSync` via `backend/src/infrastructure/database/connection.ts` → `createDatabase(filePath)`.
 - **File** — `database/scoreboard.db` by default (`DATABASE_PATH` env). Docker maps it to `/app/database/scoreboard.db` and mounts `./database:/app/database` so data survives `docker compose down`.
-- **Pragmas** — `PRAGMA journal_mode = WAL` for concurrent read/write.
+- **Pragmas** — exactly one is enabled: `PRAGMA journal_mode = WAL` for concurrent read/write.
 - **Schema**:
 
 ```sql
@@ -482,8 +483,9 @@ CREATE TABLE sound_effects(id TEXT PRIMARY KEY, filename TEXT, original_name TEX
                            updated_at TEXT NOT NULL);
 ```
 
-- **Seed** — `TEAM_SEED` from `@volley/shared` (`data/teams.ts`) inserted with `INSERT OR IGNORE`.
-- **Access** — `ScoreboardDb` façade (`backend/src/db/scoreboard-db.ts`) over `TeamRepository`, `MatchRepository`, `MatchService`; `saveAction` stores `state_json` + `undo_json`, `undo` restores `undo_json`.
+- **Indexes** — none are declared explicitly; lookups rely on the primary keys and the indexes SQLite creates for them.
+- **Seed** — `TEAM_SEED` from `@volley/shared` (`shared/src/domain/seed/teams.ts`) upserted on every `createDatabase()` with `INSERT INTO teams (id,name,logo) VALUES (@id,@name,@logo) ON CONFLICT(id) DO UPDATE SET name=excluded.name, logo=excluded.logo`.
+- **Access** — `ScoreboardDb` façade (`backend/src/composition/scoreboard-db.ts`) over `TeamRepository`, `MatchRepository`, `MatchService`; `saveAction` stores `state_json` + `undo_json`, `undo` restores `undo_json`.
 - **Persistence notes** — no external DB; the SQLite file is the source of truth for teams, matches, and sound metadata. Uploaded audio files live beside it in `database/sounds/`, so back up both `database/scoreboard.db` and `database/sounds/` to preserve custom sounds. Deleting the DB resets match history and sound mappings; leftover sound files are not automatically restored.
 
 ---
@@ -497,7 +499,7 @@ CREATE TABLE sound_effects(id TEXT PRIMARY KEY, filename TEXT, original_name TEX
 | `npm run dev` | root | `shared build` + `frontend build`, then `backend dev` (`tsx watch`) serving everything on port 3000 |
 | `npm run build` | root | `shared build` → `backend build` (`tsc`) → `frontend build` (`tsc -b && vite build`) |
 | `npm start` | root | `npm run start --workspace backend` → `node dist/server.js` (serves `frontend/dist`) |
-| `npm test` | root | `shared test` (`vitest run tests`) + `backend test` (`tsx --test tests/db.test.ts tests/ws.test.ts`) |
+| `npm test` | root | `shared test` (`vitest run tests`) + `backend test` (`tsx --test tests/db.test.ts tests/ws.test.ts tests/routes.test.ts`) |
 | `npm run dev` | backend | `tsx watch src/server.ts` |
 | `npm run build` | backend | `tsc -p tsconfig.json` |
 | `npm run dev` | frontend | `vite build --watch` (rebuilds `frontend/dist`, served by the backend on port 3000; starts no HTTP server) |
@@ -520,7 +522,7 @@ npm run test --workspace backend
 
 - Workspace imports use `@volley/shared` (mapped via `package.json` workspaces).
 - ESM throughout (`"type": "module"`); backend imports use `.js` extensions after `tsc`.
-- Frontend code follows feature-local folders (`components`, `hooks`, `pages`, `services`, and `styles`); shared transport remains under `frontend/src/services`.
+- Frontend code follows feature-local folders (`components`, `hooks`, `pages`, `services`, and `styles`); shared transport remains under `frontend/src/infrastructure/api`.
 
 ---
 
