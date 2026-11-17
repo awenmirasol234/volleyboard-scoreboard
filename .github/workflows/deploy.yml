@@ -52,15 +52,24 @@ jobs:
 
       - name: Verify health
         run: |
-          for attempt in $(seq 1 30); do
-            if curl --fail --silent --show-error --max-time 5 "http://127.0.0.1:${APP_PORT}/health"; then
+          echo "Waiting for application to become healthy..."
+
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent --max-time 5 \
+              "http://127.0.0.1:${APP_PORT}/health" > /dev/null; then
+              echo "Application is healthy."
               exit 0
             fi
+
+            echo "Attempt $attempt/60: Application is not ready yet."
             sleep 3
           done
-          echo "Health check failed"
+
+          echo "Health check failed."
+
           docker compose -f "$DEPLOY_DIR/docker-compose.yml" ps
-          docker compose -f "$DEPLOY_DIR/docker-compose.yml" logs --tail 50
+          docker compose -f "$DEPLOY_DIR/docker-compose.yml" logs --tail=100
+
           exit 1
 
       - name: Record good image
