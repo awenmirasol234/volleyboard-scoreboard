@@ -55,8 +55,8 @@ jobs:
           echo "Waiting for application to become healthy..."
 
           for attempt in $(seq 1 60); do
-            if curl --fail --silent --max-time 5 \
-              "http://127.0.0.1:${APP_PORT}/health" > /dev/null; then
+            if docker compose -f "$DEPLOY_DIR/docker-compose.yml" exec -T scoreboard \
+              node -e "fetch('http://127.0.0.1:3000/health').then((res) => process.exit(res.ok ? 0 : 1)).catch(() => process.exit(1))"; then
               echo "Application is healthy."
               exit 0
             fi
