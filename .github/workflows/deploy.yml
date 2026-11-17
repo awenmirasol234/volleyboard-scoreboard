@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  DEPLOY_DIR: /opt/volleyboard
+  DEPLOY_DIR: /home/projects
   APP_PORT: "3000"
 
 jobs:
