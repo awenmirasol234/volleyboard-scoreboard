@@ -15,7 +15,7 @@ concurrency:
 
 env:
   DEPLOY_DIR: /home/projects
-  APP_PORT: "3000"
+  APP_PORT: "3001"
 
 jobs:
   deploy:
