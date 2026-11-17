@@ -8,6 +8,7 @@ import { registerTeamRoutes } from './interface-adapters/controllers/team.contro
 import { registerNetworkRoutes } from './interface-adapters/controllers/network.controller.js';
 import { registerMatchRoutes } from './interface-adapters/controllers/match.controller.js';
 import { registerSoundRoutes } from './interface-adapters/controllers/sound.controller.js';
+import { registerHealthRoutes } from './interface-adapters/controllers/health.controller.js';
 import { createWsHandler } from './interface-adapters/websocket/handler.js';
 
 export async function buildApp(options?: { db?: ScoreboardDb }) {
@@ -21,6 +22,7 @@ export async function buildApp(options?: { db?: ScoreboardDb }) {
   registerNetworkRoutes(app);
   registerMatchRoutes(app, db);
   registerSoundRoutes(app, db);
+  registerHealthRoutes(app);
 
   app.get('/ws', { websocket: true }, createWsHandler(db));
 

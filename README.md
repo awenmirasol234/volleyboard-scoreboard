@@ -438,6 +438,12 @@ The old `volley:sound-muted` value is migrated once to the controller preference
 | Method | Path | Description |
 | :--- | :--- | :--- |
 | `GET` | `/api/network-info` | `{ host, port, controlUrl }` — `host` from `networkAddress()`. Referenced in docs as `/api/network`. |
+| `GET` | `/health` | `{ status: "ok" }` — container health check and deployment verification. |
+
+```powershell
+Invoke-RestMethod http://localhost:3000/health
+# { status: "ok" }
+```
 
 ```powershell
 Invoke-RestMethod http://localhost:3000/api/network-info
@@ -523,6 +529,49 @@ npm run test --workspace backend
 - Workspace imports use `@volley/shared` (mapped via `package.json` workspaces).
 - ESM throughout (`"type": "module"`); backend imports use `.js` extensions after `tsc`.
 - Frontend code follows feature-local folders (`components`, `hooks`, `pages`, `services`, and `styles`); shared transport remains under `frontend/src/infrastructure/api`.
+
+---
+
+## CI/CD
+
+GitHub Actions builds and tests every change, then deploys `main` to the Ubuntu server.
+
+### CI — `.github/workflows/ci.yml`
+
+Runs on GitHub-hosted runners for pushes to `main`, pull requests, and manual runs.
+
+1. Install dependencies with `npm ci` and run `npm test` on Node 24.
+2. Build the Docker image with layer caching.
+3. Push `ghcr.io/awenmirasol234/volleyboard-scoreboard:sha-<commit>` and `:latest` when the run is a push to `main`. Pull requests build the image without pushing.
+
+### CD — `.github/workflows/deploy.yml`
+
+Runs on the self-hosted runner with labels `self-hosted`, `linux`, `x64`. It starts only after a successful CI run for a `main` push from this repository.
+
+1. Log in to GHCR with the workflow token.
+2. Read the last good image tag from `/opt/volleyboard/.last-good-image`.
+3. Copy `docker-compose.prod.yml` to `/opt/volleyboard/docker-compose.yml`.
+4. Deploy the exact commit SHA tag with `docker compose up -d --pull always`.
+5. Poll `http://127.0.0.1:3000/health` for up to 90 seconds.
+6. Record the new tag as the last good image.
+7. Roll back to the previous tag if any step fails.
+
+Server prerequisites:
+
+- Docker Engine with the Compose plugin; the runner user must be in the `docker` group.
+- The self-hosted runner registered for this repository with the labels above.
+- `/opt/volleyboard` exists and is writable by the runner user. Change `DEPLOY_DIR` in the workflow to use another directory.
+- Keep `database/` next to the Compose file: it holds the SQLite database and uploaded sounds across deploys.
+- Put server-only settings in `/opt/volleyboard/.env`; the workflow only replaces `docker-compose.yml`.
+
+Manual deploy of a previously published tag:
+
+```bash
+cd /opt/volleyboard
+IMAGE_TAG=sha-<commit> docker compose up -d --pull always
+```
+
+The first deployment has no previous tag, so a failed first deploy stops without rolling back.
 
 ---
 

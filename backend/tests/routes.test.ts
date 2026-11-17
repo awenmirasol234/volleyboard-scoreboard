@@ -35,6 +35,19 @@ test('display endpoint keeps completed results until explicit abort and then fol
   assert.equal(active.json().id, next.id);
 });
 
+test('health endpoint reports ok', async (t) => {
+  const db = createScoreboardDb(':memory:');
+  const { app } = await buildApp({ db });
+  t.after(async () => {
+    await app.close();
+    db.close();
+  });
+
+  const response = await app.inject({ method: 'GET', url: '/health' });
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(response.json(), { status: 'ok' });
+});
+
 test('administrative match endings are visible through the display endpoint', async (t) => {
   const db = createScoreboardDb(':memory:');
   const { app } = await buildApp({ db });

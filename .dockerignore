@@ -16,7 +16,7 @@
 .coverage
 
 # Runtime data (compose bind-mounts ./database)
-**/database
+/database
 **/*.db
 **/*.db-*
 **/*.sqlite

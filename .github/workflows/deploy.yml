@@ -1,0 +1,73 @@
+name: CD
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  DEPLOY_DIR: /opt/volleyboard
+  APP_PORT: "3000"
+
+jobs:
+  deploy:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: [self-hosted, linux, x64]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Log in to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Read previous image tag
+        run: |
+          previous=""
+          if [ -f "$DEPLOY_DIR/.last-good-image" ]; then
+            previous="$(cat "$DEPLOY_DIR/.last-good-image")"
+          fi
+          echo "PREVIOUS_TAG=$previous" >> "$GITHUB_ENV"
+
+      - name: Update Compose file
+        run: |
+          mkdir -p "$DEPLOY_DIR/database"
+          install -m 0644 docker-compose.prod.yml "$DEPLOY_DIR/docker-compose.yml"
+
+      - name: Deploy
+        env:
+          IMAGE_TAG: sha-${{ github.event.workflow_run.head_sha }}
+        run: |
+          cd "$DEPLOY_DIR"
+          IMAGE_TAG="$IMAGE_TAG" docker compose up -d --pull always --remove-orphans
+
+      - name: Verify health
+        run: |
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --show-error --max-time 5 "http://127.0.0.1:${APP_PORT}/health"; then
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "Health check failed"
+          docker compose -f "$DEPLOY_DIR/docker-compose.yml" ps
+          docker compose -f "$DEPLOY_DIR/docker-compose.yml" logs --tail 50
+          exit 1
+
+      - name: Record good image
+        run: echo "sha-${{ github.event.workflow_run.head_sha }}" > "$DEPLOY_DIR/.last-good-image"
+
+      - name: Roll back
+        if: failure() && env.PREVIOUS_TAG != ''
+        run: |
+          cd "$DEPLOY_DIR"
+          IMAGE_TAG="$PREVIOUS_TAG" docker compose up -d --pull always --remove-orphans
