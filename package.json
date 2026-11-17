@@ -10,7 +10,7 @@
     "dev": "npm run build --workspace shared && npm run build --workspace frontend && npm run dev --workspace backend",
     "build": "npm run build --workspace shared && npm run build --workspace backend && npm run build --workspace frontend",
     "start": "npm run start --workspace backend",
-    "test": "npm run test --workspace shared && npm run test --workspace backend",
+    "test": "npm run build --workspace shared && npm run test --workspace shared && npm run test --workspace backend",
     "launch": "node scripts/orchestrator.js",
     "preflight": "node scripts/orchestrator.js --no-start --skip-build",
     "kill": "node scripts/tasks/kill.js",
