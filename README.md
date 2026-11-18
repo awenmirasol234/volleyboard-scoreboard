@@ -544,7 +544,7 @@ Runs on GitHub-hosted runners for pushes to `main`, pull requests, and manual ru
 2. Build the Docker image with layer caching.
 3. Push `ghcr.io/awenmirasol234/volleyboard-scoreboard:sha-<commit>` and `:latest` when the run is a push to `main`. Pull requests build the image without pushing.
 
-### CD — `.github/workflows/deploy.yml`
+### CD — `.github/workflows/cd.yml`
 
 Runs on the self-hosted runner with labels `self-hosted`, `linux`, `x64`. It starts only after a successful CI run for a `main` push from this repository.
 
